@@ -1612,6 +1612,15 @@
       </div>
     </section>
 
+    <!-- THINGS MUST BUY (loads from GitHub only when opened) -->
+    <details class="glass-card tmb" id="tmbBox">
+      <summary><span>🛍️ របស់ត្រូវទិញ (Things Must Buy)</span><small id="tmbCount">ចុចដើម្បីបើក</small></summary>
+      <div class="tmb-body">
+        <div class="tmb-status" id="tmbStatus"></div>
+        <div class="tmb-grid" id="tmbGrid"></div>
+      </div>
+    </details>
+
     <!-- RECOMMENDED APPS -->
     <div class="section-head"><h2>📱 កម្មវិធី iPhone ណែនាំសម្រាប់ទៅជប៉ុន</h2></div>
     <p class="app-sub" style="margin:-.4rem 0 .9rem">ចុចប៊ូតុង <b>App Store</b> ដើម្បីទាញយក ឬបើកកម្មវិធី — គួរទាញទុកមុនចេញដំណើរ ពេលមាន Wi-Fi។</p>
@@ -3550,6 +3559,100 @@ document.getElementById("psSeg").addEventListener("click", e => {
   document.querySelectorAll("#psSeg .btn").forEach(x => x.classList.toggle("on", x === b)); psRender(b.dataset.c);
 });
 psRender("all");
+</script>
+
+<style>
+.tmb{padding:0;margin:1.2rem 0 0;overflow:hidden}
+.tmb>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:1rem 1.15rem;font-weight:700;font-size:1.05rem}
+.tmb>summary::-webkit-details-marker{display:none}
+.tmb>summary small{font-weight:500;font-size:.75rem;color:var(--text-muted)}
+.tmb>summary::after{content:"▾";font-size:1.1rem;transition:transform .2s;color:var(--text-muted)}
+.tmb[open]>summary::after{transform:rotate(180deg)}
+.tmb-body{padding:0 1rem 1rem}
+.tmb-status{font-size:.88rem;color:var(--text-muted);text-align:center;padding:.8rem 0}
+.tmb-status .btn{margin-top:.5rem}
+.tmb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+@media(min-width:700px){.tmb-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tmb-item{position:relative;aspect-ratio:1/1;border-radius:16px;overflow:hidden;border:1px solid var(--border-glass);background:#e0f2fe;padding:0;cursor:pointer}
+.tmb-item img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+</style>
+
+<script>
+/* Things Must Buy: nothing is requested until the section is opened (GitHub API limit: 60/hour) */
+(function(){
+  const OWNER="sunlong-ngy", REPO="tokyo-sapporo-dec-2026", BRANCH="main", DIR="assets/things-must-buy";
+  const API="https://api.github.com/repos/"+OWNER+"/"+REPO+"/contents/"+DIR+"?ref="+BRANCH;
+  const RAW="https://raw.githubusercontent.com/"+OWNER+"/"+REPO+"/"+BRANCH+"/"+DIR+"/";
+  const FOLDER="https://github.com/"+OWNER+"/"+REPO+"/tree/"+BRANCH+"/"+DIR;
+  /* If listing from GitHub is blocked on your network, paste the image file names here, e.g. ["01.jpg","02.jpg"].
+     When this list is not empty, the page makes NO API request and loads the images directly. */
+  const TMB_FILES=[];
+  const KEY="tmb_list_v1", TTL=12*3600*1000;
+  const box=document.getElementById("tmbBox"), grid=document.getElementById("tmbGrid"),
+        st=document.getElementById("tmbStatus"), cnt=document.getElementById("tmbCount");
+  let loaded=false, busy=false;
+
+  function cacheGet(){ try{ const o=JSON.parse(localStorage.getItem(KEY)||"null"); if(o&&Date.now()-o.t<TTL&&Array.isArray(o.names)) return o.names; }catch(e){} return null; }
+  function cacheSet(n){ try{ localStorage.setItem(KEY,JSON.stringify({t:Date.now(),names:n})); }catch(e){} }
+
+  function render(names){
+    grid.innerHTML="";
+    names.forEach(n=>{
+      const b=document.createElement("button"); b.type="button"; b.className="tmb-item"; b.setAttribute("aria-label",n);
+      const img=document.createElement("img"); img.loading="lazy"; img.decoding="async"; img.alt=n.replace(/\.[^.]+$/,""); const srcs=[DIR+"/"+encodeURIComponent(n),RAW+encodeURIComponent(n),CDN_RAW+encodeURIComponent(n)]; let k=0;
+      img.onerror=function(){ k++; if(k<srcs.length) img.src=srcs[k]; else img.onerror=null; }; img.src=srcs[0];
+      b.appendChild(img);
+      b.onclick=()=>{ const h=document.getElementById("psHero"), m=document.getElementById("psModal"); if(!h||!m) return; h.src=img.src; m.classList.add("show"); document.body.style.overflow="hidden"; };
+      grid.appendChild(b);
+    });
+    cnt.textContent=names.length+" រូប";
+    st.textContent=names.length?"":"មិនមានរូបភាពទេ";
+  }
+
+  const CDN_LIST="https://data.jsdelivr.com/v1/packages/gh/"+OWNER+"/"+REPO+"@"+BRANCH+"?structure=flat";
+  const CDN_RAW="https://cdn.jsdelivr.net/gh/"+OWNER+"/"+REPO+"@"+BRANCH+"/"+DIR+"/";
+  const IMG=/\.(jpe?g|png|webp|gif|avif|svg)$/i;
+  const sortN=(a,b)=>a.localeCompare(b,undefined,{numeric:true});
+
+  async function viaApi(){
+    const res=await fetch(API);                       /* no custom headers = no CORS preflight */
+    if(!res.ok) throw new Error("GitHub API "+res.status);
+    const data=await res.json();
+    if(!Array.isArray(data)) throw new Error("GitHub API: not a folder");
+    return data.filter(f=>f.type==="file"&&IMG.test(f.name)).map(f=>f.name).sort(sortN);
+  }
+  async function viaCdn(){
+    const res=await fetch(CDN_LIST);
+    if(!res.ok) throw new Error("jsDelivr "+res.status);
+    const data=await res.json();
+    const pre="/"+DIR+"/";
+    return (data.files||[]).map(f=>f.name).filter(n=>n.indexOf(pre)===0&&n.indexOf("/",pre.length)<0&&IMG.test(n)).map(n=>n.slice(pre.length)).sort(sortN);
+  }
+
+  function fail(msg,detail){
+    st.innerHTML="";
+    const t=document.createElement("div"); t.textContent=msg; st.appendChild(t);
+    if(detail){ const d=document.createElement("div"); d.style.cssText="font-size:.72rem;margin-top:.3rem;word-break:break-word"; d.textContent=detail; st.appendChild(d); }
+    const r=document.createElement("button"); r.className="btn"; r.textContent="🔄 សាកម្តងទៀត"; r.onclick=load; st.appendChild(r);
+    const a=document.createElement("a"); a.href=FOLDER; a.target="_blank"; a.rel="noopener"; a.className="btn"; a.style.cssText="margin-left:.4rem;text-decoration:none;display:inline-block"; a.textContent="បើកលើ GitHub ↗"; st.appendChild(a);
+  }
+
+  async function load(){
+    if(busy) return;
+    if(TMB_FILES.length){ loaded=true; render(TMB_FILES.slice().sort(sortN)); return; }
+    const c=cacheGet();
+    if(c){ loaded=true; render(c); return; }
+    busy=true; st.textContent="កំពុងផ្ទុករូបភាព…";
+    const errs=[]; let names=null;
+    try{ names=await viaApi(); }catch(e){ errs.push(e.message||String(e)); }
+    if(!names){ try{ names=await viaCdn(); }catch(e){ errs.push(e.message||String(e)); } }
+    busy=false;
+    if(names){ cacheSet(names); loaded=true; render(names); }
+    else fail("មិនអាចផ្ទុករូបភាពបានទេ។ សូមពិនិត្យអ៊ីនធឺណិត។",errs.join(" · "));
+  }
+
+  box.addEventListener("toggle",()=>{ if(box.open&&!loaded) load(); });
+})();
 </script>
 </body>
 </html>
