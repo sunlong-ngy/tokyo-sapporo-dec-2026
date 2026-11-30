@@ -1353,7 +1353,7 @@
       .day-chip small { font-size: .68rem; color: var(--text-muted); }
       .day-chip.on { background: var(--cyan); border-color: var(--cyan); color: #fff; }
       .day-chip.on small { color: rgba(255,255,255,.85); }
-      .of-stage { display: grid; grid-template-columns: 1fr; gap: .75rem; }
+      .of-stage { display: grid; grid-template-columns: 1fr; gap: .75rem; margin-bottom: 1rem; }
       .of-stage.two { grid-template-columns: 1fr 1fr; }
       /* Outfit image frames keep a portrait 3:4 ratio on desktop and mobile. */
       .of-view { position: relative; width: 100%; height: auto; aspect-ratio: 3 / 4; min-height: 0;
@@ -1614,7 +1614,7 @@
 
     <!-- THINGS MUST BUY (loads from GitHub only when opened) -->
     <details class="glass-card tmb" id="tmbBox">
-      <summary><span>🛍️ របស់ត្រូវទិញ (Things Must Buy)</span><small id="tmbCount">ចុចដើម្បីបើក</small></summary>
+      <summary><span>🛍️ របស់ដែលត្រូវទិញ</span><small id="tmbCount">ចុចដើម្បីបើក</small></summary>
       <div class="tmb-body">
         <div class="tmb-status" id="tmbStatus"></div>
         <div class="tmb-grid" id="tmbGrid"></div>
@@ -1700,8 +1700,8 @@
 
   <div class="tab-panel" id="tab-pose">
     <div class="app-wrap wide">
-      <h2 class="app-title">📸 ប៉ូសថតរូប</h2>
-      <p class="app-sub">ជ្រើសរើសប៉ូសសម្រាប់ថតរូប ចុចលើរូបដើម្បីមើលលម្អិត</p>
+      <h2 class="app-title">📸 ស្ទីលថតរូប</h2>
+      <p class="app-sub">ជ្រើសរើសស្ទីលសម្រាប់ថតរូប ចុចលើរូបដើម្បីមើលលម្អិត</p>
       <div class="ps-seg" id="psSeg">
         <button class="btn on" data-c="all">✨ ទាំងអស់</button>
         <button class="btn" data-c="M">👨 បុរស</button>
@@ -1713,7 +1713,7 @@
   </div>
   <div class="ps-modal" id="psModal">
     <button class="ps-x" id="psBack" aria-label="បិទ">✕</button>
-    <img class="ps-hero" id="psHero" alt="ប៉ូស">
+    <img class="ps-hero" id="psHero" alt="ស្ទីល">
   </div>
 
   <div class="tab-panel" id="tab-exchange">
@@ -1836,7 +1836,7 @@
     <button class="tab-btn" data-tab="flights"><span class="ti">✈️</span><span class="tk">ជើងហោះ</span></button>
     <button class="tab-btn" data-tab="itinerary"><span class="ti">🗓️</span><span class="tk">កម្មវិធី</span></button>
     <button class="tab-btn" data-tab="outfit"><span class="ti">🧥</span><span class="tk">ឈុត</span></button>
-    <button class="tab-btn" data-tab="pose"><span class="ti">📸</span><span class="tk">ប៉ូស</span></button>
+    <button class="tab-btn" data-tab="pose"><span class="ti">📸</span><span class="tk">ស្ទីល</span></button>
     <button class="tab-btn" data-tab="exchange"><span class="ti">💱</span><span class="tk">ប្តូរប្រាក់</span></button>
     <button class="tab-btn" data-tab="translate"><span class="ti">🌐</span><span class="tk">បកប្រែ</span></button>
   </nav>
@@ -3527,7 +3527,7 @@ const POSE_SETS = {
 const POSES = [];
 ["F", "M", "C"].forEach(c => POSE_IDS[c].forEach((id, i) => {
   const set = POSE_SETS[c][i % POSE_SETS[c].length], inf = POSE_INFO[id] || {};
-  POSES.push({ id, c, t: inf.t || `ប៉ូស${POSE_CAT[c]} ${i + 1}`, s: inf.s || set.s, tip: inf.tip || set.tip });
+  POSES.push({ id, c, t: inf.t || `ស្ទីល${POSE_CAT[c]} ${i + 1}`, s: inf.s || set.s, tip: inf.tip || set.tip });
 }));
 const psGrid = document.getElementById("psGrid"), psModal = document.getElementById("psModal");
 const psThumb = id => `https://lh3.googleusercontent.com/d/${id}=w600`;
@@ -3565,11 +3565,14 @@ psRender("all");
 .tmb{padding:0;margin:1.2rem 0 0;overflow:hidden}
 .tmb>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:1rem 1.15rem;font-weight:700;font-size:1.05rem}
 .tmb>summary::-webkit-details-marker{display:none}
-.tmb>summary small{font-weight:500;font-size:.75rem;color:var(--text-muted)}
+.tmb>summary>span{flex:1;min-width:0}
+.tmb>summary small{white-space:nowrap;font-weight:500;font-size:.75rem;color:var(--text-muted)}
 .tmb>summary::after{content:"▾";font-size:1.1rem;transition:transform .2s;color:var(--text-muted)}
 .tmb[open]>summary::after{transform:rotate(180deg)}
 .tmb-body{padding:0 1rem 1rem}
 .tmb-status{font-size:.88rem;color:var(--text-muted);text-align:center;padding:.8rem 0}
+.tmb-status:empty{display:none;padding:0}
+.tmb[open]>summary{padding-bottom:.6rem}
 .tmb-status .btn{margin-top:.5rem}
 .tmb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
 @media(min-width:700px){.tmb-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
