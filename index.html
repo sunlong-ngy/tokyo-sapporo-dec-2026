@@ -163,13 +163,18 @@
       .hero h1 {
           font-size: clamp(2rem, 5vw, 3.6rem);
           font-weight: 700;
-          line-height: 1.25;
-          margin-bottom: 0.75rem;
+          line-height: 1.5;
+          padding: 0.1em 0 0.3em;
+          margin-bottom: 0.45rem;
           background: linear-gradient(110deg, #0f172a 10%, #0284c7 45%, #7c3aed 75%, #db2777 100%);
           background-size: 100% auto;
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
           animation: none;
+      }
+
+      @media (max-width: 640px) {
+          .hero h1 .h1-en { display: block; font-size: 0.7em; line-height: 1.4; }
       }
 
       @keyframes shimmer {
@@ -232,6 +237,61 @@
           font-size: 0.84rem;
           color: #1e293b;
           box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+      }
+
+      .route-chip .rc-i { font-style: normal; }
+      .route-chip .rc-t { font-weight: inherit; }
+
+      .route-chip .rc-mo { display: none; }
+
+      /* Mobile: route summary as clean rows (all visible, no scroll) */
+      @media (max-width: 640px) {
+          .route-strip { display: flex; flex-direction: column; gap: 0.4rem; text-align: left; }
+          .route-chip { display: grid; grid-template-columns: 2.3rem 1fr; column-gap: 0.7rem; align-items: center; border-radius: 16px; padding: 0.45rem 0.8rem; font-size: 0.74rem; line-height: 1.45; box-shadow: 0 3px 10px rgba(15,23,42,.05); backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(255,255,255,.9); }
+          .route-chip .rc-s { display: none; }
+          .route-chip .rc-mo { display: block; }
+          .route-chip .rc-i { grid-row: 1 / span 2; grid-column: 1; width: 2.3rem; height: 2.3rem; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+          .rc-flight .rc-i { background: rgba(124,58,237,.12); }
+          .rc-tokyo .rc-i { background: rgba(219,39,119,.12); }
+          .rc-fuji .rc-i { background: rgba(2,132,199,.13); }
+          .rc-hok .rc-i { background: rgba(5,150,105,.14); }
+          .rc-wx .rc-i { background: rgba(99,102,241,.13); }
+          .route-chip .rc-t { grid-column: 2; grid-row: 1; font-size: 0.86rem; font-weight: 700; color: var(--text-main); line-height: 1.3; }
+          .route-chip .rc-d { grid-column: 2; grid-row: 2; color: var(--text-muted); }
+          .rc-flight .rc-t, .rc-wx .rc-t { line-height: 1.6; }
+          .rc-flight .rc-d { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 0.86rem; letter-spacing: 0.03em; color: var(--cyan); }
+          .rc-w { display: flex; align-items: center; font-weight: 600; color: var(--text-main); }
+          .rc-w > span:last-child { border-left: 1px solid rgba(15,23,42,.14); margin-left: 0.7rem; padding-left: 0.7rem; }
+      }
+
+      .route-chip .ap, .route-chip .wx-warm, .route-chip .wx-cold { font-weight: inherit; }
+      .route-chip .ar { font-style: normal; }
+      @keyframes planeFloat { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-3px) rotate(-8deg); } }
+
+      /* Mobile: friendlier look */
+      @media (max-width: 640px) {
+          .route-chip { border-radius: 20px; }
+          .rc-flight { background: linear-gradient(120deg, rgba(124,58,237,.12), rgba(255,255,255,.92) 60%); }
+          .rc-tokyo { background: linear-gradient(120deg, rgba(219,39,119,.11), rgba(255,255,255,.92) 60%); }
+          .rc-fuji { background: linear-gradient(120deg, rgba(2,132,199,.12), rgba(255,255,255,.92) 60%); }
+          .rc-hok { background: linear-gradient(120deg, rgba(5,150,105,.12), rgba(255,255,255,.92) 60%); }
+          .rc-wx { background: linear-gradient(120deg, rgba(99,102,241,.12), rgba(255,255,255,.92) 60%); }
+          .route-chip .rc-i { border-radius: 14px; }
+          .rc-flight .rc-i { animation: planeFloat 3s ease-in-out infinite; }
+          .rc-flight .rc-d { display: flex; align-items: center; flex-wrap: wrap; gap: 0.3rem; letter-spacing: 0; }
+          .route-chip .ap { background: rgba(124,58,237,.12); color: #6d28d9; border-radius: 999px; padding: 0.05rem 0.55rem; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 0.78rem; }
+          .route-chip .ar { color: var(--text-muted); font-size: 0.8rem; }
+          .route-chip .wx-e.rc-mo { display: inline; font-style: normal; margin-right: 0.25rem; }
+          .route-chip .wx-warm { color: #ea580c; font-weight: 700; }
+          .route-chip .wx-cold { color: #0284c7; font-weight: 700; }
+      }
+      @media (prefers-reduced-motion: reduce) { .rc-flight .rc-i { animation: none !important; } }
+
+      /* Mobile: no frames; soft tinted rows split by a short fading line */
+      @media (max-width: 640px) {
+          .route-strip { gap: 0; }
+          .route-strip .route-chip { position: relative; background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0.65rem 0.1rem; }
+          .route-strip .route-chip:not(:last-child)::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(15,23,42,.22), transparent); }
       }
 
       /* Main Container */
@@ -332,6 +392,68 @@
       .map-link:hover {
           color: var(--pink);
       }
+
+
+      /* ===== Collapsible overview cards ===== */
+      .fold { padding: 0; }
+      .fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: .6rem; padding: 1.1rem 1.25rem; -webkit-tap-highlight-color: transparent; user-select: none; }
+      .fold > summary::-webkit-details-marker { display: none; }
+      .fold > summary h3 { margin: 0; flex: 1; font-size: 1.02rem; line-height: 1.4; }
+      .fold-count { background: linear-gradient(135deg, var(--cyan), var(--violet)); color: #fff; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: .78rem; min-width: 1.7rem; height: 1.7rem; padding: 0 .5rem; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; }
+      .chev { width: 1.7rem; height: 1.7rem; border-radius: 50%; background: rgba(2,132,199,.1); position: relative; flex-shrink: 0; transition: transform .3s ease, background .2s; }
+      .chev::after { content: ""; position: absolute; left: 50%; top: 50%; width: .45rem; height: .45rem; border-right: 2px solid var(--cyan); border-bottom: 2px solid var(--cyan); transform: translate(-50%, -70%) rotate(45deg); }
+      .fold[open] > summary .chev { transform: rotate(180deg); background: rgba(2,132,199,.18); }
+      .fold-body { padding: 0 1.25rem 1.25rem; animation: foldIn .3s ease; }
+      @keyframes foldIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+      /* ===== Hotel swipe cards ===== */
+      .hotel-track { display: flex; gap: .8rem; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; padding: .15rem 1.25rem .5rem; margin: 0 -1.25rem; scrollbar-width: none; scroll-padding: 0 1.25rem; }
+      .hotel-track::-webkit-scrollbar { display: none; }
+      .hotel-card { flex: 0 0 82%; scroll-snap-align: start; border-radius: 18px; padding: 1rem; color: #fff; position: relative; overflow: hidden; display: flex; flex-direction: column; gap: .35rem; box-shadow: 0 10px 24px rgba(15,23,42,.14); }
+      .hotel-card.h-tokyo { background: linear-gradient(145deg, #0284c7, #7c3aed); }
+      .hotel-card.h-sapporo { background: linear-gradient(145deg, #059669, #0284c7); }
+      .hotel-card::after { content: ""; position: absolute; right: -30px; top: -30px; width: 110px; height: 110px; border-radius: 50%; background: rgba(255,255,255,.12); }
+      .hotel-top { display: flex; justify-content: space-between; align-items: center; gap: .5rem; position: relative; z-index: 1; }
+      .hotel-date { background: rgba(255,255,255,.22); padding: .2rem .65rem; border-radius: 999px; font-size: .78rem; font-weight: 700; }
+      .hotel-night { font-size: .78rem; font-weight: 700; opacity: .95; }
+      .hotel-city { font-family: 'Space Grotesk', sans-serif; font-size: .8rem; opacity: .9; margin-top: .3rem; position: relative; z-index: 1; }
+      .hotel-name { font-size: 1.05rem; line-height: 1.35; font-weight: 700; position: relative; z-index: 1; }
+      .hotel-addr { font-size: .78rem; line-height: 1.55; opacity: .92; flex: 1; position: relative; z-index: 1; }
+      .hotel-map { align-self: flex-start; margin-top: .35rem; background: #fff; color: #0369a1; text-decoration: none; font-weight: 700; font-size: .8rem; padding: .45rem .85rem; border-radius: 999px; position: relative; z-index: 1; }
+      .hotel-dots { display: flex; justify-content: center; gap: .4rem; margin-top: .5rem; }
+      .hotel-dots i { width: 7px; height: 7px; border-radius: 99px; background: rgba(15,23,42,.18); transition: all .25s; }
+      .hotel-dots i.on { width: 20px; background: var(--cyan); }
+      .hotel-hint { text-align: center; font-size: .72rem; color: var(--text-muted); margin-top: .45rem; }
+      @media (min-width: 700px) { .hotel-card { flex-basis: 260px; } .hotel-hint { display: none; } }
+
+      /* ===== Food day tabs ===== */
+      .day-tabs { display: flex; gap: .45rem; overflow-x: auto; padding: .1rem 1.25rem .7rem; margin: 0 -1.25rem; scrollbar-width: none; scroll-padding: 0 1.25rem; }
+      .day-tabs::-webkit-scrollbar { display: none; }
+      .dchip { flex: 0 0 auto; border: 1px solid var(--border-glass); background: #fff; color: var(--text-main); border-radius: 14px; padding: .35rem .8rem; font-family: inherit; text-align: center; cursor: pointer; line-height: 1.3; transition: all .2s; }
+      .dchip b { display: block; font-size: .88rem; }
+      .dchip small { display: block; font-size: .68rem; color: var(--text-muted); }
+      .dchip.on { background: linear-gradient(135deg, var(--cyan), var(--violet)); border-color: transparent; color: #fff; box-shadow: 0 6px 14px rgba(2,132,199,.3); }
+      .dchip.on small { color: rgba(255,255,255,.85); }
+      .food-list li[hidden] { display: none; }
+      .food-list li { animation: foldIn .25s ease; }
+      .food-list .sub { background: rgba(2,132,199,.05); border-radius: 12px; padding: .6rem .75rem; margin-top: .45rem; line-height: 1.65; }
+      .meal { font-style: normal; font-weight: 700; font-size: .72rem; padding: .12rem .55rem; border-radius: 999px; display: inline-block; margin-right: .3rem; }
+      .meal.lunch { background: #fef3c7; color: #b45309; }
+      .meal.dinner { background: #e0e7ff; color: #4338ca; }
+      .food-list .sub b { display: block; margin: .3rem 0 .1rem; font-size: .9rem; color: var(--text-main); }
+
+
+      /* ===== Places ===== */
+      .place-list li { padding: 0; border: 0; animation: foldIn .25s ease; }
+      .place-list li[hidden] { display: none; }
+      .pl-row { display: flex; align-items: center; gap: .65rem; padding: .6rem .2rem; border-bottom: 1px solid rgba(15,23,42,.08); }
+      .pl-row:last-child { border-bottom: 0; }
+      .pl-time { flex: 0 0 4.4rem; font-family: 'Space Grotesk', sans-serif; font-size: .74rem; font-weight: 700; color: var(--cyan); background: rgba(2,132,199,.08); border-radius: 10px; padding: .3rem .2rem; text-align: center; line-height: 1.3; }
+      .pl-main { flex: 1; min-width: 0; }
+      .pl-main strong { display: block; font-size: .88rem; line-height: 1.5; }
+      .ptag { display: inline-block; font-style: normal; font-size: .68rem; font-weight: 700; color: #6d28d9; background: #ede9fe; border-radius: 999px; padding: .08rem .55rem; margin-top: .15rem; }
+      .pl-map { flex: 0 0 auto; width: 2.1rem; height: 2.1rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(2,132,199,.1); text-decoration: none; font-size: 1rem; transition: background .2s, transform .2s; }
+      .pl-map:hover { background: rgba(2,132,199,.22); transform: scale(1.08); }
 
       /* Sticky Control Bar */
       .controls-sticky {
@@ -1465,7 +1587,7 @@
       <span class="pulse-dot"></span>
       <span>ដំណើរកម្សាន្តជប៉ុន • រដូវរងា ២០២៦</span>
     </div>
-    <h1>តូក្យូ ⇄ សាប៉ូរ៉ូ (Tokyo &amp; Sapporo)</h1>
+    <h1>តូក្យូ ⇄ សាប៉ូរ៉ូ <span class="h1-en">(Tokyo &amp; Sapporo)</span></h1>
     <p class="hero-sub">ថ្ងៃសុក្រ ទី១១ ដល់ ថ្ងៃសៅរ៍ ទី១៩ ខែធ្នូ ឆ្នាំ២០២៦ • រយៈពេល ៩ ថ្ងៃ ៨ យប់ ពោរពេញដោយព្រិលស ភ្នំហ្វូជី និងម្ហូបជប៉ុនដ៏ល្បី</p>
 
     <!-- Live Countdown -->
@@ -1477,11 +1599,11 @@
     </div>
 
     <div class="route-strip">
-      <span class="route-chip">✈️ KTI ⇄ PEK ⇄ HND ⇄ CTS</span>
-      <span class="route-chip">🗼 Tokyo: Shibuya • Tokyo Tower • Asakusa • Sumida</span>
-      <span class="route-chip">🗻 Mount Fuji • Kawaguchiko • Oshino Hakkai</span>
-      <span class="route-chip">🏔️ Sapporo • Asahikawa • Biei • Furano • Otaru • Lake Toya • Noboribetsu</span>
-      <span class="route-chip">❄️ តូក្យូ 4°–12°C | សាប៉ូរ៉ូ -5°–2°C</span>
+      <span class="route-chip rc-flight"><i class="rc-i">✈️</i> <b class="rc-t rc-mo">ជើងហោះរបស់យើង</b><span class="rc-d"><b class="ap">KTI</b> <i class="ar">⇄</i> <b class="ap">PEK</b> <i class="ar">⇄</i> <b class="ap">HND</b> <i class="ar">⇄</i> <b class="ap">CTS</b></span></span>
+      <span class="route-chip rc-tokyo"><i class="rc-i">🗼</i> <b class="rc-t">Tokyo</b><span class="rc-s">: </span><span class="rc-d">Shibuya • Tokyo Tower • Asakusa • Sumida</span></span>
+      <span class="route-chip rc-fuji"><i class="rc-i">🗻</i> <b class="rc-t">Mount Fuji</b><span class="rc-s"> • </span><span class="rc-d">Kawaguchiko • Oshino Hakkai</span></span>
+      <span class="route-chip rc-hok"><i class="rc-i">🏔️</i> <b class="rc-t">Sapporo</b><span class="rc-s"> • </span><span class="rc-d">Asahikawa • Biei • Furano • Otaru • Lake Toya • Noboribetsu</span></span>
+      <span class="route-chip rc-wx"><i class="rc-i">❄️</i> <b class="rc-t rc-mo">ត្រជាក់ប៉ុណ្ណា?</b><span class="rc-d rc-w"><span><em class="wx-e rc-mo">🌤️</em>តូក្យូ <b class="wx-warm">4°–12°C</b></span><span class="rc-s"> | </span><span><em class="wx-e rc-mo">🥶</em>សាប៉ូរ៉ូ <b class="wx-cold">-5°–2°C</b></span></span></span>
     </div>
   </header>
 
@@ -1492,7 +1614,7 @@
       <span class="vjw-ico">🛂</span>
       <span class="vjw-txt">
         <b>បំពេញ Visit Japan Web ឥឡូវនេះ</b>
-        <small>ចុះឈ្មោះព័ត៌មានអន្តោប្រវេសន៍ និងការប្រកាសគយ ជាមុនតាមអ៊ីនធឺណិត ហើយទទួល <b>QR Code</b> — ពេលចុះដល់ Haneda គ្រាន់តែបង្ហាញ QR ឆ្លងកាត់បានលឿន មិនបាច់បំពេញក្រដាស។</small>
+        <small>ចុះឈ្មោះព័ត៌មានអន្តោប្រវេសន៍ និងការប្រកាសគយ ជាមុនតាមអ៊ីនធឺណិត ហើយទទួល <b>QR Code</b>ពេលចុះដល់ Haneda គ្រាន់តែបង្ហាញ QR ឆ្លងកាត់បានលឿន មិនបាច់បំពេញក្រដាស។</small>
         <small class="vjw-steps">① បង្កើតគណនី  ② បញ្ចូលលិខិតឆ្លងដែន  ③ ព័ត៌មានដំណើរ (ថ្ងៃមកដល់ ១១ ធ្នូ • សណ្ឋាគារ 9STAY Kikukawa)  ④ ដាក់ពាក្យ Immigration + Customs  ⑤ Screenshot QR Code ទុក</small>
       </span>
       <span class="vjw-go">បើក ↗</span>
@@ -1503,8 +1625,9 @@
       <h2>✦ ទិន្នន័យសង្ខេបនៃដំណើរកម្សាន្ត</h2>
     </div>
     <section class="bento-grid">
-      <div class="glass-card">
-        <h3>✈️ ជើងហោះហើរទាំង ៦ ជើង</h3>
+      <details class="glass-card fold fold-flights">
+        <summary><h3>✈️ ជើងហោះហើរ</h3><span class="fold-count">៤</span><span class="chev" aria-hidden="true"></span></summary>
+        <div class="fold-body">
         <ul class="info-list">
           <li>
             <strong>១១ ធ្នូ៖ ភ្នំពេញ (KTI) → តូក្យូ (HND)</strong>
@@ -1523,74 +1646,278 @@
             <span class="sub">Air China CA182 (14:20–17:45) • ប្តូរជើងនៅប៉េកាំង 1h 10m → CA745 (18:55–23:10)</span>
           </li>
         </ul>
-      </div>
+        </div>
+      </details>
 
-      <div class="glass-card">
-        <h3>🏨 សណ្ឋាគារស្នាក់នៅ (៤ កន្លែង)</h3>
-        <ul class="info-list">
-          <li>
-            <strong>១១–១៣ ធ្នូ៖ 9STAY 菊川 (Tokyo)</strong>
-            <span class="sub">2-chōme-3-8 Kikukawa, Sumida City, Tokyo 130-0024</span>
-            <a class="map-link" href="https://maps.google.com/?q=9STAY+Kikukawa+Tokyo" target="_blank">📍 បើក Google Maps ↗</a>
-          </li>
-          <li>
-            <strong>១៣–១៦ ធ្នូ៖ hotel androoms Sapporo Susukino</strong>
-            <span class="sub">Minami 7 Jōnishi, 1-chōme-1-9, Chuo Ward, Sapporo</span>
-            <a class="map-link" href="https://maps.google.com/?q=hotel+androoms+Sapporo+Susukino" target="_blank">📍 បើក Google Maps ↗</a>
-          </li>
-          <li>
-            <strong>១៦–១៨ ធ្នូ៖ Holiday Inn Express Sapporo Susukino</strong>
-            <span class="sub">6-chōme-14-1 Minami 5 Jōnishi, Chuo Ward, Sapporo</span>
-            <a class="map-link" href="https://maps.google.com/?q=Holiday+Inn+Express+Sapporo+Susukino" target="_blank">📍 បើក Google Maps ↗</a>
-          </li>
-          <li>
-            <strong>១៨–១៩ ធ្នូ៖ Toyoko Inn Nihombashi Ningyocho</strong>
-            <span class="sub">1-Chome-2 Nihonbashikakigaracho, Chuo City, Tokyo</span>
-            <a class="map-link" href="https://maps.google.com/?q=Toyoko+Inn+Tokyo+Nihombashi+Ningyocho" target="_blank">📍 បើក Google Maps ↗</a>
-          </li>
-        </ul>
-      </div>
+      <details class="glass-card fold fold-hotels">
+        <summary><h3>🏨 សណ្ឋាគារស្នាក់នៅ</h3><span class="fold-count">៤</span><span class="chev" aria-hidden="true"></span></summary>
+        <div class="fold-body">
+          <div class="hotel-track" id="hotelTrack">
+          <article class="hotel-card h-tokyo">
+            <div class="hotel-top"><span class="hotel-date">📅 ១១–១៣ ធ្នូ</span><span class="hotel-night">២ យប់</span></div>
+            <div class="hotel-city">🗼 Tokyo</div>
+            <h4 class="hotel-name">9STAY 菊川 (Tokyo)</h4>
+            <p class="hotel-addr">2-chōme-3-8 Kikukawa, Sumida City, Tokyo 130-0024</p>
+            <a class="hotel-map" href="https://maps.google.com/?q=9STAY+Kikukawa+Tokyo" target="_blank" rel="noopener">📍 បើក Google Maps ↗</a>
+          </article>
+          <article class="hotel-card h-sapporo">
+            <div class="hotel-top"><span class="hotel-date">📅 ១៣–១៦ ធ្នូ</span><span class="hotel-night">៣ យប់</span></div>
+            <div class="hotel-city">🌨️ Sapporo</div>
+            <h4 class="hotel-name">hotel androoms Sapporo Susukino</h4>
+            <p class="hotel-addr">Minami 7 Jōnishi, 1-chōme-1-9, Chuo Ward, Sapporo</p>
+            <a class="hotel-map" href="https://maps.google.com/?q=hotel+androoms+Sapporo+Susukino" target="_blank" rel="noopener">📍 បើក Google Maps ↗</a>
+          </article>
+          <article class="hotel-card h-sapporo">
+            <div class="hotel-top"><span class="hotel-date">📅 ១៦–១៨ ធ្នូ</span><span class="hotel-night">២ យប់</span></div>
+            <div class="hotel-city">🌨️ Sapporo</div>
+            <h4 class="hotel-name">Holiday Inn Express Sapporo Susukino</h4>
+            <p class="hotel-addr">6-chōme-14-1 Minami 5 Jōnishi, Chuo Ward, Sapporo</p>
+            <a class="hotel-map" href="https://maps.google.com/?q=Holiday+Inn+Express+Sapporo+Susukino" target="_blank" rel="noopener">📍 បើក Google Maps ↗</a>
+          </article>
+          <article class="hotel-card h-tokyo">
+            <div class="hotel-top"><span class="hotel-date">📅 ១៨–១៩ ធ្នូ</span><span class="hotel-night">១ យប់</span></div>
+            <div class="hotel-city">🗼 Tokyo</div>
+            <h4 class="hotel-name">Toyoko Inn Nihombashi Ningyocho</h4>
+            <p class="hotel-addr">1-Chome-2 Nihonbashikakigaracho, Chuo City, Tokyo</p>
+            <a class="hotel-map" href="https://maps.google.com/?q=Toyoko+Inn+Tokyo+Nihombashi+Ningyocho" target="_blank" rel="noopener">📍 បើក Google Maps ↗</a>
+          </article>
+          </div>
+          <div class="hotel-dots" id="hotelDots"></div>
+          <div class="hotel-hint">👈 អូសទៅឆ្វេង/ស្តាំ ដើម្បីមើលសណ្ឋាគារបន្ទាប់</div>
+        </div>
+      </details>
 
-      <div class="glass-card">
-        <h3>🍜 ម្ហូបល្បីៗដែលត្រូវសាកល្បង (១១ កន្លែង)</h3>
-        <ul class="info-list">
+      <details class="glass-card fold fold-places">
+        <summary><h3>📍 ទីកន្លែងទស្សនា</h3><span class="fold-count">៣២</span><span class="chev" aria-hidden="true"></span></summary>
+        <div class="fold-body">
+          <div class="day-tabs" id="placeTabs" role="tablist"></div>
+          <ul class="info-list place-list" id="placeList">
+            <li data-date="១១ ធ្នូ" data-city="តូក្យូ">
+              <div class="pl-row">
+                <span class="pl-time">05:00 PM</span>
+                <div class="pl-main"><strong>តំបន់ Shibuya &amp; Shibuya Crossing</strong><em class="ptag">កម្សាន្ត</em></div>
+                <a class="pl-map" href="https://maps.google.com/?q=Shibuya+Crossing+Tokyo" target="_blank" rel="noopener" aria-label="Google Maps">📍</a>
+              </div>
+              <div class="pl-row">
+                <span class="pl-time">07:30 PM</span>
+                <div class="pl-main"><strong>Ozeki Supermarket Chitosekarasuyama</strong><em class="ptag">ផ្សារទំនើប</em></div>
+                <a class="pl-map" href="https://maps.google.com/?q=Ozeki+Supermarket+Chitosekarasuyama" target="_blank" rel="noopener" aria-label="Google Maps">📍</a>
+              </div>
+              <div class="pl-row">
+                <span class="pl-time">08:00 PM</span>
+                <div class="pl-main"><strong>MARUETSU Kikukawa Shop</strong><em class="ptag">ផ្សារទំនើប</em></div>
+                <a class="pl-map" href="https://maps.google.com/?q=MARUETSU+Kikukawa" target="_blank" rel="noopener" aria-label="Google Maps">📍</a>
+              </div>
+            </li>
+            <li data-date="១២ ធ្នូ" data-city="ភ្នំហ្វូជី">
+              <div class="pl-row">
+                <span class="pl-time">10:30 AM</span>
+                <div class="pl-main"><strong>ឧទ្យាន Arakurayama Sengen Park</strong><em class="ptag">ទស្សនា</em></div>
+                <a class="pl-map" href="https://maps.google.com/?q=Arakurayama+Sengen+Park" target="_blank" rel="noopener" aria-label="Google Maps">📍</a>
+              </div>
+              <div class="pl-row">
+                <span class="pl-time">11:45 AM</span>
+                <div class="pl-main"><strong>Hikawa Clock Shop (ហាងនាឡិកាហ៊ីកាវ៉ា)</strong><em class="ptag">ថតរូប</em></div>
+                <a class="pl-map" href="https://maps.google.com/?q=Hikawa+Clock+Shop+Fujiyoshida" target="_blank" rel="noopener" aria-label="Google Maps">📍</a>
+              </div>
+              <div class="pl-row">
+                <span class="pl-time">01:00 PM</span>
+                <div class="pl-main"><strong>ភូមិបុរាណ Oshino Hakkai (忍野八海)</strong><em class="ptag">ទស្សនា</em></div>
+                <a class="pl-map" href="https://maps.google.com/?q=Oshino+Hakkai" target="_blank" rel="noopener" aria-label="Google Maps">📍</a>
+              </div>
+              <div class="pl-row">
+                <span class="pl-time">02:30 PM</span>
+                <div class="pl-main"><strong>Lawson Fujikawaguchiko Town Hall</strong><em class="ptag">ថតរូប</em></div>
+                <a class="pl-map" href="https://maps.google.com/?q=Lawson+Fujikawaguchiko+Town+Hall" target="_blank" rel="noopener" aria-label="Google Maps">📍</a>
+              </div>
+              <div class="pl-row">
+                <span class="pl-time">03:20 PM</span>
+                <div class="pl-main"><strong>ឧទ្យាន Oishi Park (បឹង Kawaguchiko)</strong><em class="ptag">ទស្សនា</em></div>
+                <a class="pl-map" href="https://maps.google.com/?q=Oishi+Park+Lake+Kawaguchiko" target="_blank" rel="noopener" aria-label="Google Maps">📍</a>
+              </div>
+            </li>
+            <li data-date="១៣ ធ្នូ" data-city="សាប៉ូរ៉ូ">
+              <div class="pl-row">
+                <span class="pl-time">04:00 PM</span>
+                <div class="pl-main"><strong>ផ្លូវកម្សាន្ត Susukino Street</strong><em class="ptag">កម្សាន្ត</em></div>
+                <a class="pl-map" href="https://maps.google.com/?q=Susukino+Crossing+Sapporo" target="_blank" rel="noopener" aria-label="Google Maps">📍</a>
+              </div>
+              <div class="pl-row">
+                <span class="pl-time">07:00 PM</span>
+                <div class="pl-main"><strong>Daiichi Supermarket Furuma Store</strong><em class="ptag">ផ្សារទំនើប</em></div>
+                <a class="pl-map" href="https://maps.google.com/?q=Daiichi+Supermarket+Sapporo" target="_blank" rel="noopener" aria-label="Google Maps">📍</a>
+              </div>
+            </li>
+            <li data-date="១៤ ធ្នូ" data-city="អាសាហ៊ីកាវ៉ា">
+              <div class="pl-row">
+                <span class="pl-time">10:30 AM</span>
+                <div class="pl-main"><strong>សួនសត្វ Asahiyama Zoo (旭山動物園)</strong><em class="ptag">ទស្សនា</em></div>
+                <a class="pl-map" href="https://maps.google.com/?q=Asahiyama+Zoo" target="_blank" rel="noopener" aria-label="Google Maps">📍</a>
+              </div>
+              <div class="pl-row">
+                <span class="pl-time">01:00 PM</span>
+                <div class="pl-main"><strong>Christmas Tree of Hokkaido (Biei)</strong><em class="ptag">ថតរូប</em></div>
+                <a class="pl-map" href="https://maps.google.com/?q=Christmas+Tree+Biei+Hokkaido" target="_blank" rel="noopener" aria-label="Google Maps">📍</a>
+              </div>
+              <div class="pl-row">
+                <span class="pl-time">01:50 PM</span>
+                <div class="pl-main"><strong>ទឹកធ្លាក់ Shirahige Waterfall (白ひげの滝)</strong><em class="ptag">ទស្សនា</em></div>
+                <a class="pl-map" href="https://maps.google.com/?q=Shirahige+Waterfall+Biei" target="_blank" rel="noopener" aria-label="Google Maps">📍</a>
+              </div>
+              <div class="pl-row">
+                <span class="pl-time">02:20 PM</span>
+                <div class="pl-main"><strong>Herb Garden Furano</strong><em class="ptag">ទស្សនា</em></div>
+                <a class="pl-map" href="https://maps.google.com/?q=Herb+Garden+Furano" target="_blank" rel="noopener" aria-label="Google Maps">📍</a>
+              </div>
+              <div class="pl-row">
+                <span class="pl-time">03:10 PM</span>
+                <div class="pl-main"><strong>ភូមិឈើ Ningle Terrace (ニングルテラス)</strong><em class="ptag">ទស្សនា</em></div>
+                <a class="pl-map" href="https://maps.google.com/?q=Ningle+Terrace+Furano" target="_blank" rel="noopener" aria-label="Google Maps">📍</a>
+              </div>
+            </li>
+            <li data-date="១៥ ធ្នូ" data-city="អូតារុ">
+              <div class="pl-row">
+                <span class="pl-time">09:10 AM</span>
+                <div class="pl-main"><strong>ស្ថានីយ៍រថភ្លើងមាត់សមុទ្រ Asari Station (朝里駅)</strong><em class="ptag">ថតរូប</em></div>
+                <a class="pl-map" href="https://maps.google.com/?q=Asari+Station+Otaru" target="_blank" rel="noopener" aria-label="Google Maps">📍</a>
+              </div>
+              <div class="pl-row">
+                <span class="pl-time">09:40 AM</span>
+                <div class="pl-main"><strong>ព្រែកជីកអូតារុ (Otaru Canal)</strong><em class="ptag">ទស្សនា</em></div>
+                <a class="pl-map" href="https://maps.google.com/?q=Otaru+Canal" target="_blank" rel="noopener" aria-label="Google Maps">📍</a>
+              </div>
+              <div class="pl-row">
+                <span class="pl-time">01:00 PM</span>
+                <div class="pl-main"><strong>ផ្លូវដើរកម្សាន្ត Sakaimachi Street</strong><em class="ptag">ដើរលេង</em></div>
+                <a class="pl-map" href="https://maps.google.com/?q=Sakaimachi+Street+Otaru" target="_blank" rel="noopener" aria-label="Google Maps">📍</a>
+              </div>
+              <div class="pl-row">
+                <span class="pl-time">02:30 PM</span>
+                <div class="pl-main"><strong>ជិះកន្ត្រកខ្សែកាប Tenguyama Ropeway</strong><em class="ptag">ទស្សនា</em></div>
+                <a class="pl-map" href="https://maps.google.com/?q=Otaru+Tenguyama+Ropeway" target="_blank" rel="noopener" aria-label="Google Maps">📍</a>
+              </div>
+            </li>
+            <li data-date="១៦ ធ្នូ" data-city="សាប៉ូរ៉ូ">
+              <div class="pl-row">
+                <span class="pl-time">09:40 AM</span>
+                <div class="pl-main"><strong>ប៉មទូរទស្សន៍ Sapporo TV Tower</strong><em class="ptag">ទស្សនា</em></div>
+                <a class="pl-map" href="https://maps.google.com/?q=Sapporo+TV+Tower" target="_blank" rel="noopener" aria-label="Google Maps">📍</a>
+              </div>
+              <div class="pl-row">
+                <span class="pl-time">12:05 PM</span>
+                <div class="pl-main"><strong>ផ្លូវទិញទំនិញ Tanukikoji Shopping Street</strong><em class="ptag">ទិញទំនិញ</em></div>
+                <a class="pl-map" href="https://maps.google.com/?q=Tanukikoji+Shopping+Street+Sapporo" target="_blank" rel="noopener" aria-label="Google Maps">📍</a>
+              </div>
+              <div class="pl-row">
+                <span class="pl-time">01:20 PM</span>
+                <div class="pl-main"><strong>ប៉មនាឡិកា Sapporo Clock Tower</strong><em class="ptag">ទស្សនា</em></div>
+                <a class="pl-map" href="https://maps.google.com/?q=Sapporo+Clock+Tower" target="_blank" rel="noopener" aria-label="Google Maps">📍</a>
+              </div>
+              <div class="pl-row">
+                <span class="pl-time">01:50 PM</span>
+                <div class="pl-main"><strong>អគារឥដ្ឋក្រហម Former Hokkaido Government Office</strong><em class="ptag">ទស្សនា</em></div>
+                <a class="pl-map" href="https://maps.google.com/?q=Former+Hokkaido+Government+Office" target="_blank" rel="noopener" aria-label="Google Maps">📍</a>
+              </div>
+              <div class="pl-row">
+                <span class="pl-time">05:00 PM</span>
+                <div class="pl-main"><strong>ដើរលេងផ្លូវ Susukino Street</strong><em class="ptag">កម្សាន្ត</em></div>
+                <a class="pl-map" href="https://maps.google.com/?q=Susukino+Sapporo" target="_blank" rel="noopener" aria-label="Google Maps">📍</a>
+              </div>
+            </li>
+            <li data-date="១៧ ធ្នូ" data-city="តូយ៉ា">
+              <div class="pl-row">
+                <span class="pl-time">10:10 AM</span>
+                <div class="pl-main"><strong>បឹងភ្នំភ្លើង Lake Toya (洞爺湖)</strong><em class="ptag">ទស្សនា</em></div>
+                <a class="pl-map" href="https://maps.google.com/?q=Lake+Toya+Hokkaido" target="_blank" rel="noopener" aria-label="Google Maps">📍</a>
+              </div>
+              <div class="pl-row">
+                <span class="pl-time">01:00 PM</span>
+                <div class="pl-main"><strong>Showa-shinzan Bear Ranch (សួនខ្លាឃ្មុំ)</strong><em class="ptag">ទស្សនា</em></div>
+                <a class="pl-map" href="https://maps.google.com/?q=Showa-shinzan+Bear+Ranch" target="_blank" rel="noopener" aria-label="Google Maps">📍</a>
+              </div>
+              <div class="pl-row">
+                <span class="pl-time">03:00 PM</span>
+                <div class="pl-main"><strong>ជ្រលងភ្នំនរក Noboribetsu Jigokudani Valley</strong><em class="ptag">ទស្សនា</em></div>
+                <a class="pl-map" href="https://maps.google.com/?q=Noboribetsu+Jigokudani+Valley" target="_blank" rel="noopener" aria-label="Google Maps">📍</a>
+              </div>
+            </li>
+            <li data-date="១៨ ធ្នូ" data-city="តូក្យូ">
+              <div class="pl-row">
+                <span class="pl-time">04:00 PM</span>
+                <div class="pl-main"><strong>Walk to Shopping Skincare at Matsumoto Kiyoshi - Suitengu Ekimae</strong><em class="ptag">ទិញទំនិញ</em></div>
+                <a class="pl-map" href="https://maps.google.com/?q=Matsumoto+Kiyoshi+Suitengu+Ekimae" target="_blank" rel="noopener" aria-label="Google Maps">📍</a>
+              </div>
+              <div class="pl-row">
+                <span class="pl-time">05:30 PM</span>
+                <div class="pl-main"><strong>OK Store Nihonbashi-Hisamatsucho Store</strong><em class="ptag">ផ្សារទំនើប</em></div>
+                <a class="pl-map" href="https://maps.google.com/?q=OK+Store+Nihonbashi-Hisamatsucho+Store" target="_blank" rel="noopener" aria-label="Google Maps">📍</a>
+              </div>
+              <div class="pl-row">
+                <span class="pl-time">07:00 PM</span>
+                <div class="pl-main"><strong>ប៉មតូក្យូ (Tokyo Tower)</strong><em class="ptag">ទស្សនា</em></div>
+                <a class="pl-map" href="https://maps.google.com/?q=Tokyo+Tower" target="_blank" rel="noopener" aria-label="Google Maps">📍</a>
+              </div>
+            </li>
+            <li data-date="១៩ ធ្នូ" data-city="អាសាគូសា">
+              <div class="pl-row">
+                <span class="pl-time">07:10 AM</span>
+                <div class="pl-main"><strong>វត្ត Sensō-ji (អាសាគូសា)</strong><em class="ptag">ទស្សនា</em></div>
+                <a class="pl-map" href="https://maps.google.com/?q=Senso-ji+Temple+Asakusa" target="_blank" rel="noopener" aria-label="Google Maps">📍</a>
+              </div>
+              <div class="pl-row">
+                <span class="pl-time">08:10 AM</span>
+                <div class="pl-main"><strong>ឧទ្យាន Sumida Park</strong><em class="ptag">ទស្សនា</em></div>
+                <a class="pl-map" href="https://maps.google.com/?q=Sumida+Park+Tokyo" target="_blank" rel="noopener" aria-label="Google Maps">📍</a>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="glass-card fold fold-food">
+        <summary><h3>🍜 ម្ហូបល្បីៗដែលត្រូវសាកល្បង</h3><span class="fold-count">១១</span><span class="chev" aria-hidden="true"></span></summary>
+        <div class="fold-body">
+        <div class="day-tabs" id="foodTabs" role="tablist"></div>
+          <ul class="info-list food-list" id="foodList">
           <li>
             <strong>១១ ធ្នូ (តូក្យូ)</strong>
-            <span class="sub"><em style="font-style:normal;font-weight:600">អាហារពេលល្ងាច៖</em> <b>Steak Bowl &amp; Beef Curry – Shibuya</b> — បាយស្តេកសាច់គោ និងការីសាច់គោបែបជប៉ុន <a class="map-link" href="https://maps.google.com/?q=Japanese+Steak+Bowl+and+Beef+Curry+Shibuya" target="_blank">📍 Maps ↗</a></span>
+            <span class="sub"><em class="meal dinner">🌙 ល្ងាច</em> <b>Steak Bowl &amp; Beef Curry – Shibuya</b>បាយស្តេកសាច់គោ និងការីសាច់គោបែបជប៉ុន <a class="map-link" href="https://maps.google.com/?q=Japanese+Steak+Bowl+and+Beef+Curry+Shibuya" target="_blank">📍 Maps ↗</a></span>
           </li>
           <li>
             <strong>១២ ធ្នូ (តូក្យូ)</strong>
-            <span class="sub"><em style="font-style:normal;font-weight:600">អាហារថ្ងៃត្រង់៖</em> <b>Hoto Noodles</b> — មីប្រពៃណីក្តៅៗរបស់ Yamanashi</span>
-            <span class="sub"><em style="font-style:normal;font-weight:600">អាហារពេលល្ងាច៖</em> <b>Rokurinsha (Tokyo Ramen Street)</b> — មី Tsukemen ល្បីនៅ Tokyo Station <a class="map-link" href="https://maps.google.com/?q=Rokurinsha+Tokyo+Station" target="_blank">📍 Maps ↗</a></span>
+            <span class="sub"><em class="meal lunch">☀️ ថ្ងៃត្រង់</em> <b>Hoto Noodles</b>មីប្រពៃណីក្តៅៗរបស់ Yamanashi</span>
+            <span class="sub"><em class="meal dinner">🌙 ល្ងាច</em> <b>Rokurinsha (Tokyo Ramen Street)</b>មី Tsukemen ល្បីនៅ Tokyo Station <a class="map-link" href="https://maps.google.com/?q=Rokurinsha+Tokyo+Station" target="_blank">📍 Maps ↗</a></span>
           </li>
           <li>
             <strong>១៣ ធ្នូ (សាប៉ូរ៉ូ)</strong>
-            <span class="sub"><em style="font-style:normal;font-weight:600">អាហារពេលល្ងាច៖</em> <b>Yakiniku Gyu-Kaku (牛角)</b> — សាច់អាំងជប៉ុនក្តៅៗ <a class="map-link" href="https://maps.google.com/?q=Gyu-Kaku+Susukino+Sapporo" target="_blank">📍 Maps ↗</a></span>
+            <span class="sub"><em class="meal dinner">🌙 ល្ងាច</em> <b>Yakiniku Gyu-Kaku (牛角)</b>សាច់អាំងជប៉ុនក្តៅៗ <a class="map-link" href="https://maps.google.com/?q=Gyu-Kaku+Susukino+Sapporo" target="_blank">📍 Maps ↗</a></span>
           </li>
           <li>
             <strong>១៤ ធ្នូ (សាប៉ូរ៉ូ)</strong>
-            <span class="sub"><em style="font-style:normal;font-weight:600">អាហារថ្ងៃត្រង់៖</em> <b>Asahikawa Shoyu Ramen</b> — មីល្បីប្រចាំតំបន់ Asahikawa</span>
-            <span class="sub"><em style="font-style:normal;font-weight:600">អាហារពេលល្ងាច៖</em> <b>Kadoya Unagi Susukino</b> — បាយត្រីអ៊ុនណាគិអាំង (Unadon) <a class="map-link" href="https://maps.google.com/?q=Kadoya+Unagi+Susukino" target="_blank">📍 Maps ↗</a></span>
+            <span class="sub"><em class="meal lunch">☀️ ថ្ងៃត្រង់</em> <b>Asahikawa Shoyu Ramen</b>មីល្បីប្រចាំតំបន់ Asahikawa</span>
+            <span class="sub"><em class="meal dinner">🌙 ល្ងាច</em> <b>Kadoya Unagi Susukino</b>បាយត្រីអ៊ុនណាគិអាំង (Unadon) <a class="map-link" href="https://maps.google.com/?q=Kadoya+Unagi+Susukino" target="_blank">📍 Maps ↗</a></span>
           </li>
           <li>
             <strong>១៥ ធ្នូ (Otaru)</strong>
-            <span class="sub"><em style="font-style:normal;font-weight:600">អាហារថ្ងៃត្រង់៖</em> <b>Donburi Chaya Otaru</b> — បាយ Donburi គ្រឿងសមុទ្រស្រស់ៗ <a class="map-link" href="https://maps.google.com/?q=Donburi+Chaya+Otaru+Sakaimachi+Street" target="_blank">📍 Maps ↗</a></span>
-            <span class="sub"><em style="font-style:normal;font-weight:600">អាហារពេលល្ងាច៖</em> <b>Soup Curry GARAKU</b> — ការីស៊ុបល្បីរបស់ហុកកៃដូ <a class="map-link" href="https://maps.google.com/?q=Soup+Curry+GARAKU+Sitatte+Sapporo" target="_blank">📍 Maps ↗</a></span>
+            <span class="sub"><em class="meal lunch">☀️ ថ្ងៃត្រង់</em> <b>Donburi Chaya Otaru</b>បាយ Donburi គ្រឿងសមុទ្រស្រស់ៗ <a class="map-link" href="https://maps.google.com/?q=Donburi+Chaya+Otaru+Sakaimachi+Street" target="_blank">📍 Maps ↗</a></span>
+            <span class="sub"><em class="meal dinner">🌙 ល្ងាច</em> <b>Soup Curry GARAKU</b>ការីស៊ុបល្បីរបស់ហុកកៃដូ <a class="map-link" href="https://maps.google.com/?q=Soup+Curry+GARAKU+Sitatte+Sapporo" target="_blank">📍 Maps ↗</a></span>
           </li>
           <li>
             <strong>១៦ ធ្នូ (សាប៉ូរ៉ូ)</strong>
-            <span class="sub"><em style="font-style:normal;font-weight:600">អាហារថ្ងៃត្រង់៖</em> <b>ផ្សារ Nijo Market</b> — ក្តាមយក្ស សាលម៉ុន អ៊ូនី និងផ្លែមេឡុនស្រស់ៗ <a class="map-link" href="https://maps.google.com/?q=Nijo+Market+Sapporo" target="_blank">📍 Maps ↗</a></span>
-            <span class="sub"><em style="font-style:normal;font-weight:600">អាហារពេលល្ងាច៖</em> <b>Seafood Buffet NANDA</b> — ប៊ូហ្វេក្តាមយក្ស សាច់អាំង និងស៊ូស៊ី <a class="map-link" href="https://maps.google.com/?q=Seafood+Buffet+NANDA+Sapporo" target="_blank">📍 Maps ↗</a></span>
+            <span class="sub"><em class="meal lunch">☀️ ថ្ងៃត្រង់</em> <b>ផ្សារ Nijo Market</b>ក្តាមយក្ស សាលម៉ុន អ៊ូនី និងផ្លែមេឡុនស្រស់ៗ <a class="map-link" href="https://maps.google.com/?q=Nijo+Market+Sapporo" target="_blank">📍 Maps ↗</a></span>
+            <span class="sub"><em class="meal dinner">🌙 ល្ងាច</em> <b>Seafood Buffet NANDA</b>ប៊ូហ្វេក្តាមយក្ស សាច់អាំង និងស៊ូស៊ី <a class="map-link" href="https://maps.google.com/?q=Seafood+Buffet+NANDA+Sapporo" target="_blank">📍 Maps ↗</a></span>
           </li>
           <li>
             <strong>១៧ ធ្នូ (Toya)</strong>
-            <span class="sub"><em style="font-style:normal;font-weight:600">អាហារថ្ងៃត្រង់៖</em> <b>Lake Hill Farm</b> — ការ៉េម Gelato ស្រស់ៗ និងទេសភាពវាលព្រិល <a class="map-link" href="https://maps.google.com/?q=Lake+Hill+Farm+Toyako" target="_blank">📍 Maps ↗</a></span>
+            <span class="sub"><em class="meal lunch">☀️ ថ្ងៃត្រង់</em> <b>Lake Hill Farm</b>ការ៉េម Gelato ស្រស់ៗ និងទេសភាពវាលព្រិល <a class="map-link" href="https://maps.google.com/?q=Lake+Hill+Farm+Toyako" target="_blank">📍 Maps ↗</a></span>
           </li>
         </ul>
-      </div>
+        </div>
+      </details>
 
-      <div class="glass-card">
-        <h3>🧊 គន្លឹះឆ្លាតវៃសម្រាប់រដូវរងា</h3>
+      <details class="glass-card fold fold-tips">
+        <summary><h3>🧊 គន្លឹះឆ្លាតវៃសម្រាប់រដូវរងា</h3><span class="fold-count">៤</span><span class="chev" aria-hidden="true"></span></summary>
+        <div class="fold-body">
         <ul class="info-list">
           <li>
             <strong>ឈុតការពារត្រជាក់ (ហុកកៃដូ)</strong>
@@ -1609,7 +1936,8 @@
             <span class="sub">នៅប៉េកាំងមានពេលត្រឹម ១ ម៉ោង ១០ នាទី — គួរប្រញាប់ទៅច្រកឡើងយន្តហោះភ្លាមពេលចុះពីយន្តហោះ។</span>
           </li>
         </ul>
-      </div>
+        </div>
+      </details>
     </section>
 
     <!-- THINGS MUST BUY (loads from GitHub only when opened) -->
@@ -1719,10 +2047,10 @@
   <div class="tab-panel" id="tab-exchange">
     <div class="app-wrap">
       <h2 class="app-title">💱 អត្រាប្តូរប្រាក់ USD ⇄ JPY</h2>
-      <p class="app-sub">ទាញអត្រាផ្ទាល់ពីទីផ្សារ និងធ្វើបច្ចុប្បន្នភាពដោយស្វ័យប្រវត្តិរៀងរាល់ ៣០ វិនាទី (ចុងសប្តាហ៍ទីផ្សារបិទ)</p>
+      <p class="app-sub">ទាញអត្រាផ្ទាល់ពីទីផ្សារ និងធ្វើបច្ចុប្បន្នភាពដោយស្វ័យប្រវត្តិ (ចុងសប្តាហ៍ទីផ្សារបិទ)</p>
 
       <div class="of-seg" id="fxMode">
-        <button class="btn on" data-mode="live">📡 Live (ពេលវេលាជាក់ស្តែង)</button>
+        <button class="btn on" data-mode="live">💱 ហាងឆេងបច្ចុប្បន្ន</button>
         <button class="btn" data-mode="manual">✍️ បញ្ចូលដោយដៃ</button>
       </div>
 
@@ -3655,6 +3983,75 @@ psRender("all");
   }
 
   box.addEventListener("toggle",()=>{ if(box.open&&!loaded) load(); });
+})();
+</script>
+<script>
+(function(){
+  // Food: one day at a time
+  var list=document.getElementById('foodList'),tabs=document.getElementById('foodTabs');
+  if(list&&tabs){
+    var lis=[].slice.call(list.children);
+    lis.forEach(function(li,i){
+      var t=li.querySelector('strong').textContent.trim();
+      var m=t.match(/^(.*?)\s*\((.*)\)$/)||[0,t,''];
+      var b=document.createElement('button');
+      b.type='button';b.className='dchip'+(i===0?' on':'');
+      b.innerHTML='<b>'+m[1]+'</b>'+(m[2]?'<small>'+m[2]+'</small>':'');
+      b.onclick=function(){
+        [].forEach.call(tabs.children,function(c,j){c.classList.toggle('on',c===b);lis[j].hidden=(c!==b);});
+        b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
+      };
+      tabs.appendChild(b);
+      li.hidden=(i!==0);
+      li.querySelector('strong').style.display='none';
+    });
+  }
+  // Hotels: dots follow swipe
+  var tr=document.getElementById('hotelTrack'),dots=document.getElementById('hotelDots');
+  if(tr&&dots){
+    var cs=[].slice.call(tr.children);
+    cs.forEach(function(){dots.appendChild(document.createElement('i'));});
+    function upd(){
+      var x=tr.scrollLeft,best=0,d=1e9;
+      cs.forEach(function(c,i){var k=Math.abs(c.offsetLeft-tr.offsetLeft-x-0);if(k<d){d=k;best=i;}});
+      if(tr.scrollLeft+tr.clientWidth>=tr.scrollWidth-4)best=cs.length-1;
+      [].forEach.call(dots.children,function(el,i){el.classList.toggle('on',i===best);});
+    }
+    tr.addEventListener('scroll',upd,{passive:true});upd();
+  }
+})();
+
+// Overview cards: start collapsed; cards in the same row open/close together
+(function(){
+  var cards=[].slice.call(document.querySelectorAll('.bento-grid > details.fold'));
+  cards.forEach(function(d){
+    d.addEventListener('toggle',function(){
+      var top=d.offsetTop;
+      cards.forEach(function(o){
+        if(o!==d && Math.abs(o.offsetTop-top)<4 && o.open!==d.open) o.open=d.open;
+      });
+      var tr=document.getElementById('hotelTrack');
+      if(tr) tr.dispatchEvent(new Event('scroll'));
+    });
+  });
+})();
+
+// Places: one day at a time
+(function(){
+  var list=document.getElementById('placeList'),tabs=document.getElementById('placeTabs');
+  if(!list||!tabs) return;
+  var lis=[].slice.call(list.children);
+  lis.forEach(function(li,i){
+    var b=document.createElement('button');
+    b.type='button';b.className='dchip'+(i===0?' on':'');
+    b.innerHTML='<b>'+li.dataset.date+'</b><small>'+li.dataset.city+'</small>';
+    b.onclick=function(){
+      [].forEach.call(tabs.children,function(c,j){c.classList.toggle('on',c===b);lis[j].hidden=(c!==b);});
+      b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
+    };
+    tabs.appendChild(b);
+    li.hidden=(i!==0);
+  });
 })();
 </script>
 </body>
