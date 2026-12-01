@@ -4127,13 +4127,6 @@ psRender("all");
     .aic-fab.open{display:none}
     .aic-input{font-size:16px}
   }
-  .aic-keybar{display:none;padding:.7rem .9rem;background:#eff6ff;border-bottom:1px solid var(--border-glass,rgba(15,23,42,.1));font-size:.8rem;line-height:1.6;color:var(--text-main,#0f172a)}
-  .aic-keybar.open{display:block}
-  .aic-keybar a{color:var(--cyan,#0284c7);font-weight:600}
-  .aic-keyrow{display:flex;gap:.4rem;margin-top:.4rem}
-  .aic-keyrow input{flex:1;min-width:0;border:1px solid #cbd5e1;border-radius:10px;padding:.45rem .6rem;font:inherit;font-size:.82rem;background:#fff}
-  .aic-keyrow button{border:0;border-radius:10px;padding:.45rem .8rem;font:inherit;font-size:.82rem;font-weight:600;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--cyan,#0284c7),var(--violet,#7c3aed))}
-  .aic-keystat{margin-top:.3rem;font-weight:600}
   .aic-show-close{display:none}
   @media (max-width:560px){.aic-show-close{display:flex}}
 </style>
@@ -4146,15 +4139,8 @@ psRender("all");
   <div class="aic-head">
     <div class="aic-avatar">🤖</div>
     <div class="aic-title"><b>ជំនួយការ AI</b></div>
-    <button class="aic-hbtn" id="aicGear" type="button" title="ដាក់ Gemini API key" aria-label="ការកំណត់ Gemini">⚙️</button>
     <button class="aic-hbtn" id="aicClear" type="button" title="សម្អាតការសន្ទនា" aria-label="សម្អាតការសន្ទនា">🗑</button>
     <button class="aic-hbtn aic-show-close" id="aicClose" type="button" aria-label="បិទ">✕</button>
-  </div>
-  <div class="aic-keybar" id="aicKeybar">
-    ដាក់ <b>Gemini API key</b> ដើម្បីឱ្យលឿនជាង និងមិនចាំបាច់ចុះឈ្មោះ។ យក key ឥតគិតថ្លៃនៅ
-    <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>
-    <div class="aic-keyrow"><input type="password" id="aicKeyInput" placeholder="AIza..." autocomplete="off" /><button type="button" id="aicKeySave">រក្សាទុក</button></div>
-    <div class="aic-keystat" id="aicKeyStat"></div>
   </div>
   <div class="aic-body" id="aicBody" aria-live="polite"></div>
   <div class="aic-foot">
@@ -4304,114 +4290,7 @@ psRender("all");
     return (await res.text()).trim();
   }
 
-  // ---- Fastest provider: Gemini API directly (free key from Google AI Studio) ----
-  var GEMINI_KEY = "AIzaSyB8Uk_TZMB-tSjPPo-KyEdMjC22vqEMz4o";   // optional: paste your key here to hard-code it (visible to anyone who views the page source)
-  var GEMINI_MODELS = ["gemini-2.5-flash-lite"];
-  function getKey(){ var k = ""; try { k = localStorage.getItem("aiGeminiKey") || ""; } catch(e){} return (k || GEMINI_KEY || "").trim(); }
-  async function askGemini(msgs, signal, onText){
-    var key = getKey(); if (!key) throw new Error("no key");
-    var sys = "", contents = [];
-    msgs.forEach(function(m){
-      if (m.role === "system"){ sys += m.content; return; }
-      var role = m.role === "assistant" ? "model" : "user", last = contents[contents.length - 1];
-      if (last && last.role === role) last.parts[0].text += "\n" + m.content;     // Gemini wants alternating roles
-      else contents.push({ role: role, parts: [{ text: m.content }] });
-    });
-    var lastErr = null, retried = {};
-    for (var i = 0; i < GEMINI_MODELS.length; i++){
-      var model = GEMINI_MODELS[i], full = "";
-      try {
-        var body = { systemInstruction: { parts: [{ text: sys }] }, contents: contents };
-        if (model.indexOf("gemini-2.5") === 0) body.generationConfig = { thinkingConfig: { thinkingBudget: 0 } };   // no "thinking" delay
-        var res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":streamGenerateContent?alt=sse", {
-          method: "POST", signal: signal,
-          headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-          body: JSON.stringify(body)
-        });
-        if (!res.ok){ var e = new Error("gemini http " + res.status); e.status = res.status; throw e; }
-        var reader = res.body.getReader(), dec = new TextDecoder(), buf = "";
-        while (true){
-          var r = await reader.read(); if (r.done) break;
-          buf += dec.decode(r.value, { stream: true });
-          var parts = buf.split("\n"); buf = parts.pop();
-          for (var k = 0; k < parts.length; k++){
-            var line = parts[k].trim(); if (line.indexOf("data:") !== 0) continue;
-            try {
-              var c = JSON.parse(line.slice(5).trim()).candidates;
-              var ps = c && c[0] && c[0].content && c[0].content.parts || [];
-              ps.forEach(function(p){ if (p.text && !p.thought){ full += p.text; onText(full); } });
-            } catch(_){}
-          }
-        }
-        if (full.trim()) return full;
-        lastErr = new Error("empty");
-      } catch (e){
-        if (e && e.name === "AbortError") throw e;
-        if (full.trim()) return full;
-        lastErr = e;
-        if (e.status === 400 || e.status === 403 || e.status === 429) break;   // key / quota problem, another model won't help
-        if (e.status === 503 && !retried[model]){            // temporary overload: wait a moment, retry the same model once
-          retried[model] = true; await new Promise(function(r){ setTimeout(r, 900); }); i--; }
-      }
-    }
-    throw lastErr || new Error("gemini failed");
-  }
-
-  // ---- Gemini Live API (WebSocket). Request count is "Unlimited" on the free tier; replies are audio, so we read the text transcript ----
-  var LIVE_MODEL = "gemini-3.8-live";
-  var liveFails = 0, liveOffUntil = 0;   // after 2 failures in a row, skip Live for 60 s (limits reset every minute), then try again
-  function askGeminiLive(msgs, signal, onText){
-    return new Promise(function(resolve, reject){
-      var key = getKey(); if (!key) return reject(new Error("no key"));
-      var sys = "", turns = [];
-      msgs.forEach(function(m){
-        if (m.role === "system"){ sys += m.content; return; }
-        var role = m.role === "assistant" ? "model" : "user", last = turns[turns.length - 1];
-        if (last && last.role === role) last.parts[0].text += "\n" + m.content;
-        else turns.push({ role: role, parts: [{ text: m.content }] });
-      });
-      var ws, full = "", done = false, ready = false, complete = false, idle = null;
-      function finish(err){
-        if (done) return; done = true; clearTimeout(idle);
-        try { signal.removeEventListener("abort", onAbort); } catch(e){}
-        try { ws && ws.close(); } catch(e){}
-        if (err && !full.trim()) reject(err); else resolve(full);
-      }
-      function onAbort(){ var e = new Error("abort"); e.name = "AbortError"; done = true; clearTimeout(idle); try { ws && ws.close(); } catch(_){} reject(e); }
-      function bump(ms){ clearTimeout(idle); idle = setTimeout(function(){ finish(new Error("live timeout")); }, ms); }
-      signal.addEventListener("abort", onAbort);
-      try {
-        ws = new WebSocket("wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=" + encodeURIComponent(key));
-      } catch (e){ return finish(e); }
-      bump(8000);   // connect + setup must finish quickly
-      ws.onopen = function(){
-        ws.send(JSON.stringify({ setup: {
-          model: "models/" + LIVE_MODEL,
-          generationConfig: { responseModalities: ["AUDIO"] },
-          systemInstruction: { parts: [{ text: sys }] },
-          outputAudioTranscription: {}
-        }}));
-      };
-      ws.onmessage = async function(ev){
-        var raw = ev.data; if (typeof Blob !== "undefined" && raw instanceof Blob) raw = await raw.text();
-        var m; try { m = JSON.parse(raw); } catch(e){ return; }
-        if (m.setupComplete && !ready){
-          ready = true; bump(30000);
-          ws.send(JSON.stringify({ clientContent: { turns: turns, turnComplete: true } }));
-          return;
-        }
-        var sc = m.serverContent; if (!sc) return;
-        if (sc.outputTranscription && sc.outputTranscription.text){ full += sc.outputTranscription.text; onText(full); }
-        if (sc.turnComplete || sc.generationComplete) complete = true;
-        // finish soon after the model says it is done; if it never says so, finish once text has stopped for a few seconds
-        bump(complete ? 900 : (full ? 4000 : 30000));
-      };
-      ws.onerror = function(){ finish(new Error("live socket error")); };
-      ws.onclose = function(ev){ finish(new Error("live closed " + ev.code + " " + (ev.reason || ""))); };
-    });
-  }
-
-  // ---- Primary provider: Puter.js (no API key; Gemini Flash is fast and good at Khmer) ----
+  // ---- Backup provider: Puter.js (no API key; needs the page served over http/https) ----
   var PUTER_MODELS = ["google/gemini-2.5-flash", "gemini-2.0-flash"];
   var puterPromise = null;
   var CAN_PUTER = location.protocol === "http:" || location.protocol === "https:";   // Puter cannot sign in from file://
@@ -4494,24 +4373,14 @@ psRender("all");
     }
     var notice = "";
     try {
-      var chain = [];
-      if (getKey() && Date.now() >= liveOffUntil) chain.push({ name: "live", fn: askGeminiLive });
-      if (getKey()) chain.push({ name: "gemini", fn: askGemini });
-      chain.push({ name: "puter", fn: askPuter });
-      for (var pi = 0; pi < chain.length && !answer; pi++){
-        try { answer = await chain[pi].fn(msgs, ctrl.signal, onText); }
-        catch (err) {
-          if (err.name === "AbortError") throw err;
-          if (chain[pi].name === "gemini"){
-            if (err.status === 400 || err.status === 403) notice = "⚠️ Gemini API key មិនត្រឹមត្រូវ ឬមិនទាន់បើកប្រើ។ សូមពិនិត្យនៅ ⚙️";
-            else if (err.status === 429) notice = "⏳ Gemini ដល់ដែនកំណត់ឥតគិតថ្លៃបណ្តោះអាសន្ន — កំពុងប្រើ AI ផ្សេងជំនួស";
-          }
-          if (chain[pi].name === "live" && ++liveFails >= 2){ liveOffUntil = Date.now() + 60000; liveFails = 0; }
-          if (console && console.warn) console.warn(chain[pi].name + " failed:", err);
-        }
+      try {
+        answer = await askPollinations();                          // main: OpenAI via Pollinations
+      } catch (firstErr) {
+        if (firstErr.name === "AbortError") throw firstErr;
+        if (console && console.warn) console.warn("Pollinations failed, trying backup:", firstErr);
+        try { answer = await askPuter(msgs, ctrl.signal, onText); }   // backup
+        catch (e2) { if (e2 && e2.name === "AbortError") throw e2; throw firstErr; }
       }
-      if (answer && chain[pi - 1] && chain[pi - 1].name === "live") liveFails = 0;
-      if (!answer) answer = await askPollinations();               // last-resort backup
       if (!answer.trim()) throw new Error("empty");
       if (notice) addMsg("bot", notice, "err");
       history.push({ role: "assistant", content: answer }); save();
@@ -4540,14 +4409,6 @@ psRender("all");
   document.getElementById("aicClear").addEventListener("click", function(){
     if (ctrl) ctrl.abort();
     history = []; save(); renderWelcome();
-  });
-  var keybar = document.getElementById("aicKeybar"), keyIn = document.getElementById("aicKeyInput"), keyStat = document.getElementById("aicKeyStat");
-  function keyStatus(){ keyStat.textContent = getKey() ? "✅ កំពុងប្រើ Gemini ផ្ទាល់" : "មិនទាន់មាន key"; keyStat.style.color = getKey() ? "#059669" : "#64748b"; }
-  if (GEMINI_KEY) { document.getElementById("aicGear").style.display = "none"; keybar.style.display = "none"; }   // static key set: hide the settings icon
-  document.getElementById("aicGear").addEventListener("click", function(){ keybar.classList.toggle("open"); keyStatus(); if (keybar.classList.contains("open")) keyIn.focus(); });
-  document.getElementById("aicKeySave").addEventListener("click", function(){
-    try { var v = keyIn.value.trim(); if (v) localStorage.setItem("aiGeminiKey", v); else localStorage.removeItem("aiGeminiKey"); } catch(e){}
-    keyIn.value = ""; keyStatus();
   });
   sendBtn.addEventListener("click", function(){ if (busy && ctrl) ctrl.abort(); else send(input.value); });
   input.addEventListener("input", autosize);
