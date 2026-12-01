@@ -4123,7 +4123,7 @@ psRender("all");
   .aic-send.stop{background:linear-gradient(135deg,#e11d48,#db2777)}
   .aic-note{font-size:.7rem;color:var(--text-muted,#475569);text-align:center;margin-top:.4rem}
   @media (max-width:560px){
-    .aic-panel{right:0;left:0;bottom:0;width:100%;height:84dvh;border-radius:22px 22px 0 0}
+    .aic-panel{right:0;left:0;bottom:0;width:100%;height:min(460px,55dvh);border-radius:22px 22px 0 0}
     .aic-fab.open{display:none}
     .aic-input{font-size:16px}
   }
@@ -4531,8 +4531,8 @@ psRender("all");
     var o = open === undefined ? !panel.classList.contains("open") : open;
     panel.classList.toggle("open", o); fab.classList.toggle("open", o);
     fab.setAttribute("aria-expanded", o); panel.setAttribute("aria-hidden", !o);
-    if (o) loadPuter().catch(function(){});
-    if (o){ scrollDown(); setTimeout(function(){ if (window.innerWidth > 560) input.focus(); }, 250); }
+    if (o) loadPuter().catch(function(){}); else clearSheet();
+    if (o){ scrollDown(); fitViewport(); setTimeout(function(){ if (window.innerWidth > 560) input.focus(); }, 250); }
   }
 
   fab.addEventListener("click", function(){ toggle(); });
@@ -4556,15 +4556,21 @@ psRender("all");
   });
   document.addEventListener("keydown", function(e){ if (e.key === "Escape" && panel.classList.contains("open")) toggle(false); });
 
-  // Mobile keyboard: keep the bottom sheet glued to the visible area (above the keyboard) instead of jumping up
+  // Mobile keyboard: pin the sheet inside the *visible* area (visualViewport), so it can never slide off the top of the screen
+  var fullH = Math.max(window.innerHeight, window.visualViewport ? window.visualViewport.height : 0);
+  function clearSheet(){ panel.style.top = ""; panel.style.bottom = ""; panel.style.height = ""; }
   function fitViewport(){
     var vv = window.visualViewport;
-    if (!vv || window.innerWidth > 560 || !panel.classList.contains("open")){ panel.style.bottom = ""; panel.style.height = ""; return; }
-    var kb = Math.round(window.innerHeight - vv.height - vv.offsetTop);
-    if (kb > 80){ panel.style.bottom = kb + "px"; panel.style.height = Math.round(vv.height - 10) + "px"; }
-    else { panel.style.bottom = ""; panel.style.height = ""; }
+    if (!vv || window.innerWidth > 560 || !panel.classList.contains("open")){ clearSheet(); return; }
+    fullH = Math.max(fullH, vv.height, window.innerHeight);
+    if (vv.height > fullH - 80){ clearSheet(); return; }            // keyboard closed: normal layout
+    var h = Math.min(460, Math.round(fullH * 0.55), Math.round(vv.height - 10));   // same height as without keyboard, unless it cannot fit
+    panel.style.height = h + "px";
+    panel.style.bottom = "auto";
+    panel.style.top = Math.round(vv.offsetTop + vv.height - h) + "px";   // bottom edge = bottom of the visible area (just above the keyboard)
     scrollDown();
   }
+  window.addEventListener("orientationchange", function(){ fullH = 0; setTimeout(function(){ fullH = Math.max(window.innerHeight, window.visualViewport ? window.visualViewport.height : 0); fitViewport(); }, 400); });
   if (window.visualViewport){
     window.visualViewport.addEventListener("resize", fitViewport);
     window.visualViewport.addEventListener("scroll", fitViewport);
