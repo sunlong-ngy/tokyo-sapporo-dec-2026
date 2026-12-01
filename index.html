@@ -4125,6 +4125,7 @@ psRender("all");
   @media (max-width:560px){
     .aic-panel{right:0;left:0;bottom:0;width:100%;height:84dvh;border-radius:22px 22px 0 0}
     .aic-fab.open{display:none}
+    .aic-input{font-size:16px}
   }
   .aic-keybar{display:none;padding:.7rem .9rem;background:#eff6ff;border-bottom:1px solid var(--border-glass,rgba(15,23,42,.1));font-size:.8rem;line-height:1.6;color:var(--text-main,#0f172a)}
   .aic-keybar.open{display:block}
@@ -4554,6 +4555,22 @@ psRender("all");
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); send(input.value); }
   });
   document.addEventListener("keydown", function(e){ if (e.key === "Escape" && panel.classList.contains("open")) toggle(false); });
+
+  // Mobile keyboard: keep the bottom sheet glued to the visible area (above the keyboard) instead of jumping up
+  function fitViewport(){
+    var vv = window.visualViewport;
+    if (!vv || window.innerWidth > 560 || !panel.classList.contains("open")){ panel.style.bottom = ""; panel.style.height = ""; return; }
+    var kb = Math.round(window.innerHeight - vv.height - vv.offsetTop);
+    if (kb > 80){ panel.style.bottom = kb + "px"; panel.style.height = Math.round(vv.height - 10) + "px"; }
+    else { panel.style.bottom = ""; panel.style.height = ""; }
+    scrollDown();
+  }
+  if (window.visualViewport){
+    window.visualViewport.addEventListener("resize", fitViewport);
+    window.visualViewport.addEventListener("scroll", fitViewport);
+  }
+  input.addEventListener("focus", function(){ setTimeout(fitViewport, 120); setTimeout(fitViewport, 400); });
+  input.addEventListener("blur", function(){ setTimeout(fitViewport, 120); });
 
   renderAll();
 })();
