@@ -4123,12 +4123,16 @@ psRender("all");
   .aic-send.stop{background:linear-gradient(135deg,#e11d48,#db2777)}
   .aic-note{font-size:.7rem;color:var(--text-muted,#475569);text-align:center;margin-top:.4rem}
   @media (max-width:560px){
-    .aic-panel{right:0;left:0;bottom:0;width:100%;height:84dvh;border-radius:22px 22px 0 0;overscroll-behavior:none;will-change:transform}
+    .aic-panel{right:0;left:0;bottom:0;width:100%;height:84dvh;border-radius:22px 22px 0 0;overscroll-behavior:none}
     .aic-fab.open{display:none}
     .aic-input{font-size:16px}
   }
   .aic-show-close{display:none}
   @media (max-width:560px){.aic-show-close{display:flex}}
+  /* Chat = separate screen: hide everything else while open */
+  html.aic-open,html.aic-open body{height:100%;overflow:hidden;overscroll-behavior:none;background:#fff;scroll-behavior:auto}
+  html.aic-open body > *:not(#aicPanel){display:none !important}
+  .aic-panel{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;will-change:auto}
   /* Fullscreen chat */
   .aic-panel{top:0;right:0;bottom:0;left:0;width:100%;height:100vh;height:100dvh;max-width:none;border-radius:0;border:0;box-shadow:none;transform:translateY(24px)}
   .aic-panel.open{transform:none}
@@ -4413,22 +4417,21 @@ psRender("all");
   function clearSheet(){ panel.style.top = ""; panel.style.bottom = ""; panel.style.height = ""; }
 
   // Freeze the page behind the sheet on phones, so the keyboard / sheet resize can never scroll the background
+  // The chat is its own screen: while it is open the page behind it is taken out of the layout completely
+  // (display:none via html.aic-open), so the keyboard / resize can never move, scroll or repaint it.
   var bgLocked = false, bgY = 0;
   function lockBg(){
     if (bgLocked) return;
     bgLocked = true; bgY = window.scrollY || document.documentElement.scrollTop || 0;
-    var h = document.documentElement.style, b = document.body.style;
-    h.overflow = "hidden"; h.overscrollBehavior = "none"; h.height = "100%";
-    b.position = "fixed"; b.top = (-bgY) + "px"; b.left = "0"; b.right = "0"; b.width = "100%";
-    b.overflow = "hidden"; b.overscrollBehavior = "none";
+    document.documentElement.classList.add("aic-open");
+    window.scrollTo(0, 0);
   }
   function unlockBg(){
     if (!bgLocked) return;
     bgLocked = false;
-    var h = document.documentElement.style, b = document.body.style;
-    h.overflow = ""; h.overscrollBehavior = ""; h.height = "";
-    b.position = ""; b.top = ""; b.left = ""; b.right = ""; b.width = ""; b.overflow = ""; b.overscrollBehavior = "";
+    document.documentElement.classList.remove("aic-open");
     window.scrollTo({ top: bgY, left: 0, behavior: "instant" });
+    requestAnimationFrame(function(){ window.scrollTo({ top: bgY, left: 0, behavior: "instant" }); });
   }
 
   // Touch-scrolling is only allowed inside the message list / text box, and never "chains" to the page
@@ -4488,6 +4491,80 @@ psRender("all");
 })();
 </script>
 <!-- ===== /AI Chat Widget ===== -->
+
+
+<!-- ===== Pull to refresh (home tab) ===== -->
+<style>
+  html{overscroll-behavior-y:contain}
+  .ptr{position:fixed;left:50%;top:0;z-index:700;width:44px;height:44px;margin-left:-22px;border-radius:50%;background:#fff;box-shadow:0 6px 20px rgba(15,23,42,.22);display:flex;align-items:center;justify-content:center;font-size:1.2rem;color:var(--cyan,#0284c7);transform:translateY(-60px);opacity:0;pointer-events:none;will-change:transform,opacity}
+  .ptr.anim{transition:transform .25s ease,opacity .25s ease}
+  .ptr .ptr-arrow{display:block;transition:transform .2s ease;line-height:1}
+  .ptr.ready .ptr-arrow{transform:rotate(180deg)}
+  .ptr.loading .ptr-arrow{animation:ptrSpin .7s linear infinite;transform:none}
+  @keyframes ptrSpin{to{transform:rotate(360deg)}}
+</style>
+<div class="ptr" id="ptr" aria-hidden="true"><span class="ptr-arrow">↓</span></div>
+<script>
+(function(){
+  var el = document.getElementById("ptr"), arrow = el.firstChild;
+  var TRIGGER = 70, MAX = 110, startY = 0, startX = 0, pulling = false, tracking = false, loading = false, dist = 0;
+
+  function atTop(){ return (window.scrollY || document.documentElement.scrollTop || 0) <= 0; }
+  function homeActive(){ var h = document.getElementById("tab-home"); return !!(h && h.classList.contains("active")); }
+  function chatOpen(){ var p = document.getElementById("aicPanel"); return !!(p && p.classList.contains("open")); }
+  function scrolledInside(t){
+    // ignore gestures that start inside something that scrolls on its own, or in form fields
+    for (var n = t; n && n !== document.body; n = n.parentElement){
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(n.tagName)) return true;
+      var cs = getComputedStyle(n);
+      if (/(auto|scroll)/.test(cs.overflowY) && n.scrollHeight > n.clientHeight + 1 && n.scrollTop > 0) return true;
+    }
+    return false;
+  }
+  function setPos(d){
+    el.style.transform = "translateY(" + (d - 54) + "px)";
+    el.style.opacity = Math.min(1, d / 40);
+    el.classList.toggle("ready", d >= TRIGGER);
+  }
+  function reset(){
+    el.classList.add("anim"); el.classList.remove("ready"); el.style.transform = ""; el.style.opacity = "";
+    pulling = false; tracking = false; dist = 0;
+  }
+
+  document.addEventListener("touchstart", function(e){
+    if (loading || e.touches.length !== 1 || !homeActive() || chatOpen() || !atTop() || scrolledInside(e.target)){ tracking = false; return; }
+    tracking = true; pulling = false; startY = e.touches[0].clientY; startX = e.touches[0].clientX;
+    el.classList.remove("anim");
+  }, { passive: true });
+
+  document.addEventListener("touchmove", function(e){
+    if (!tracking || loading) return;
+    var dy = e.touches[0].clientY - startY, dx = e.touches[0].clientX - startX;
+    if (!pulling){
+      if (dy <= 6 || Math.abs(dx) > Math.abs(dy) || !atTop()){ if (dy < -6 || !atTop()) tracking = false; return; }
+      pulling = true;
+    }
+    if (!atTop() && dy <= 0){ reset(); return; }
+    if (e.cancelable) e.preventDefault();          // stop the browser's own overscroll / bounce
+    dist = Math.min(MAX, dy * 0.5);                // rubber-band resistance
+    setPos(dist);
+  }, { passive: false });
+
+  function end(){
+    if (!tracking) return;
+    if (pulling && dist >= TRIGGER){
+      loading = true; arrow.textContent = "⟳";
+      el.classList.add("anim", "loading"); el.classList.remove("ready");
+      el.style.transform = "translateY(16px)"; el.style.opacity = "1";
+      setTimeout(function(){ location.reload(); }, 350);   // same as refreshing the web page
+    } else reset();
+    tracking = false;
+  }
+  document.addEventListener("touchend", end, { passive: true });
+  document.addEventListener("touchcancel", function(){ if (!loading) reset(); }, { passive: true });
+})();
+</script>
+<!-- ===== /Pull to refresh ===== -->
 
 </body>
 </html>
