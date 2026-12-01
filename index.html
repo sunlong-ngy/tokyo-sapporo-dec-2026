@@ -294,6 +294,30 @@
           .route-strip .route-chip:not(:last-child)::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(15,23,42,.22), transparent); }
       }
 
+      /* Mobile: centered rows */
+      @media (max-width: 640px) {
+          .route-strip .route-chip { display: block; text-align: center; padding: 0.5rem 0.4rem; }
+          .route-strip .route-chip .rc-i { display: inline-flex; width: 1.7rem; height: 1.7rem; font-size: 0.95rem; border-radius: 9px; margin-right: 0.4rem; vertical-align: middle; }
+          .route-strip .route-chip .rc-t { display: inline-block; vertical-align: middle; }
+          .route-strip .route-chip .rc-d { display: block; margin-top: 0.15rem; }
+          .route-strip .rc-flight .rc-d, .route-strip .rc-w { justify-content: center; }
+          .route-strip .route-chip:not(:last-child)::after { left: 25%; right: 25%; }
+      }
+
+      /* Mobile: emoji on its own line above the title (keeps titles truly centered) */
+      @media (max-width: 640px) {
+          .route-strip .route-chip .rc-i { display: block; width: auto; height: auto; background: none; border-radius: 0; margin: 0 0 0.05rem; font-size: 1.3rem; line-height: 1.25; }
+          .route-strip .route-chip .rc-t { display: block; }
+          .route-strip .route-chip { padding: 0.55rem 0.4rem; }
+      }
+
+      /* Mobile: compact (no emoji, tight spacing) */
+      @media (max-width: 640px) {
+          .route-strip .route-chip .rc-i { display: none; }
+          .route-strip .route-chip { padding: 0.4rem 0.4rem; }
+          .route-strip .route-chip .rc-d { margin-top: 0.05rem; line-height: 1.4; }
+      }
+
       /* Main Container */
       .container {
           max-width: 1140px;
@@ -1588,7 +1612,7 @@
       <span>ដំណើរកម្សាន្តជប៉ុន • រដូវរងា ២០២៦</span>
     </div>
     <h1>តូក្យូ ⇄ សាប៉ូរ៉ូ <span class="h1-en">(Tokyo &amp; Sapporo)</span></h1>
-    <p class="hero-sub">ថ្ងៃសុក្រ ទី១១ ដល់ ថ្ងៃសៅរ៍ ទី១៩ ខែធ្នូ ឆ្នាំ២០២៦ • រយៈពេល ៩ ថ្ងៃ ៨ យប់ ពោរពេញដោយព្រិលស ភ្នំហ្វូជី និងម្ហូបជប៉ុនដ៏ល្បី</p>
+    <p class="hero-sub">ថ្ងៃសុក្រ ទី១១ ដល់ ថ្ងៃសៅរ៍ ទី១៩ ខែធ្នូ ឆ្នាំ២០២៦ • រយៈពេល ៨យប់ ៩ថ្ងៃ ពោរពេញដោយព្រិលស ភ្នំហ្វូជី និងម្ហូបជប៉ុនដ៏ល្បី</p>
 
     <!-- Live Countdown -->
     <div class="countdown-grid" id="countdown">
@@ -1599,7 +1623,7 @@
     </div>
 
     <div class="route-strip">
-      <span class="route-chip rc-flight"><i class="rc-i">✈️</i> <b class="rc-t rc-mo">ជើងហោះរបស់យើង</b><span class="rc-d"><b class="ap">KTI</b> <i class="ar">⇄</i> <b class="ap">PEK</b> <i class="ar">⇄</i> <b class="ap">HND</b> <i class="ar">⇄</i> <b class="ap">CTS</b></span></span>
+      <span class="route-chip rc-flight"><i class="rc-i">✈️</i> <b class="rc-t rc-mo">ជើងហោះហើរ</b><span class="rc-d"><b class="ap">KTI</b> <i class="ar">⇄</i> <b class="ap">PEK</b> <i class="ar">⇄</i> <b class="ap">HND</b> <i class="ar">⇄</i> <b class="ap">CTS</b></span></span>
       <span class="route-chip rc-tokyo"><i class="rc-i">🗼</i> <b class="rc-t">Tokyo</b><span class="rc-s">: </span><span class="rc-d">Shibuya • Tokyo Tower • Asakusa • Sumida</span></span>
       <span class="route-chip rc-fuji"><i class="rc-i">🗻</i> <b class="rc-t">Mount Fuji</b><span class="rc-s"> • </span><span class="rc-d">Kawaguchiko • Oshino Hakkai</span></span>
       <span class="route-chip rc-hok"><i class="rc-i">🏔️</i> <b class="rc-t">Sapporo</b><span class="rc-s"> • </span><span class="rc-d">Asahikawa • Biei • Furano • Otaru • Lake Toya • Noboribetsu</span></span>
