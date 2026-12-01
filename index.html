@@ -4129,6 +4129,15 @@ psRender("all");
   }
   .aic-show-close{display:none}
   @media (max-width:560px){.aic-show-close{display:flex}}
+  /* Fullscreen chat */
+  .aic-panel{top:0;right:0;bottom:0;left:0;width:100%;height:100vh;height:100dvh;max-width:none;border-radius:0;border:0;box-shadow:none;transform:translateY(24px)}
+  .aic-panel.open{transform:none}
+  .aic-fab.open{display:none}
+  .aic-show-close{display:flex}
+  .aic-head{padding-top:calc(.8rem + env(safe-area-inset-top,0px))}
+  .aic-body{padding:1rem}
+  .aic-msg{max-width:min(88%,760px)}
+  @media (min-width:900px){.aic-body{padding:1.2rem max(1.2rem,calc((100% - 820px)/2))}.aic-foot{padding-left:max(.7rem,calc((100% - 820px)/2));padding-right:max(.7rem,calc((100% - 820px)/2))}}
 </style>
 
 <button class="aic-fab" id="aicFab" type="button" aria-label="បើកជំនួយការ AI" aria-expanded="false">
@@ -4406,7 +4415,7 @@ psRender("all");
   // Freeze the page behind the sheet on phones, so the keyboard / sheet resize can never scroll the background
   var bgLocked = false, bgY = 0;
   function lockBg(){
-    if (bgLocked || window.innerWidth > 560) return;
+    if (bgLocked) return;
     bgLocked = true; bgY = window.scrollY || document.documentElement.scrollTop || 0;
     var h = document.documentElement.style, b = document.body.style;
     h.overflow = "hidden"; h.overscrollBehavior = "none"; h.height = "100%";
@@ -4444,12 +4453,11 @@ psRender("all");
   var lastTop = "", lastH = "";
   function fitViewport(){
     var vv = window.visualViewport;
-    if (!vv || window.innerWidth > 560 || !panel.classList.contains("open")){ clearSheet(); lastTop = lastH = ""; return; }
+    if (!vv || !panel.classList.contains("open")){ clearSheet(); lastTop = lastH = ""; return; }
     fullH = Math.max(fullH, vv.height, window.innerHeight);
-    if (vv.height > fullH - 80){ clearSheet(); lastTop = lastH = ""; return; }      // keyboard closed: normal layout
-    var h = Math.min(460, Math.round(fullH * 0.55), Math.round(vv.height - 10));
-    var hs = h + "px", ts = Math.round(vv.offsetTop + vv.height - h) + "px";        // bottom edge = just above the keyboard
-    if (hs === lastH && ts === lastTop) return;                                      // nothing changed: no re-layout, no flicker
+    if (vv.height > fullH - 80){ clearSheet(); lastTop = lastH = ""; return; }      // keyboard closed: normal fullscreen
+    var hs = Math.round(vv.height) + "px", ts = Math.round(vv.offsetTop) + "px";     // fullscreen = exactly the visible area above the keyboard
+    if (hs === lastH && ts === lastTop) return;
     lastH = hs; lastTop = ts;
     panel.style.height = hs; panel.style.bottom = "auto"; panel.style.top = ts;
     scrollDown();
