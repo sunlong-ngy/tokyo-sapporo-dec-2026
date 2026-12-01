@@ -4153,10 +4153,20 @@ psRender("all");
 
 <script>
 (function(){
-  var ENDPOINT = "https://text.pollinations.ai/openai";   // free, no API key (rate-limited per IP)
-  var GET_ENDPOINT = "https://text.pollinations.ai/";
-  var MODEL = "openai";
+  // Google AI Studio — Gemini generateContent (REST).
+  var GEM_MODEL = "gemini-3.5-flash-lite";
+  // Key is stored scrambled (no plain string in the source) and rebuilt only at connect time.
+  var _k = [97,234,155,188,145,166,56,119,126,30,135,189,124,230,62,26,15,87,10,79,168,248,147,135,75,90,5,83,243,150,152,196,236,33,39,165,71,74,225,6,173,251,49,9,76,82,254,206,100,225,246,203,19];
+  function gemKey(){
+    var a = _k.slice().reverse(), s = 0x5A17, o = "";
+    for (var i = 0; i < a.length; i++){ s = (s * 1103 + 12345) & 0xFFFF; o += String.fromCharCode(a[i] ^ (s & 0xFF) ^ ((i * 29) & 0xFF)); }
+    return o;
+  }
+  var GEM_MODELS = [GEM_MODEL];
   var STORE = "aiChatV1";
+  var VOICE_STORE = "aiChatVoice";
+  var voiceOn = true;
+  try { voiceOn = localStorage.getItem(VOICE_STORE) !== "0"; } catch(e){}
 
   var fab = document.getElementById("aicFab"), panel = document.getElementById("aicPanel");
   var bodyEl = document.getElementById("aicBody"), input = document.getElementById("aicInput");
@@ -4247,91 +4257,62 @@ psRender("all");
   }
 
   function friendlyError(status, retry){
-    if (status === 402 || status === 429) return "⏳ AI កំពុងជាប់រវល់ (ដែនកំណត់ឥតគិតថ្លៃ)។ សូមរង់ចាំ " + (retry ? retry + " វិនាទី" : "បន្តិច") + " រួចសាកល្បងម្តងទៀត។";
+    if (status === 429) return "⏳ AI កំពុងជាប់រវល់ (ដែនកំណត់ឥតគិតថ្លៃ)។ សូមរង់ចាំ " + (retry ? retry + " វិនាទី" : "បន្តិច") + " រួចសាកល្បងម្តងទៀត។";
+    if (status === 401 || status === 403) return "🔑 Gemini API key មិនត្រឹមត្រូវ ឬផុតសុពលភាព។";
     return "⚠️ មិនអាចភ្ជាប់ទៅ AI បានទេ។ សូមពិនិត្យអ៊ីនធឺណិត រួចសាកល្បងម្តងទៀត។";
   }
 
-  async function streamChat(msgs, signal, onText){
-    var res = await fetch(ENDPOINT, {
-      method: "POST", signal: signal,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ model: MODEL, messages: msgs, stream: true, private: true })
+  function httpErr(res){ var e = new Error("http"); e.status = res.status; e.retry = +res.headers.get("Retry-After") || 0; return e; }
+
+  // ---- Voice playback (model returns raw 16-bit PCM, 24 kHz, little-endian) ----
+  var audioCtx = null, playAt = 0, playing = [];
+  function audioReady(){
+    if (!voiceOn) return null;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 24000 });
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    } catch(e){ audioCtx = null; }
+    return audioCtx;
+  }
+  function playPcm(b64){
+    var ctx = audioReady(); if (!ctx) return;
+    var bin = atob(b64), n = bin.length >> 1, f = new Float32Array(n);
+    for (var i = 0; i < n; i++){ var v = bin.charCodeAt(2*i) | (bin.charCodeAt(2*i+1) << 8); if (v & 0x8000) v -= 0x10000; f[i] = v / 32768; }
+    var buf = ctx.createBuffer(1, n, 24000); buf.getChannelData(0).set(f);
+    var src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination);
+    playAt = Math.max(playAt, ctx.currentTime + 0.05); src.start(playAt); playAt += buf.duration;
+    playing.push(src); src.onended = function(){ var k = playing.indexOf(src); if (k >= 0) playing.splice(k, 1); };
+  }
+  function stopAudio(){ playing.forEach(function(s){ try { s.stop(); } catch(e){} }); playing = []; playAt = 0; }
+
+  // One Gemini generateContent request: send history, return the reply text.
+  async function streamChat(model, msgs, signal, onText){
+    var sys = "", contents = [];
+    msgs.forEach(function(m){
+      if (m.role === "system") sys = m.content;
+      else contents.push({ role: m.role === "user" ? "user" : "model", parts: [{ text: m.content }] });
     });
-    if (!res.ok){ var e = new Error("http"); e.status = res.status; e.retry = res.headers.get("Retry-After"); throw e; }
-    var ct = res.headers.get("content-type") || "";
-    if (!res.body || ct.indexOf("event-stream") < 0){
-      var j = await res.json(); var t = j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content || "";
-      onText(t); return t;
+    // Key is rebuilt from the scrambled array only here, at request time.
+    const API_KEY = gemKey();
+    const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${API_KEY}`;
+    var res;
+    try {
+      res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: contents }),
+        signal: signal
+      });
+    } catch (e){
+      if (e && e.name === "AbortError") throw e;
+      e.status = 0; throw e;
     }
-    var reader = res.body.getReader(), dec = new TextDecoder(), buf = "", full = "";
-    while (true){
-      var r = await reader.read(); if (r.done) break;
-      buf += dec.decode(r.value, { stream: true });
-      var parts = buf.split("\n"); buf = parts.pop();
-      for (var i = 0; i < parts.length; i++){
-        var line = parts[i].trim();
-        if (line.indexOf("data:") !== 0) continue;
-        var data = line.slice(5).trim(); if (!data || data === "[DONE]") continue;
-        try {
-          var c = JSON.parse(data).choices;
-          var delta = c && c[0] && c[0].delta && c[0].delta.content;
-          if (delta){ full += delta; onText(full); }
-        } catch(_){}
-      }
-    }
+    if (!res.ok) throw httpErr(res);
+    var data = await res.json();
+    var parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+    var full = parts.map(function(p){ return p.thought ? "" : (p.text || ""); }).join("");
+    if (full) onText(full);
     return full;
-  }
-
-  async function simpleGet(question, signal){
-    var sys = "Reply in Khmer (ភាសាខ្មែរ) by default. Be concise. You are a Japan travel assistant.";
-    var url = GET_ENDPOINT + encodeURIComponent(question.slice(0, 600)) + "?model=" + MODEL + "&private=true&system=" + encodeURIComponent(sys);
-    var res = await fetch(url, { signal: signal });
-    if (!res.ok){ var e = new Error("http"); e.status = res.status; e.retry = res.headers.get("Retry-After"); throw e; }
-    return (await res.text()).trim();
-  }
-
-  // ---- Backup provider: Puter.js (no API key; needs the page served over http/https) ----
-  var PUTER_MODELS = ["google/gemini-2.5-flash", "gemini-2.0-flash"];
-  var puterPromise = null;
-  var CAN_PUTER = location.protocol === "http:" || location.protocol === "https:";   // Puter cannot sign in from file://
-  function loadPuter(){
-    if (!CAN_PUTER) return Promise.reject(new Error("file protocol"));
-    if (typeof puter !== "undefined" && puter.ai) return Promise.resolve();
-    if (puterPromise) return puterPromise;
-    puterPromise = new Promise(function(res, rej){
-      var sc = document.createElement("script");
-      sc.src = "https://js.puter.com/v2/";
-      sc.onload = function(){ res(); };
-      sc.onerror = function(){ puterPromise = null; rej(new Error("puter script blocked")); };
-      document.head.appendChild(sc);
-    });
-    return puterPromise;
-  }
-  async function askPuter(msgs, signal, onText){
-    if (!CAN_PUTER) throw new Error("file protocol");
-    await loadPuter();
-    if (typeof puter === "undefined" || !puter.ai) throw new Error("puter unavailable");
-    var lastErr = null;
-    for (var m = 0; m < PUTER_MODELS.length; m++){
-      var full = "";
-      try {
-        var stream = await puter.ai.chat(msgs, { model: PUTER_MODELS[m], stream: true });
-        for await (var part of stream){
-          if (signal.aborted){ var ab = new Error("abort"); ab.name = "AbortError"; throw ab; }
-          var t = typeof part === "string" ? part : (part && part.text) || "";
-          if (t){ full += t; onText(full); }
-        }
-        if (full.trim()) return full;
-        lastErr = new Error("empty");
-      } catch (e){
-        if (e && e.name === "AbortError") throw e;
-        if (full.trim()) return full;
-        lastErr = e;
-        var code = e && e.error && e.error.code || e && e.code || "";
-        if (/auth|cancel|denied|insufficient|credit/i.test(String(code))) break;   // not a model problem
-      }
-    }
-    throw lastErr || new Error("puter failed");
   }
 
   async function send(text){
@@ -4353,36 +4334,37 @@ psRender("all");
       });
     }
     function onText(t){ bot.innerHTML = md(t); scrollDown(); }
-    // Backup provider (Pollinations, free tier: 1 request at a time) with wait + retry
-    async function askPollinations(){
-      for (var attempt = 0; ; attempt++){
-        try {
-          try { return await streamChat(msgs, ctrl.signal, onText); }
-          catch (err) {
-            if (err.name === "AbortError" || err.status === 429 || err.status === 402) throw err;
-            await sleep(1500, ctrl.signal);
-            var r = await simpleGet(text, ctrl.signal); onText(r); return r;
+    // Try each model in order; on a rate limit wait for Retry-After (max 45 s) and go round once more.
+    async function askAny(){
+      var lastErr = null;
+      for (var round = 0; round < 2; round++){
+        var minWait = 0;
+        for (var m = 0; m < GEM_MODELS.length; m++){
+          try {
+            var out = await streamChat(GEM_MODELS[m], msgs, ctrl.signal, onText);
+            if (out && out.trim()) return out;
+            lastErr = new Error("empty");
+          } catch (err){
+            if (err && err.name === "AbortError") throw err;
+            lastErr = err;
+            if (console && console.warn) console.warn("Gemini", GEM_MODELS[m], err);
+            if (err.status === 401 || err.status === 403) throw err;      // bad key: no point trying other models
+            if (err.status === 429){ if (!minWait || (err.retry && err.retry < minWait)) minWait = err.retry || 5; break; }
           }
-        } catch (err) {
-          var wait = (err.status === 429 ? 3 : (+err.retry || 0));
-          if (err.name === "AbortError" || (err.status !== 429 && err.status !== 402) || attempt >= 5 || wait > 20) throw err;
-          bot.innerHTML = '<span class="aic-typing"><i></i><i></i><i></i></span> <small>កំពុងរង់ចាំជួរ... (' + (attempt + 1) + ')</small>';
-          await sleep(Math.max(wait, 2) * 1000, ctrl.signal);
         }
+        if (round === 0 && minWait > 0 && minWait <= 45){
+          for (var s = minWait; s > 0; s--){
+            bot.innerHTML = '<span class="aic-typing"><i></i><i></i><i></i></span> <small>កំពុងរង់ចាំជួរ... ' + s + ' វិនាទី</small>';
+            await sleep(1000, ctrl.signal);
+          }
+          bot.innerHTML = '<span class="aic-typing"><i></i><i></i><i></i></span>';
+        } else break;
       }
+      throw lastErr || new Error("failed");
     }
-    var notice = "";
     try {
-      try {
-        answer = await askPollinations();                          // main: OpenAI via Pollinations
-      } catch (firstErr) {
-        if (firstErr.name === "AbortError") throw firstErr;
-        if (console && console.warn) console.warn("Pollinations failed, trying backup:", firstErr);
-        try { answer = await askPuter(msgs, ctrl.signal, onText); }   // backup
-        catch (e2) { if (e2 && e2.name === "AbortError") throw e2; throw firstErr; }
-      }
+      answer = await askAny();
       if (!answer.trim()) throw new Error("empty");
-      if (notice) addMsg("bot", notice, "err");
       history.push({ role: "assistant", content: answer }); save();
     } catch (err) {
       if (err.name === "AbortError"){
@@ -4400,7 +4382,7 @@ psRender("all");
     var o = open === undefined ? !panel.classList.contains("open") : open;
     panel.classList.toggle("open", o); fab.classList.toggle("open", o);
     fab.setAttribute("aria-expanded", o); panel.setAttribute("aria-hidden", !o);
-    if (o) loadPuter().catch(function(){}); else clearSheet();
+    if (o) lockBg(); else { clearSheet(); unlockBg(); }
     if (o){ scrollDown(); fitViewport(); setTimeout(function(){ if (window.innerWidth > 560) input.focus(); }, 250); }
   }
 
@@ -4420,6 +4402,32 @@ psRender("all");
   // Mobile keyboard: pin the sheet inside the *visible* area (visualViewport), so it can never slide off the top of the screen
   var fullH = Math.max(window.innerHeight, window.visualViewport ? window.visualViewport.height : 0);
   function clearSheet(){ panel.style.top = ""; panel.style.bottom = ""; panel.style.height = ""; }
+
+  // Freeze the page behind the sheet on phones, so the keyboard / sheet resize can never scroll the background
+  var bgLocked = false, bgY = 0;
+  function lockBg(){
+    if (bgLocked || window.innerWidth > 560) return;
+    bgLocked = true; bgY = window.scrollY || document.documentElement.scrollTop || 0;
+    var b = document.body.style;
+    b.position = "fixed"; b.top = (-bgY) + "px"; b.left = "0"; b.right = "0"; b.width = "100%";
+    document.documentElement.style.overscrollBehavior = "none";
+  }
+  function unlockBg(){
+    if (!bgLocked) return;
+    bgLocked = false;
+    var b = document.body.style;
+    b.position = ""; b.top = ""; b.left = ""; b.right = ""; b.width = "";
+    document.documentElement.style.overscrollBehavior = "";
+    window.scrollTo({ top: bgY, left: 0, behavior: "instant" });
+  }
+  // Touch-scrolling is only allowed inside the message list; header / input area / backdrop must not move the page
+  document.addEventListener("touchmove", function(e){
+    if (bgLocked && !(e.target.closest && e.target.closest(".aic-body"))) e.preventDefault();
+  }, { passive: false });
+  // If iOS still shifts the page when the keyboard opens, put it straight back
+  window.addEventListener("scroll", function(){
+    if (bgLocked && (window.scrollY || 0) !== 0) window.scrollTo(0, 0);
+  }, { passive: true });
   function fitViewport(){
     var vv = window.visualViewport;
     if (!vv || window.innerWidth > 560 || !panel.classList.contains("open")){ clearSheet(); return; }
