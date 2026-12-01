@@ -4078,5 +4078,487 @@ psRender("all");
   });
 })();
 </script>
+
+<!-- ===== AI Chat Widget (floating button, free API, no key, Khmer first) ===== -->
+<style>
+  .aic-fab{position:fixed;left:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));width:60px;height:60px;border-radius:50%;border:0;cursor:pointer;z-index:600;display:flex;align-items:center;justify-content:center;font-size:1.6rem;color:#fff;background:linear-gradient(135deg,var(--cyan,#0284c7),var(--violet,#7c3aed));box-shadow:0 10px 28px rgba(2,132,199,.4);transition:transform .2s ease,box-shadow .2s ease}
+  .aic-fab:hover{transform:translateY(-2px) scale(1.05)}
+  .aic-fab:active{transform:scale(.95)}
+  .aic-fab::before{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--cyan,#0284c7);animation:aicPing 2.4s ease-out infinite;pointer-events:none}
+  .aic-fab.open::before{display:none}
+  .aic-fab .aic-ic-close{display:none;font-size:1.3rem}
+  .aic-fab.open .aic-ic-chat{display:none}
+  .aic-fab.open .aic-ic-close{display:block}
+  @keyframes aicPing{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.6);opacity:0}}
+
+  .aic-panel{position:fixed;left:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));width:min(400px,calc(100vw - 24px));height:min(620px,calc(100dvh - 130px));z-index:650;display:flex;flex-direction:column;background:rgba(255,255,255,.97);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--border-glass,rgba(15,23,42,.1));border-radius:22px;box-shadow:0 24px 60px rgba(15,23,42,.25);overflow:hidden;opacity:0;transform:translateY(16px) scale(.97);pointer-events:none;transition:opacity .22s ease,transform .22s ease;font-family:'Kantumruy Pro',sans-serif}
+  .aic-panel.open{opacity:1;transform:none;pointer-events:auto}
+  .aic-head{display:flex;align-items:center;gap:.65rem;padding:.8rem .9rem;color:#fff;background:linear-gradient(135deg,var(--cyan,#0284c7),var(--violet,#7c3aed))}
+  .aic-avatar{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:1.25rem;flex:none}
+  .aic-title{flex:1;min-width:0;line-height:1.4}
+  .aic-title b{display:block;font-size:1rem}
+  .aic-title small{font-size:.75rem;opacity:.9}
+  .aic-hbtn{border:0;background:rgba(255,255,255,.2);color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center}
+  .aic-hbtn:hover{background:rgba(255,255,255,.35)}
+  .aic-body{flex:1;overflow-y:auto;padding:.9rem;display:flex;flex-direction:column;gap:.6rem;background:#f8fafc;overscroll-behavior:contain}
+  .aic-msg{max-width:88%;padding:.6rem .85rem;border-radius:16px;font-size:.92rem;line-height:1.75;word-wrap:break-word;overflow-wrap:anywhere}
+  .aic-msg.bot{align-self:flex-start;background:#fff;border:1px solid var(--border-glass,rgba(15,23,42,.1));color:var(--text-main,#0f172a);border-bottom-left-radius:5px}
+  .aic-msg.user{align-self:flex-end;color:#fff;background:linear-gradient(135deg,var(--cyan,#0284c7),#4f46e5);border-bottom-right-radius:5px;white-space:pre-wrap}
+  .aic-msg.err{background:#fff1f2;border-color:#fecdd3;color:#9f1239}
+  .aic-msg p{margin:0}
+  .aic-msg ul,.aic-msg ol{margin:.3rem 0 .3rem 1.2rem}
+  .aic-msg code{background:#eef2ff;padding:.05rem .35rem;border-radius:6px;font-size:.85em}
+  .aic-typing{display:inline-flex;gap:4px;padding:.25rem 0}
+  .aic-typing i{width:7px;height:7px;border-radius:50%;background:#94a3b8;animation:aicDot 1.2s infinite ease-in-out}
+  .aic-typing i:nth-child(2){animation-delay:.15s}.aic-typing i:nth-child(3){animation-delay:.3s}
+  @keyframes aicDot{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-5px);opacity:1}}
+  .aic-chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.2rem}
+  .aic-chip{border:1px solid rgba(2,132,199,.3);background:#fff;color:var(--cyan,#0284c7);border-radius:999px;padding:.35rem .8rem;font-size:.82rem;cursor:pointer;font-family:inherit;text-align:left}
+  .aic-chip:hover{background:#e0f2fe}
+  .aic-foot{padding:.6rem .7rem calc(.5rem + env(safe-area-inset-bottom,0px));border-top:1px solid var(--border-glass,rgba(15,23,42,.1));background:#fff}
+  .aic-form{display:flex;align-items:flex-end;gap:.5rem}
+  .aic-input{flex:1;resize:none;border:1px solid #cbd5e1;border-radius:16px;padding:.6rem .85rem;font:inherit;font-size:.92rem;line-height:1.6;max-height:110px;outline:none;background:#f8fafc;color:var(--text-main,#0f172a)}
+  .aic-input:focus{border-color:var(--cyan,#0284c7);background:#fff}
+  .aic-send{flex:none;width:42px;height:42px;border:0;border-radius:50%;cursor:pointer;color:#fff;font-size:1.1rem;background:linear-gradient(135deg,var(--cyan,#0284c7),var(--violet,#7c3aed));display:flex;align-items:center;justify-content:center}
+  .aic-send.stop{background:linear-gradient(135deg,#e11d48,#db2777)}
+  .aic-note{font-size:.7rem;color:var(--text-muted,#475569);text-align:center;margin-top:.4rem}
+  @media (max-width:560px){
+    .aic-panel{right:0;left:0;bottom:0;width:100%;height:84dvh;border-radius:22px 22px 0 0}
+    .aic-fab.open{display:none}
+  }
+  .aic-keybar{display:none;padding:.7rem .9rem;background:#eff6ff;border-bottom:1px solid var(--border-glass,rgba(15,23,42,.1));font-size:.8rem;line-height:1.6;color:var(--text-main,#0f172a)}
+  .aic-keybar.open{display:block}
+  .aic-keybar a{color:var(--cyan,#0284c7);font-weight:600}
+  .aic-keyrow{display:flex;gap:.4rem;margin-top:.4rem}
+  .aic-keyrow input{flex:1;min-width:0;border:1px solid #cbd5e1;border-radius:10px;padding:.45rem .6rem;font:inherit;font-size:.82rem;background:#fff}
+  .aic-keyrow button{border:0;border-radius:10px;padding:.45rem .8rem;font:inherit;font-size:.82rem;font-weight:600;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--cyan,#0284c7),var(--violet,#7c3aed))}
+  .aic-keystat{margin-top:.3rem;font-weight:600}
+  .aic-show-close{display:none}
+  @media (max-width:560px){.aic-show-close{display:flex}}
+</style>
+
+<button class="aic-fab" id="aicFab" type="button" aria-label="បើកជំនួយការ AI" aria-expanded="false">
+  <span class="aic-ic-chat">🤖</span><span class="aic-ic-close">✕</span>
+</button>
+
+<section class="aic-panel" id="aicPanel" role="dialog" aria-label="ជំនួយការ AI" aria-hidden="true">
+  <div class="aic-head">
+    <div class="aic-avatar">🤖</div>
+    <div class="aic-title"><b>ជំនួយការ AI</b></div>
+    <button class="aic-hbtn" id="aicGear" type="button" title="ដាក់ Gemini API key" aria-label="ការកំណត់ Gemini">⚙️</button>
+    <button class="aic-hbtn" id="aicClear" type="button" title="សម្អាតការសន្ទនា" aria-label="សម្អាតការសន្ទនា">🗑</button>
+    <button class="aic-hbtn aic-show-close" id="aicClose" type="button" aria-label="បិទ">✕</button>
+  </div>
+  <div class="aic-keybar" id="aicKeybar">
+    ដាក់ <b>Gemini API key</b> ដើម្បីឱ្យលឿនជាង និងមិនចាំបាច់ចុះឈ្មោះ។ យក key ឥតគិតថ្លៃនៅ
+    <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>
+    <div class="aic-keyrow"><input type="password" id="aicKeyInput" placeholder="AIza..." autocomplete="off" /><button type="button" id="aicKeySave">រក្សាទុក</button></div>
+    <div class="aic-keystat" id="aicKeyStat"></div>
+  </div>
+  <div class="aic-body" id="aicBody" aria-live="polite"></div>
+  <div class="aic-foot">
+    <div class="aic-form">
+      <textarea class="aic-input" id="aicInput" rows="1" placeholder="សរសេរសំណួររបស់អ្នកនៅទីនេះ..."></textarea>
+      <button class="aic-send" id="aicSend" type="button" aria-label="ផ្ញើ">➤</button>
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+  var ENDPOINT = "https://text.pollinations.ai/openai";   // free, no API key (rate-limited per IP)
+  var GET_ENDPOINT = "https://text.pollinations.ai/";
+  var MODEL = "openai";
+  var STORE = "aiChatV1";
+
+  var fab = document.getElementById("aicFab"), panel = document.getElementById("aicPanel");
+  var bodyEl = document.getElementById("aicBody"), input = document.getElementById("aicInput");
+  var sendBtn = document.getElementById("aicSend");
+  var history = [], busy = false, ctrl = null;
+
+  try { history = JSON.parse(localStorage.getItem(STORE) || "[]"); } catch(e) { history = []; }
+  if (!Array.isArray(history)) history = [];
+  function save(){ try { localStorage.setItem(STORE, JSON.stringify(history.slice(-30))); } catch(e){} }
+
+  // Build compact trip context from the page's own ITINERARY data
+  function tripContext(){
+    var out = "";
+    try {
+      if (typeof ITINERARY !== "undefined" && Array.isArray(ITINERARY)) {
+        ITINERARY.forEach(function(d){
+          var evs = (d.events || []).map(function(e){ return (e.time || "") + " " + (e.title || ""); }).join("; ");
+          out += "Day " + d.day + " (" + (d.shortDate || "") + ") " + (d.location || "") + ": " + evs + "\n";
+        });
+      }
+    } catch(e){}
+    return out.slice(0, 5000);
+  }
+  function systemPrompt(){
+    return "You are a friendly travel assistant inside a Cambodian couple's Japan trip planner website " +
+      "(Tokyo & Sapporo, 11-19 December 2026, winter). ALWAYS reply in Khmer (ភាសាខ្មែរ) by default, using simple natural Khmer. " +
+      "Only switch to another language if the user clearly writes in that language or asks for it. " +
+      "Keep Japanese place names/words in their original form with Khmer explanation. " +
+      "Be concise and practical. You can answer any general question, and you may use the trip schedule below when relevant.\n\n" +
+      "TRIP SCHEDULE:\n" + tripContext();
+  }
+
+  // Tiny safe markdown: escape first, then bold / code / lists / line breaks
+  function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+  function md(src){
+    var lines = esc(src).split("\n"), html = "", list = null;
+    function inline(t){ return t.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>"); }
+    function closeList(){ if (list){ html += "</" + list + ">"; list = null; } }
+    lines.forEach(function(l){
+      var ul = l.match(/^\s*[-*•]\s+(.*)/), ol = l.match(/^\s*\d+[.)]\s+(.*)/), h = l.match(/^\s*#{1,4}\s+(.*)/);
+      if (ul){ if (list !== "ul"){ closeList(); html += "<ul>"; list = "ul"; } html += "<li>" + inline(ul[1]) + "</li>"; }
+      else if (ol){ if (list !== "ol"){ closeList(); html += "<ol>"; list = "ol"; } html += "<li>" + inline(ol[1]) + "</li>"; }
+      else { closeList(); if (h) html += "<p><b>" + inline(h[1]) + "</b></p>"; else if (l.trim()) html += "<p>" + inline(l) + "</p>"; }
+    });
+    closeList();
+    return html;
+  }
+
+  function scrollDown(){ bodyEl.scrollTop = bodyEl.scrollHeight; }
+  function addMsg(role, text, cls){
+    var d = document.createElement("div");
+    d.className = "aic-msg " + role + (cls ? " " + cls : "");
+    if (role === "user") d.textContent = text; else d.innerHTML = md(text);
+    bodyEl.appendChild(d); scrollDown(); return d;
+  }
+
+  var CHIPS = [
+    "សង្ខេបកម្មវិធីដំណើរកម្សាន្តរបស់ខ្ញុំ",
+    "តើត្រូវពាក់អាវអ្វីនៅ Sapporo ខែធ្នូ?",
+    "ណែនាំម្ហូបដែលត្រូវញ៉ាំនៅ Tokyo",
+    "ម្ហូបពិសេសនៅ Sapporo ដែលមិនគួរខកខាន",
+    "ប្រើ Suica / PASMO យ៉ាងដូចម្តេច?",
+    "របៀបធ្វើដំណើរពី Tokyo ទៅ Sapporo",
+    "ពាក្យជប៉ុនសំខាន់ៗសម្រាប់ទេសចរណ៍",
+    "តើត្រូវយកអ្វីខ្លះដាក់កាបូប?",
+    "កន្លែងទិញដូរបស់ដែលពេញនិយមនៅជប៉ុន",
+    "គន្លឹះដើរលើព្រិល និងទឹកកកដោយសុវត្ថិភាព"
+  ];
+  function renderWelcome(){
+    bodyEl.innerHTML = "";
+    addMsg("bot", "សួស្តី! 👋 ខ្ញុំជាជំនួយការ AI សម្រាប់ដំណើរកម្សាន្តជប៉ុនរបស់អ្នក។\nអ្នកអាចសួរខ្ញុំអ្វីក៏បាន ដូចជាកម្មវិធីធ្វើដំណើរ ម្ហូប ការដឹកជញ្ជូន អាកាសធាតុ ឬរឿងទូទៅ។");
+    var wrap = document.createElement("div"); wrap.className = "aic-chips";
+    CHIPS.forEach(function(c){
+      var b = document.createElement("button"); b.type = "button"; b.className = "aic-chip"; b.textContent = c;
+      b.onclick = function(){ send(c); }; wrap.appendChild(b);
+    });
+    bodyEl.appendChild(wrap);
+  }
+  function renderAll(){
+    renderWelcome();
+    history.forEach(function(m){ addMsg(m.role === "user" ? "user" : "bot", m.content); });
+    scrollDown();
+  }
+
+  function setBusy(v){
+    busy = v; sendBtn.classList.toggle("stop", v);
+    sendBtn.textContent = v ? "■" : "➤"; sendBtn.setAttribute("aria-label", v ? "ឈប់" : "ផ្ញើ");
+  }
+
+  function friendlyError(status, retry){
+    if (status === 402 || status === 429) return "⏳ AI កំពុងជាប់រវល់ (ដែនកំណត់ឥតគិតថ្លៃ)។ សូមរង់ចាំ " + (retry ? retry + " វិនាទី" : "បន្តិច") + " រួចសាកល្បងម្តងទៀត។";
+    return "⚠️ មិនអាចភ្ជាប់ទៅ AI បានទេ។ សូមពិនិត្យអ៊ីនធឺណិត រួចសាកល្បងម្តងទៀត។";
+  }
+
+  async function streamChat(msgs, signal, onText){
+    var res = await fetch(ENDPOINT, {
+      method: "POST", signal: signal,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model: MODEL, messages: msgs, stream: true, private: true })
+    });
+    if (!res.ok){ var e = new Error("http"); e.status = res.status; e.retry = res.headers.get("Retry-After"); throw e; }
+    var ct = res.headers.get("content-type") || "";
+    if (!res.body || ct.indexOf("event-stream") < 0){
+      var j = await res.json(); var t = j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content || "";
+      onText(t); return t;
+    }
+    var reader = res.body.getReader(), dec = new TextDecoder(), buf = "", full = "";
+    while (true){
+      var r = await reader.read(); if (r.done) break;
+      buf += dec.decode(r.value, { stream: true });
+      var parts = buf.split("\n"); buf = parts.pop();
+      for (var i = 0; i < parts.length; i++){
+        var line = parts[i].trim();
+        if (line.indexOf("data:") !== 0) continue;
+        var data = line.slice(5).trim(); if (!data || data === "[DONE]") continue;
+        try {
+          var c = JSON.parse(data).choices;
+          var delta = c && c[0] && c[0].delta && c[0].delta.content;
+          if (delta){ full += delta; onText(full); }
+        } catch(_){}
+      }
+    }
+    return full;
+  }
+
+  async function simpleGet(question, signal){
+    var sys = "Reply in Khmer (ភាសាខ្មែរ) by default. Be concise. You are a Japan travel assistant.";
+    var url = GET_ENDPOINT + encodeURIComponent(question.slice(0, 600)) + "?model=" + MODEL + "&private=true&system=" + encodeURIComponent(sys);
+    var res = await fetch(url, { signal: signal });
+    if (!res.ok){ var e = new Error("http"); e.status = res.status; e.retry = res.headers.get("Retry-After"); throw e; }
+    return (await res.text()).trim();
+  }
+
+  // ---- Fastest provider: Gemini API directly (free key from Google AI Studio) ----
+  var GEMINI_KEY = "AIzaSyB8Uk_TZMB-tSjPPo-KyEdMjC22vqEMz4o";   // optional: paste your key here to hard-code it (visible to anyone who views the page source)
+  var GEMINI_MODELS = ["gemini-2.5-flash-lite"];
+  function getKey(){ var k = ""; try { k = localStorage.getItem("aiGeminiKey") || ""; } catch(e){} return (k || GEMINI_KEY || "").trim(); }
+  async function askGemini(msgs, signal, onText){
+    var key = getKey(); if (!key) throw new Error("no key");
+    var sys = "", contents = [];
+    msgs.forEach(function(m){
+      if (m.role === "system"){ sys += m.content; return; }
+      var role = m.role === "assistant" ? "model" : "user", last = contents[contents.length - 1];
+      if (last && last.role === role) last.parts[0].text += "\n" + m.content;     // Gemini wants alternating roles
+      else contents.push({ role: role, parts: [{ text: m.content }] });
+    });
+    var lastErr = null, retried = {};
+    for (var i = 0; i < GEMINI_MODELS.length; i++){
+      var model = GEMINI_MODELS[i], full = "";
+      try {
+        var body = { systemInstruction: { parts: [{ text: sys }] }, contents: contents };
+        if (model.indexOf("gemini-2.5") === 0) body.generationConfig = { thinkingConfig: { thinkingBudget: 0 } };   // no "thinking" delay
+        var res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":streamGenerateContent?alt=sse", {
+          method: "POST", signal: signal,
+          headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+          body: JSON.stringify(body)
+        });
+        if (!res.ok){ var e = new Error("gemini http " + res.status); e.status = res.status; throw e; }
+        var reader = res.body.getReader(), dec = new TextDecoder(), buf = "";
+        while (true){
+          var r = await reader.read(); if (r.done) break;
+          buf += dec.decode(r.value, { stream: true });
+          var parts = buf.split("\n"); buf = parts.pop();
+          for (var k = 0; k < parts.length; k++){
+            var line = parts[k].trim(); if (line.indexOf("data:") !== 0) continue;
+            try {
+              var c = JSON.parse(line.slice(5).trim()).candidates;
+              var ps = c && c[0] && c[0].content && c[0].content.parts || [];
+              ps.forEach(function(p){ if (p.text && !p.thought){ full += p.text; onText(full); } });
+            } catch(_){}
+          }
+        }
+        if (full.trim()) return full;
+        lastErr = new Error("empty");
+      } catch (e){
+        if (e && e.name === "AbortError") throw e;
+        if (full.trim()) return full;
+        lastErr = e;
+        if (e.status === 400 || e.status === 403 || e.status === 429) break;   // key / quota problem, another model won't help
+        if (e.status === 503 && !retried[model]){            // temporary overload: wait a moment, retry the same model once
+          retried[model] = true; await new Promise(function(r){ setTimeout(r, 900); }); i--; }
+      }
+    }
+    throw lastErr || new Error("gemini failed");
+  }
+
+  // ---- Gemini Live API (WebSocket). Request count is "Unlimited" on the free tier; replies are audio, so we read the text transcript ----
+  var LIVE_MODEL = "gemini-3.8-live";
+  var liveFails = 0, liveOffUntil = 0;   // after 2 failures in a row, skip Live for 60 s (limits reset every minute), then try again
+  function askGeminiLive(msgs, signal, onText){
+    return new Promise(function(resolve, reject){
+      var key = getKey(); if (!key) return reject(new Error("no key"));
+      var sys = "", turns = [];
+      msgs.forEach(function(m){
+        if (m.role === "system"){ sys += m.content; return; }
+        var role = m.role === "assistant" ? "model" : "user", last = turns[turns.length - 1];
+        if (last && last.role === role) last.parts[0].text += "\n" + m.content;
+        else turns.push({ role: role, parts: [{ text: m.content }] });
+      });
+      var ws, full = "", done = false, ready = false, complete = false, idle = null;
+      function finish(err){
+        if (done) return; done = true; clearTimeout(idle);
+        try { signal.removeEventListener("abort", onAbort); } catch(e){}
+        try { ws && ws.close(); } catch(e){}
+        if (err && !full.trim()) reject(err); else resolve(full);
+      }
+      function onAbort(){ var e = new Error("abort"); e.name = "AbortError"; done = true; clearTimeout(idle); try { ws && ws.close(); } catch(_){} reject(e); }
+      function bump(ms){ clearTimeout(idle); idle = setTimeout(function(){ finish(new Error("live timeout")); }, ms); }
+      signal.addEventListener("abort", onAbort);
+      try {
+        ws = new WebSocket("wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=" + encodeURIComponent(key));
+      } catch (e){ return finish(e); }
+      bump(8000);   // connect + setup must finish quickly
+      ws.onopen = function(){
+        ws.send(JSON.stringify({ setup: {
+          model: "models/" + LIVE_MODEL,
+          generationConfig: { responseModalities: ["AUDIO"] },
+          systemInstruction: { parts: [{ text: sys }] },
+          outputAudioTranscription: {}
+        }}));
+      };
+      ws.onmessage = async function(ev){
+        var raw = ev.data; if (typeof Blob !== "undefined" && raw instanceof Blob) raw = await raw.text();
+        var m; try { m = JSON.parse(raw); } catch(e){ return; }
+        if (m.setupComplete && !ready){
+          ready = true; bump(30000);
+          ws.send(JSON.stringify({ clientContent: { turns: turns, turnComplete: true } }));
+          return;
+        }
+        var sc = m.serverContent; if (!sc) return;
+        if (sc.outputTranscription && sc.outputTranscription.text){ full += sc.outputTranscription.text; onText(full); }
+        if (sc.turnComplete || sc.generationComplete) complete = true;
+        // finish soon after the model says it is done; if it never says so, finish once text has stopped for a few seconds
+        bump(complete ? 900 : (full ? 4000 : 30000));
+      };
+      ws.onerror = function(){ finish(new Error("live socket error")); };
+      ws.onclose = function(ev){ finish(new Error("live closed " + ev.code + " " + (ev.reason || ""))); };
+    });
+  }
+
+  // ---- Primary provider: Puter.js (no API key; Gemini Flash is fast and good at Khmer) ----
+  var PUTER_MODELS = ["google/gemini-2.5-flash", "gemini-2.0-flash"];
+  var puterPromise = null;
+  var CAN_PUTER = location.protocol === "http:" || location.protocol === "https:";   // Puter cannot sign in from file://
+  function loadPuter(){
+    if (!CAN_PUTER) return Promise.reject(new Error("file protocol"));
+    if (typeof puter !== "undefined" && puter.ai) return Promise.resolve();
+    if (puterPromise) return puterPromise;
+    puterPromise = new Promise(function(res, rej){
+      var sc = document.createElement("script");
+      sc.src = "https://js.puter.com/v2/";
+      sc.onload = function(){ res(); };
+      sc.onerror = function(){ puterPromise = null; rej(new Error("puter script blocked")); };
+      document.head.appendChild(sc);
+    });
+    return puterPromise;
+  }
+  async function askPuter(msgs, signal, onText){
+    if (!CAN_PUTER) throw new Error("file protocol");
+    await loadPuter();
+    if (typeof puter === "undefined" || !puter.ai) throw new Error("puter unavailable");
+    var lastErr = null;
+    for (var m = 0; m < PUTER_MODELS.length; m++){
+      var full = "";
+      try {
+        var stream = await puter.ai.chat(msgs, { model: PUTER_MODELS[m], stream: true });
+        for await (var part of stream){
+          if (signal.aborted){ var ab = new Error("abort"); ab.name = "AbortError"; throw ab; }
+          var t = typeof part === "string" ? part : (part && part.text) || "";
+          if (t){ full += t; onText(full); }
+        }
+        if (full.trim()) return full;
+        lastErr = new Error("empty");
+      } catch (e){
+        if (e && e.name === "AbortError") throw e;
+        if (full.trim()) return full;
+        lastErr = e;
+        var code = e && e.error && e.error.code || e && e.code || "";
+        if (/auth|cancel|denied|insufficient|credit/i.test(String(code))) break;   // not a model problem
+      }
+    }
+    throw lastErr || new Error("puter failed");
+  }
+
+  async function send(text){
+    text = (text || "").trim();
+    if (!text || busy) return;
+    input.value = ""; autosize();
+    var chips = bodyEl.querySelector(".aic-chips"); if (chips) chips.remove();
+    addMsg("user", text);
+    history.push({ role: "user", content: text }); save();
+
+    var bot = addMsg("bot", ""); bot.innerHTML = '<span class="aic-typing"><i></i><i></i><i></i></span>';
+    setBusy(true); ctrl = new AbortController();
+    var msgs = [{ role: "system", content: systemPrompt() }].concat(history.slice(-12));
+    var answer = "";
+    function sleep(ms, signal){
+      return new Promise(function(res, rej){
+        var t = setTimeout(res, ms);
+        signal.addEventListener("abort", function(){ clearTimeout(t); var e = new Error("abort"); e.name = "AbortError"; rej(e); });
+      });
+    }
+    function onText(t){ bot.innerHTML = md(t); scrollDown(); }
+    // Backup provider (Pollinations, free tier: 1 request at a time) with wait + retry
+    async function askPollinations(){
+      for (var attempt = 0; ; attempt++){
+        try {
+          try { return await streamChat(msgs, ctrl.signal, onText); }
+          catch (err) {
+            if (err.name === "AbortError" || err.status === 429 || err.status === 402) throw err;
+            await sleep(1500, ctrl.signal);
+            var r = await simpleGet(text, ctrl.signal); onText(r); return r;
+          }
+        } catch (err) {
+          var wait = (err.status === 429 ? 3 : (+err.retry || 0));
+          if (err.name === "AbortError" || (err.status !== 429 && err.status !== 402) || attempt >= 5 || wait > 20) throw err;
+          bot.innerHTML = '<span class="aic-typing"><i></i><i></i><i></i></span> <small>កំពុងរង់ចាំជួរ... (' + (attempt + 1) + ')</small>';
+          await sleep(Math.max(wait, 2) * 1000, ctrl.signal);
+        }
+      }
+    }
+    var notice = "";
+    try {
+      var chain = [];
+      if (getKey() && Date.now() >= liveOffUntil) chain.push({ name: "live", fn: askGeminiLive });
+      if (getKey()) chain.push({ name: "gemini", fn: askGemini });
+      chain.push({ name: "puter", fn: askPuter });
+      for (var pi = 0; pi < chain.length && !answer; pi++){
+        try { answer = await chain[pi].fn(msgs, ctrl.signal, onText); }
+        catch (err) {
+          if (err.name === "AbortError") throw err;
+          if (chain[pi].name === "gemini"){
+            if (err.status === 400 || err.status === 403) notice = "⚠️ Gemini API key មិនត្រឹមត្រូវ ឬមិនទាន់បើកប្រើ។ សូមពិនិត្យនៅ ⚙️";
+            else if (err.status === 429) notice = "⏳ Gemini ដល់ដែនកំណត់ឥតគិតថ្លៃបណ្តោះអាសន្ន — កំពុងប្រើ AI ផ្សេងជំនួស";
+          }
+          if (chain[pi].name === "live" && ++liveFails >= 2){ liveOffUntil = Date.now() + 60000; liveFails = 0; }
+          if (console && console.warn) console.warn(chain[pi].name + " failed:", err);
+        }
+      }
+      if (answer && chain[pi - 1] && chain[pi - 1].name === "live") liveFails = 0;
+      if (!answer) answer = await askPollinations();               // last-resort backup
+      if (!answer.trim()) throw new Error("empty");
+      if (notice) addMsg("bot", notice, "err");
+      history.push({ role: "assistant", content: answer }); save();
+    } catch (err) {
+      if (err.name === "AbortError"){
+        if (bot.querySelector(".aic-typing")) bot.remove();
+        else if (bot.textContent.trim()){ history.push({ role: "assistant", content: bot.textContent }); save(); }
+      } else {
+        bot.classList.add("err"); bot.textContent = friendlyError(err.status, err.retry);
+        history.pop(); save();   // drop the unanswered question so history stays alternating
+      }
+    } finally { setBusy(false); ctrl = null; scrollDown(); }
+  }
+
+  function autosize(){ input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 110) + "px"; }
+  function toggle(open){
+    var o = open === undefined ? !panel.classList.contains("open") : open;
+    panel.classList.toggle("open", o); fab.classList.toggle("open", o);
+    fab.setAttribute("aria-expanded", o); panel.setAttribute("aria-hidden", !o);
+    if (o) loadPuter().catch(function(){});
+    if (o){ scrollDown(); setTimeout(function(){ if (window.innerWidth > 560) input.focus(); }, 250); }
+  }
+
+  fab.addEventListener("click", function(){ toggle(); });
+  document.getElementById("aicClose").addEventListener("click", function(){ toggle(false); });
+  document.getElementById("aicClear").addEventListener("click", function(){
+    if (ctrl) ctrl.abort();
+    history = []; save(); renderWelcome();
+  });
+  var keybar = document.getElementById("aicKeybar"), keyIn = document.getElementById("aicKeyInput"), keyStat = document.getElementById("aicKeyStat");
+  function keyStatus(){ keyStat.textContent = getKey() ? "✅ កំពុងប្រើ Gemini ផ្ទាល់" : "មិនទាន់មាន key"; keyStat.style.color = getKey() ? "#059669" : "#64748b"; }
+  if (GEMINI_KEY) { document.getElementById("aicGear").style.display = "none"; keybar.style.display = "none"; }   // static key set: hide the settings icon
+  document.getElementById("aicGear").addEventListener("click", function(){ keybar.classList.toggle("open"); keyStatus(); if (keybar.classList.contains("open")) keyIn.focus(); });
+  document.getElementById("aicKeySave").addEventListener("click", function(){
+    try { var v = keyIn.value.trim(); if (v) localStorage.setItem("aiGeminiKey", v); else localStorage.removeItem("aiGeminiKey"); } catch(e){}
+    keyIn.value = ""; keyStatus();
+  });
+  sendBtn.addEventListener("click", function(){ if (busy && ctrl) ctrl.abort(); else send(input.value); });
+  input.addEventListener("input", autosize);
+  input.addEventListener("keydown", function(e){
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); send(input.value); }
+  });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && panel.classList.contains("open")) toggle(false); });
+
+  renderAll();
+})();
+</script>
+<!-- ===== /AI Chat Widget ===== -->
+
 </body>
 </html>
