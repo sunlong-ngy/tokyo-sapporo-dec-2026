@@ -4100,7 +4100,7 @@ psRender("all");
   .aic-title small{font-size:.75rem;opacity:.9}
   .aic-hbtn{border:0;background:rgba(255,255,255,.2);color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center}
   .aic-hbtn:hover{background:rgba(255,255,255,.35)}
-  .aic-body{flex:1;overflow-y:auto;padding:.9rem;display:flex;flex-direction:column;gap:.6rem;background:#f8fafc;overscroll-behavior:contain}
+  .aic-body{flex:1;overflow-y:auto;padding:.9rem;display:flex;flex-direction:column;gap:.6rem;background:#f8fafc;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
   .aic-msg{max-width:88%;padding:.6rem .85rem;border-radius:16px;font-size:.92rem;line-height:1.75;word-wrap:break-word;overflow-wrap:anywhere}
   .aic-msg.bot{align-self:flex-start;background:#fff;border:1px solid var(--border-glass,rgba(15,23,42,.1));color:var(--text-main,#0f172a);border-bottom-left-radius:5px}
   .aic-msg.user{align-self:flex-end;color:#fff;background:linear-gradient(135deg,var(--cyan,#0284c7),#4f46e5);border-bottom-right-radius:5px;white-space:pre-wrap}
@@ -4123,7 +4123,7 @@ psRender("all");
   .aic-send.stop{background:linear-gradient(135deg,#e11d48,#db2777)}
   .aic-note{font-size:.7rem;color:var(--text-muted,#475569);text-align:center;margin-top:.4rem}
   @media (max-width:560px){
-    .aic-panel{right:0;left:0;bottom:0;width:100%;height:84dvh;border-radius:22px 22px 0 0}
+    .aic-panel{right:0;left:0;bottom:0;width:100%;height:84dvh;border-radius:22px 22px 0 0;overscroll-behavior:none;will-change:transform}
     .aic-fab.open{display:none}
     .aic-input{font-size:16px}
   }
@@ -4408,44 +4408,73 @@ psRender("all");
   function lockBg(){
     if (bgLocked || window.innerWidth > 560) return;
     bgLocked = true; bgY = window.scrollY || document.documentElement.scrollTop || 0;
-    var b = document.body.style;
+    var h = document.documentElement.style, b = document.body.style;
+    h.overflow = "hidden"; h.overscrollBehavior = "none"; h.height = "100%";
     b.position = "fixed"; b.top = (-bgY) + "px"; b.left = "0"; b.right = "0"; b.width = "100%";
-    document.documentElement.style.overscrollBehavior = "none";
+    b.overflow = "hidden"; b.overscrollBehavior = "none";
   }
   function unlockBg(){
     if (!bgLocked) return;
     bgLocked = false;
-    var b = document.body.style;
-    b.position = ""; b.top = ""; b.left = ""; b.right = ""; b.width = "";
-    document.documentElement.style.overscrollBehavior = "";
+    var h = document.documentElement.style, b = document.body.style;
+    h.overflow = ""; h.overscrollBehavior = ""; h.height = "";
+    b.position = ""; b.top = ""; b.left = ""; b.right = ""; b.width = ""; b.overflow = ""; b.overscrollBehavior = "";
     window.scrollTo({ top: bgY, left: 0, behavior: "instant" });
   }
-  // Touch-scrolling is only allowed inside the message list; header / input area / backdrop must not move the page
+
+  // Touch-scrolling is only allowed inside the message list / text box, and never "chains" to the page
+  // when the list is already at its top or bottom (this is what made the background wobble).
+  var touchY = 0;
+  document.addEventListener("touchstart", function(e){ if (e.touches[0]) touchY = e.touches[0].clientY; }, { passive: true });
   document.addEventListener("touchmove", function(e){
-    if (bgLocked && !(e.target.closest && e.target.closest(".aic-body"))) e.preventDefault();
+    if (!bgLocked) return;
+    var t = e.target, sc = t && t.closest ? (t.closest(".aic-body") || t.closest(".aic-input")) : null;
+    if (!sc){ e.preventDefault(); return; }
+    var dy = (e.touches[0] ? e.touches[0].clientY : touchY) - touchY;
+    var noScroll = sc.scrollHeight <= sc.clientHeight + 1;
+    var atTop = sc.scrollTop <= 0, atBottom = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 1;
+    if (noScroll || (dy > 0 && atTop) || (dy < 0 && atBottom)) e.preventDefault();
   }, { passive: false });
-  // If iOS still shifts the page when the keyboard opens, put it straight back
+
+  // If iOS shifts the page when the keyboard opens, put it straight back
   window.addEventListener("scroll", function(){
     if (bgLocked && (window.scrollY || 0) !== 0) window.scrollTo(0, 0);
   }, { passive: true });
+
+  var lastTop = "", lastH = "";
   function fitViewport(){
     var vv = window.visualViewport;
-    if (!vv || window.innerWidth > 560 || !panel.classList.contains("open")){ clearSheet(); return; }
+    if (!vv || window.innerWidth > 560 || !panel.classList.contains("open")){ clearSheet(); lastTop = lastH = ""; return; }
     fullH = Math.max(fullH, vv.height, window.innerHeight);
-    if (vv.height > fullH - 80){ clearSheet(); return; }            // keyboard closed: normal layout
-    var h = Math.min(460, Math.round(fullH * 0.55), Math.round(vv.height - 10));   // same height as without keyboard, unless it cannot fit
-    panel.style.height = h + "px";
-    panel.style.bottom = "auto";
-    panel.style.top = Math.round(vv.offsetTop + vv.height - h) + "px";   // bottom edge = bottom of the visible area (just above the keyboard)
+    if (vv.height > fullH - 80){ clearSheet(); lastTop = lastH = ""; return; }      // keyboard closed: normal layout
+    var h = Math.min(460, Math.round(fullH * 0.55), Math.round(vv.height - 10));
+    var hs = h + "px", ts = Math.round(vv.offsetTop + vv.height - h) + "px";        // bottom edge = just above the keyboard
+    if (hs === lastH && ts === lastTop) return;                                      // nothing changed: no re-layout, no flicker
+    lastH = hs; lastTop = ts;
+    panel.style.height = hs; panel.style.bottom = "auto"; panel.style.top = ts;
     scrollDown();
   }
-  window.addEventListener("orientationchange", function(){ fullH = 0; setTimeout(function(){ fullH = Math.max(window.innerHeight, window.visualViewport ? window.visualViewport.height : 0); fitViewport(); }, 400); });
-  if (window.visualViewport){
-    window.visualViewport.addEventListener("resize", fitViewport);
-    window.visualViewport.addEventListener("scroll", fitViewport);
+  // One layout pass per frame, however many resize/scroll events the keyboard fires
+  var fitRaf = 0;
+  function scheduleFit(){ if (fitRaf) return; fitRaf = requestAnimationFrame(function(){ fitRaf = 0; fitViewport(); }); }
+  // While the keyboard animates in/out, keep the page pinned to the top and the sheet glued above the keyboard
+  var settleUntil = 0, settling = false;
+  function settle(ms){
+    settleUntil = Date.now() + ms;
+    if (settling) return; settling = true;
+    (function tick(){
+      if (bgLocked && (window.scrollY || 0) !== 0) window.scrollTo(0, 0);
+      fitViewport();
+      if (Date.now() < settleUntil) requestAnimationFrame(tick); else settling = false;
+    })();
   }
-  input.addEventListener("focus", function(){ setTimeout(fitViewport, 120); setTimeout(fitViewport, 400); });
-  input.addEventListener("blur", function(){ setTimeout(fitViewport, 120); });
+  window.addEventListener("orientationchange", function(){ fullH = 0; setTimeout(function(){ fullH = Math.max(window.innerHeight, window.visualViewport ? window.visualViewport.height : 0); lastTop = lastH = ""; settle(500); }, 400); });
+  if (window.visualViewport){
+    window.visualViewport.addEventListener("resize", scheduleFit);
+    window.visualViewport.addEventListener("scroll", scheduleFit);
+  }
+  input.addEventListener("focus", function(){ settle(700); });
+  input.addEventListener("blur", function(){ settle(400); });
 
   renderAll();
 })();
