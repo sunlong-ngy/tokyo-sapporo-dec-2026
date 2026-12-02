@@ -1512,6 +1512,9 @@
       .ck-entry b { display: block; font-size: 1rem; line-height: 1.7; }
       .ck-entry small { display: block; color: var(--text-muted); font-size: .8rem; line-height: 1.6; }
       .ck-entry .ck-go { color: var(--cyan); font-weight: 700; white-space: nowrap; font-size: .9rem; }
+      #tab-checklist .app-title { margin-bottom: 1.1rem; }
+      .ck-sum { background: linear-gradient(135deg, rgba(5,150,105,.14), rgba(132,204,22,.13)); border: 1px solid rgba(5,150,105,.34); box-shadow: 0 10px 28px rgba(5,150,105,.10); }
+      .ck-sum .ck-bar { background: #fff; box-shadow: inset 0 0 0 1px rgba(15,23,42,.06); }
       .ck-bar { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: .6rem; }
       .ck-entry .ck-bar { background: #fff; box-shadow: inset 0 0 0 1px rgba(15,23,42,.06); }
       .ck-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--cyan), var(--violet)); transition: width .3s ease; }
@@ -2373,8 +2376,7 @@
     <div class="app-wrap">
       <button class="btn ck-back" id="ckBack" type="button">← ត្រឡប់ទៅទំព័រដើម</button>
       <h2 class="app-title">✅ បញ្ជីពិនិត្យមុនចេញដំណើរ</h2>
-      <p class="app-sub">ចុចដើម្បីធីក។ ការធីកត្រូវបានរក្សាទុកក្នុងទូរស័ព្ទនេះ ហើយនៅដដែលពេលបើកម្តងទៀត។</p>
-      <div class="panel-card">
+      <div class="panel-card ck-sum">
         <div class="ck-top"><div id="ckSumTxt">រួចរាល់</div><span id="ckSumNum">0/0</span></div>
         <div class="ck-bar" style="height:10px"><i id="ckSumBar"></i></div>
         <div class="ck-tools">
@@ -2808,7 +2810,7 @@
         title: "ថ្ងៃអង្គារ ទី១៥ ខែធ្នូ ២០២៦",
         location: "ទីក្រុងឆ្នេរសមុទ្រ អូតារុ (Otaru)",
         banner: IMG.otaruCanal,
-        tip: "🚆 ពេលជិះរថភ្លើងពី Sapporo ទៅ Otaru សូមជ្រើសរើសអង្គុយខាងស្តាំដើម្បីគយគន់ទេសភាពសមុទ្រជប៉ុនជាប់ផ្លូវដែក!",
+        tip: "ពេលជិះរថភ្លើងពី Sapporo ទៅ Otaru សូមជ្រើសរើសអង្គុយខាងស្តាំដើម្បីគយគន់ទេសភាពសមុទ្រជប៉ុនជាប់ផ្លូវដែក!",
         events: [
           { time: "07:30 AM", cat: "move", tag: "ចេញដំណើរ", title: "ចាកចេញពីសណ្ឋាគារ", img: IMG.snowRoad },
           { time: "08:30 AM", cat: "move", tag: "រថភ្លើង", title: "ជិះរថភ្លើងទៅ Otaru (JR Hakodate Line)", desc: "ធ្វើដំណើរតាមរថភ្លើងឆ្ពោះទៅទីក្រុងកំពង់ផែប្រវត្តិសាស្ត្រ Otaru។", img: IMG.winterTrain },
@@ -4785,12 +4787,28 @@ psRender("all");
   .aic-chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.2rem}
   .aic-chip{border:1px solid rgba(2,132,199,.3);background:#fff;color:var(--cyan,#0284c7);border-radius:999px;padding:.35rem .8rem;font-size:.82rem;cursor:pointer;font-family:inherit;text-align:left}
   .aic-chip:hover{background:#e0f2fe}
+  .aic-chips.aic-grp{display:block}
+  .aic-tabs{display:flex;gap:.4rem;overflow-x:auto;padding-bottom:.45rem;margin-bottom:.5rem;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .aic-tabs::-webkit-scrollbar{display:none}
+  .aic-tab{flex:none;border:0;background:#e2e8f0;color:#475569;border-radius:999px;padding:.35rem .85rem;font-size:.82rem;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap}
+  .aic-tab.on{color:#fff;background:linear-gradient(135deg,var(--cyan,#0284c7),var(--violet,#7c3aed))}
+  .aic-chiplist{display:flex;flex-wrap:wrap;gap:.4rem}
   .aic-foot{padding:.6rem .7rem calc(.5rem + env(safe-area-inset-bottom,0px));border-top:1px solid var(--border-glass,rgba(15,23,42,.1));background:#fff}
   .aic-form{display:flex;align-items:flex-end;gap:.5rem}
   .aic-input{flex:1;resize:none;border:1px solid #cbd5e1;border-radius:16px;padding:.6rem .85rem;font:inherit;font-size:.92rem;line-height:1.6;max-height:110px;outline:none;background:#f8fafc;color:var(--text-main,#0f172a)}
   .aic-input:focus{border-color:var(--cyan,#0284c7);background:#fff}
   .aic-send{flex:none;width:42px;height:42px;border:0;border-radius:50%;cursor:pointer;color:#fff;font-size:1.1rem;background:linear-gradient(135deg,var(--cyan,#0284c7),var(--violet,#7c3aed));display:flex;align-items:center;justify-content:center}
   .aic-send.stop{background:linear-gradient(135deg,#e11d48,#db2777)}
+  /* Suggestion button (left of input) + popup */
+  .aic-form{position:relative}
+  .aic-sug{flex:none;width:42px;height:42px;border:1px solid rgba(2,132,199,.3);border-radius:50%;cursor:pointer;background:#fff;color:var(--cyan,#0284c7);font-size:1.15rem;display:flex;align-items:center;justify-content:center;transition:background .15s,transform .15s}
+  .aic-sug:hover{background:#e0f2fe}
+  .aic-sug.hide{display:none}
+  .aic-sug.on{background:var(--cyan,#0284c7);color:#fff;transform:rotate(15deg)}
+  .aic-sugpop{position:absolute;left:0;right:0;bottom:calc(100% + .6rem);max-height:min(52dvh,420px);overflow-y:auto;overscroll-behavior:contain;padding:.7rem;background:#fff;border:1px solid rgba(15,23,42,.12);border-radius:16px;box-shadow:0 12px 32px rgba(15,23,42,.18);display:none;z-index:5}
+  .aic-sugpop.open{display:block}
+  @media (max-width:560px){.aic-sugpop{max-height:min(78dvh,640px);padding:.8rem}}
+  .aic-sugpop .aic-sughead{font-size:.78rem;color:var(--text-muted,#475569);margin:0 0 .5rem .15rem}
   .aic-note{font-size:.7rem;color:var(--text-muted,#475569);text-align:center;margin-top:.4rem}
   @media (max-width:560px){
     .aic-panel{right:0;left:0;bottom:0;width:100%;height:84dvh;border-radius:22px 22px 0 0;overscroll-behavior:none}
@@ -4827,6 +4845,10 @@ psRender("all");
   .aic-act:hover{background:#e2e8f0;color:#0f172a}
   .aic-act.del:hover{background:#fee2e2;color:#be123c}
   .aic-row:not(.last) .aic-act.retry{display:none}
+  /* Web view: FAB sits beside the centered content column (not the far screen edge) */
+  @media (min-width:900px){.aic-fab{left:max(16px,calc((100vw - 1140px)/2 - 76px))}}
+  /* Chat header: bar stays full width, but its icons/title align with the centered chat column */
+  @media (min-width:900px){.aic-head{padding-left:max(.9rem,calc((100% - 820px)/2));padding-right:max(.9rem,calc((100% - 820px)/2))}}
   @media (min-width:900px){.aic-body{padding:1.2rem max(1.2rem,calc((100% - 820px)/2))}.aic-foot{padding-left:max(.7rem,calc((100% - 820px)/2));padding-right:max(.7rem,calc((100% - 820px)/2))}}
 </style>
 
@@ -4844,6 +4866,8 @@ psRender("all");
   <div class="aic-body" id="aicBody" aria-live="polite"></div>
   <div class="aic-foot">
     <div class="aic-form">
+      <div class="aic-sugpop" id="aicSugPop" role="menu" aria-label="សំណួរណែនាំ"></div>
+      <button class="aic-sug" id="aicSug" type="button" title="សំណួរណែនាំ" aria-label="សំណួរណែនាំ" aria-expanded="false">💡</button>
       <textarea class="aic-input" id="aicInput" rows="1" placeholder="សរសេរសំណួររបស់អ្នកនៅទីនេះ..."></textarea>
       <button class="aic-send" id="aicSend" type="button" aria-label="ផ្ញើ">➤</button>
     </div>
@@ -4885,17 +4909,19 @@ psRender("all");
       if (typeof ITINERARY !== "undefined" && Array.isArray(ITINERARY)) {
         ITINERARY.forEach(function(d){
           var evs = (d.events || []).map(function(e){ return (e.time || "") + " " + (e.title || ""); }).join("; ");
-          out += "Day " + d.day + " (" + (d.shortDate || "") + ") " + (d.location || "") + ": " + evs + "\n";
+          out += "Day " + d.day + " (" + (d.shortDate || "") + ") " + (d.location || "") + ": " + evs + (d.tip ? " | TIP: " + d.tip : "") + "\n";
         });
       }
     } catch(e){}
-    return out.slice(0, 5000);
+    return out.slice(0, 9000);
   }
   function systemPrompt(){
     return "You are a friendly travel assistant inside a Cambodian couple's Japan trip planner website " +
       "(Tokyo & Sapporo, 11-19 December 2026, winter). ALWAYS reply in Khmer (ភាសាខ្មែរ) by default, using simple natural Khmer. " +
       "Only switch to another language if the user clearly writes in that language or asks for it. " +
       "Keep Japanese place names/words in their original form with Khmer explanation. " +
+      "For questions about how to get from one place to another in Japan, give the best route step by step: train/subway/bus line names, " +
+      "transfer stations, platform or exit hints, approximate time and fare in JPY, and mention Suica/PASMO works; suggest checking Google Maps or Navitime for live times. " +
       "Be concise and practical. You can answer any general question, and you may use the trip schedule below when relevant.\n\n" +
       "TRIP SCHEDULE:\n" + tripContext();
   }
@@ -5038,35 +5064,131 @@ psRender("all");
     else if (k === "retry") retry(row);
   });
 
-  var CHIPS = [
-    "សង្ខេបកម្មវិធីដំណើរកម្សាន្តរបស់ខ្ញុំ",
-    "តើត្រូវពាក់អាវអ្វីនៅ Sapporo ខែធ្នូ?",
-    "ណែនាំម្ហូបដែលត្រូវញ៉ាំនៅ Tokyo",
-    "ម្ហូបពិសេសនៅ Sapporo ដែលមិនគួរខកខាន",
-    "ប្រើ Suica / PASMO យ៉ាងដូចម្តេច?",
-    "របៀបធ្វើដំណើរពី Tokyo ទៅ Sapporo",
-    "ពាក្យជប៉ុនសំខាន់ៗសម្រាប់ទេសចរណ៍",
-    "តើត្រូវយកអ្វីខ្លះដាក់កាបូប?",
-    "កន្លែងទិញដូរបស់ដែលពេញនិយមនៅជប៉ុន",
-    "គន្លឹះដើរលើព្រិល និងទឹកកកដោយសុវត្ថិភាព"
+  var CHIP_GROUPS = [
+    { name: "ទូទៅ", items: [
+      "សង្ខេបកម្មវិធីដំណើរកម្សាន្ត ៩ ថ្ងៃរបស់ខ្ញុំ",
+      "វិភាគកម្មវិធីខ្ញុំ៖ ថ្ងៃណាតឹងពេក ថ្ងៃណាធូរ?",
+      "ថ្ងៃណាក្នុងដំណើរនេះត្រូវដើរច្រើន ឬនឿយហត់ជាងគេ?",
+      "ណែនាំអ្វីដែលគួរកែលម្អ ឬបន្ថែមក្នុងកម្មវិធីខ្ញុំ",
+      "អាកាសធាតុនៅ Tokyo និង Sapporo ខែធ្នូ ត្រជាក់ប៉ុន្មានអង្សា?",
+      "ប្រសិនបើព្រិលធ្លាក់ខ្លាំង តើមានផែនការបម្រុងអ្វីខ្លះ?",
+      "ប៉ាន់ស្មានថ្លៃចំណាយដំណើរនេះ (ដឹកជញ្ជូន ម្ហូប ចូលទស្សនា)",
+      "សណ្ឋាគារទាំង ៤ របស់ខ្ញុំ ស្ថិតនៅទីតាំងល្អទេ?",
+      "ម៉ោងថ្ងៃលិច និងម៉ោងងងឹតនៅជប៉ុនខែធ្នូ ដើម្បីរៀបចំម៉ោងថតរូប"
+    ]},
+    { name: "តាមថ្ងៃ", items: [
+      "ថ្ងៃទី ២ ភ្នំហ្វូជី៖ ត្រូវត្រៀមអ្វីខ្លះ?",
+      "ថ្ងៃទី ៣ ហោះ AIRDO ទៅ Sapporo៖ លក្ខខណ្ឌវ៉ាលីយ៉ាងណា?",
+      "ថ្ងៃទី ៤ Asahiyama Zoo, Biei, Furano៖ ត្រូវពាក់អ្វី?",
+      "ថ្ងៃទី ៥ Otaru៖ របៀបជិះរថភ្លើង និងអ្វីដែលគួរទិញ",
+      "ថ្ងៃទី ៦ Nijo Market៖ ញ៉ាំអ្វីខ្លះ និងតម្លៃប្រហែលប៉ុន្មាន?",
+      "ថ្ងៃទី ៧ Lake Toya & Jigokudani៖ ត្រូវប្រុងប្រយ័ត្នអ្វី?",
+      "ថ្ងៃទី ៨ ពី Sapporo មក Tokyo៖ ទាន់ទៅ Tokyo Tower & Asakusa ទេ?"
+    ]},
+    { name: "ធ្វើដំណើរ", items: [
+      "ប្រើកាត Suica លើរថភ្លើង រថក្រោមដី និងឡានក្រុងយ៉ាងដូចម្តេច?",
+      "ពី Haneda Airport ទៅសណ្ឋាគារ 9STAY Kikukawa ជិះរថភ្លើងយ៉ាងដូចម្តេច?",
+      "ពី New Chitose Airport ទៅ Sapporo ជិះរថភ្លើង ឬឡានក្រុង ណាល្អជាង?",
+      "ពី New Chitose Airport ទៅ Sapporo ជិះរថភ្លើង៖ ខ្សែអ្វី ប៉ុន្មានម៉ោង តម្លៃប៉ុន្មាន?",
+      "ពី New Chitose Airport ទៅ Sapporo ជិះឡានក្រុង៖ ចំណតនៅឯណា តម្លៃប៉ុន្មាន?",
+      "ពី Susukino ទៅ JR Sapporo Station ដើរ ឬជិះរថក្រោមដី?",
+      "ពី Sapporo ទៅ Otaru៖ ម៉ោងរថភ្លើង តម្លៃ និងកន្លែងឡើង",
+      "ឡានក្រុងពី Susukino ទៅ New Chitose Airport ថ្ងៃទី ៨៖ ឡើងត្រង់ណា?",
+      "ពី Haneda Airport ទៅ Toyoko Inn Nihombashi Ningyocho ជិះអ្វី?",
+      "ពី Toyoko Inn Nihombashi ទៅ Tokyo Tower និង Asakusa ជិះខ្សែអ្វី?"
+    ]},
+    { name: "ម្ហូប & ទំនិញ", items: [
+      "ម្ហូបទាំងអស់ដែលខ្ញុំបានគ្រោងទុកក្នុងដំណើរនេះ",
+      "អាហារពេលព្រឹកងាយៗពី Konbini និងផ្សារទំនើបក្បែរសណ្ឋាគារ",
+      "ម្ហូបដែលត្រូវញ៉ាំនៅ Tokyo",
+      "Rokurinsha Tsukemen ថ្ងៃទី ២៖ ត្រូវរង់ចាំយូរទេ? ញ៉ាំយ៉ាងណា?",
+      "Yakiniku Gyu-Kaku ថ្ងៃទី ៣៖ ត្រូវកក់ទុកមុនទេ? កុម្ម៉ង់អ្វីល្អ?",
+      "ម្ហូបពិសេសនៅ Sapporo ដែលមិនគួរខកខាន",
+      "ទិញគ្រឿងសម្អាង និងថ្នាំនៅ Matsumoto Kiyoshi និង Don Quijote អ្វីល្អ?",
+      "Seafood Buffet NANDA ថ្ងៃទី ៦៖ ត្រូវកក់ទុកទេ? មានអ្វីខ្លះ?",
+      "អនុស្សាវរីយ៍ហុកកៃដូដែលគួរទិញ (Shiroi Koibito, ROYCE', LeTAO)",
+      "របៀបបង្វិលពន្ធ Tax-free នៅ Haneda ថ្ងៃចុងក្រោយ"
+    ]},
+    { name: "រៀបចំខ្លួន", items: [
+      "ឯកសារ និងរបស់សំខាន់ៗដែលត្រូវមានជាប់ខ្លួនពេលចេញដំណើរ",
+      "តើត្រូវយកអ្វីខ្លះដាក់កាបូប សម្រាប់ Tokyo និង Sapporo?",
+      "ស្បែកជើង និងរបៀបស្លៀកពាក់ច្រើនស្រទាប់សម្រាប់ព្រិល និងត្រជាក់",
+      "ប្រើ Kairo (បន្ទះកំដៅ) យ៉ាងដូចម្តេចឱ្យមានប្រសិទ្ធភាព?",
+      "ប្រភេទរន្ធអគ្គិសនីនៅជប៉ុន និងការសាក Power Bank លើយន្តហោះ",
+      "ប្រើ eSIM ឬ Pocket WiFi ក្នុងជប៉ុន ណាល្អជាង?",
+      "ប្តូរលុយ Yen និងប្រើកាតក្នុងជប៉ុន ត្រូវដឹងអ្វីខ្លះ?",
+      "បំពេញ Visit Japan Web (QR Code) យ៉ាងដូចម្តេច?",
+      "ជើងហោះ Air China ថ្ងៃទី ១ ម៉ោង 12:25 AM ត្រូវមកដល់ព្រលានម៉ោងប៉ុន្មាន?",
+      "សុវត្ថិភាពដើរលើព្រិល និងទឹកកកដោយមិនរអិល",
+      "លេខទូរស័ព្ទបន្ទាន់ និងម៉ារយាទសំខាន់ៗក្នុងជប៉ុន",
+      "ថ្ងៃត្រឡប់៖ ប្តូរជើងនៅប៉េកាំង ១ ម៉ោង ១០ នាទី គ្រប់គ្រាន់ទេ?"
+    ]}
   ];
   function renderWelcome(){
     closeMenu(); bodyEl.innerHTML = "";
     addMsg("bot", "សួស្តី! 👋 ខ្ញុំជាជំនួយការ AI សម្រាប់ដំណើរកម្សាន្តជប៉ុនរបស់អ្នក។\nអ្នកអាចសួរខ្ញុំអ្វីក៏បាន ដូចជាកម្មវិធីធ្វើដំណើរ ម្ហូប ការដឹកជញ្ជូន អាកាសធាតុ ឬរឿងទូទៅ។");
     var wrap = document.createElement("div"); wrap.className = "aic-chips";
-    CHIPS.forEach(function(c){
-      var b = document.createElement("button"); b.type = "button"; b.className = "aic-chip"; b.textContent = c;
-      b.onclick = function(){ send(c); }; wrap.appendChild(b);
-    });
+    fillChips(wrap);
     bodyEl.appendChild(wrap);
+    syncSug();
   }
+  // Grouped suggestions: category tabs + the chips of the active category
+  function fillChips(wrap){
+    wrap.classList.add("aic-grp");
+    var tabs = document.createElement("div"); tabs.className = "aic-tabs"; tabs.setAttribute("role", "tablist");
+    var list = document.createElement("div"); list.className = "aic-chiplist";
+    function show(i){
+      Array.prototype.forEach.call(tabs.children, function(t, k){
+        t.classList.toggle("on", k === i); t.setAttribute("aria-selected", k === i);
+      });
+      list.innerHTML = "";
+      CHIP_GROUPS[i].items.forEach(function(c){
+        var b = document.createElement("button"); b.type = "button"; b.className = "aic-chip"; b.textContent = c;
+        b.onclick = function(){ closeSug(); send(c); };
+        list.appendChild(b);
+      });
+    }
+    CHIP_GROUPS.forEach(function(g, i){
+      var t = document.createElement("button"); t.type = "button"; t.className = "aic-tab"; t.setAttribute("role", "tab");
+      t.textContent = g.name; t.onclick = function(){ show(i); };
+      tabs.appendChild(t);
+    });
+    wrap.appendChild(tabs); wrap.appendChild(list);
+    show(0);
+  }
+  // Suggestion popup (always reachable, even after the welcome chips are gone)
+  var sugBtn = document.getElementById("aicSug"), sugPop = document.getElementById("aicSugPop");
+  (function(){
+    var h = document.createElement("p"); h.className = "aic-sughead"; h.textContent = "សំណួរណែនាំ";
+    var w = document.createElement("div"); w.className = "aic-chips"; fillChips(w);
+    sugPop.appendChild(h); sugPop.appendChild(w);
+  })();
+  // 💡 only shows once the welcome suggestions are gone (i.e. after the first question)
+  function syncSug(){
+    if (!sugBtn) return;
+    var welcome = !!bodyEl.querySelector(".aic-chips");
+    sugBtn.classList.toggle("hide", welcome);
+    if (welcome) closeSug();
+  }
+  function closeSug(){ sugPop.classList.remove("open"); sugBtn.classList.remove("on"); sugBtn.setAttribute("aria-expanded", "false"); }
+  sugBtn.addEventListener("click", function(){
+    var o = !sugPop.classList.contains("open");
+    sugPop.classList.toggle("open", o); sugBtn.classList.toggle("on", o); sugBtn.setAttribute("aria-expanded", o);
+    if (o) closeMenu();
+  });
+  document.addEventListener("click", function(e){
+    if (!sugPop.classList.contains("open")) return;
+    if (e.target.closest && (e.target.closest("#aicSugPop") || e.target.closest("#aicSug"))) return;
+    closeSug();
+  });
   function renderAll(){
     renderWelcome();
     history.forEach(function(m){
       var isU = m.role === "user", d = addRow(isU ? "user" : "bot", m.content, m.id);
       setActions(d._row, isU ? ["copy", "del"] : ["copy", "retry"]);
     });
-    refreshLast(); scrollDown();
+    if (history.length){ var wc = bodyEl.querySelector(".aic-chips"); if (wc) wc.remove(); }
+    syncSug(); refreshLast(); scrollDown();
   }
 
   function setBusy(v){
@@ -5143,6 +5265,7 @@ psRender("all");
     if (!text || busy) return;
     input.value = ""; autosize();
     var chips = bodyEl.querySelector(".aic-chips"); if (chips) chips.remove();
+    syncSug();
     var id = uid(), u = addRow("user", text, id);
     setActions(u._row, ["copy", "del"]);
     history.push({ id: id, role: "user", content: text }); save();
@@ -5223,6 +5346,7 @@ psRender("all");
     var o = open === undefined ? !panel.classList.contains("open") : open;
     panel.classList.toggle("open", o); fab.classList.toggle("open", o);
     fab.setAttribute("aria-expanded", o); panel.setAttribute("aria-hidden", !o);
+    if (!o) closeSug();
     if (o) lockBg(); else { clearSheet(); unlockBg(); }
     if (o){ scrollDown(); fitViewport(); setTimeout(function(){ if (window.innerWidth > 560) input.focus(); }, 250); }
   }
@@ -5238,7 +5362,7 @@ psRender("all");
   input.addEventListener("keydown", function(e){
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); send(input.value); }
   });
-  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && panel.classList.contains("open")){ if (menuRow) closeMenu(); else toggle(false); } });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && panel.classList.contains("open")){ if (sugPop.classList.contains("open")) closeSug(); else if (menuRow) closeMenu(); else toggle(false); } });
 
   // Mobile keyboard: pin the sheet inside the *visible* area (visualViewport), so it can never slide off the top of the screen
   var fullH = Math.max(window.innerHeight, window.visualViewport ? window.visualViewport.height : 0);
