@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TOKYO ⇄ SAPPORO 2026 | កម្មវិធីដំណើរកម្សាន្តរដូវរងា</title>
+  <title>ដំណើរកម្សាន្តជប៉ុន • ១១–១៩ ធ្នូ ២០២៦</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
@@ -1407,6 +1407,8 @@
       .fx-manual label { display: block; font-size: .78rem; color: var(--text-muted); margin-bottom: .3rem; }
       .fx-manual-row { display: flex; align-items: center; gap: .5rem; background: #fff; border: 1px solid var(--border-glass); border-radius: 14px; padding: .5rem .8rem; font-weight: 600; }
       .fx-manual-row input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; text-align: right; font-family: 'Space Grotesk', sans-serif; font-size: 1.3rem; font-weight: 700; color: inherit; }
+      .fx-manual-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }
+      .fx-manual-chips .chip.on { border-color: var(--cyan); color: var(--cyan); background: #e0f2fe; font-weight: 600; }
       .fx-swap { display: flex; justify-content: center; margin: -.35rem 0; position: relative; z-index: 2; }
       .fx-swap button { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--border-glass); background: #fff; font-size: 1.1rem; cursor: pointer; box-shadow: 0 4px 12px rgba(15,23,42,.1); }
       .fx-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
@@ -2089,6 +2091,13 @@
         <div class="fx-manual" id="fxManualBox" style="display:none">
           <label for="fxManualRate">អត្រាផ្ទាល់ខ្លួន</label>
           <div class="fx-manual-row"><span>1 USD =</span><input id="fxManualRate" type="text" inputmode="decimal" value="156.8" aria-label="Manual rate" /><span>JPY</span></div>
+          <div class="fx-manual-chips" id="fxManualChips">
+            <button type="button" class="chip" data-r="156">156</button>
+            <button type="button" class="chip" data-r="156.5">156.5</button>
+            <button type="button" class="chip" data-r="156.8">156.8</button>
+            <button type="button" class="chip" data-r="157">157</button>
+            <button type="button" class="chip" data-r="157.5">157.5</button>
+          </div>
         </div>
         <div class="fx-rate-big" id="fxBig">1 USD = ... JPY</div>
         <div class="fx-meta">
@@ -3363,6 +3372,17 @@
       const v = parseNum(fxManualInput.value);
       if (v > 0) { fxManual = v; try { localStorage.setItem("fxManual", String(v)); } catch (e) {} renderFx(); }
     });
+    const fxChips = document.getElementById("fxManualChips");
+    function markFxChips() {
+      fxChips.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", parseFloat(c.dataset.r) === fxManual));
+    }
+    fxChips.addEventListener("click", e => {
+      const c = e.target.closest(".chip"); if (!c) return;
+      fxManualInput.value = c.dataset.r;
+      fxManualInput.dispatchEvent(new Event("input"));
+    });
+    fxManualInput.addEventListener("input", markFxChips);
+    markFxChips();
     document.getElementById("fxMode").addEventListener("click", e => {
       const b = e.target.closest(".btn"); if (!b) return;
       fxMode = b.dataset.mode;
@@ -4151,6 +4171,22 @@ psRender("all");
   .aic-head{padding-top:calc(.8rem + env(safe-area-inset-top,0px))}
   .aic-body{padding:1rem}
   .aic-msg{max-width:min(88%,760px)}
+  /* message row = bubble + action buttons */
+  .aic-row{display:flex;flex-direction:column;max-width:min(88%,760px)}
+  .aic-row.user{align-self:flex-end;flex-direction:row;align-items:center;justify-content:flex-end;gap:.15rem}
+  .aic-row.user .aic-msg{min-width:0}
+  .aic-more{flex:none;border:0;background:transparent;color:#64748b;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:1.25rem;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
+  .aic-more:hover,.aic-more.on{background:#e2e8f0;color:#0f172a}
+  .aic-menu{position:fixed;z-index:900;display:none;flex-direction:column;min-width:140px;padding:.25rem;background:#fff;border:1px solid rgba(15,23,42,.12);border-radius:12px;box-shadow:0 10px 30px rgba(15,23,42,.22)}
+  .aic-menu.open{display:flex}
+  .aic-menu .aic-act{width:100%;padding:.55rem .8rem;font-size:.88rem;border-radius:8px}
+  .aic-row.bot{align-self:flex-start;align-items:flex-start}
+  .aic-row .aic-msg{max-width:100%}
+  .aic-actions{display:flex;flex-wrap:wrap;gap:.15rem;margin-top:.2rem}
+  .aic-act{border:0;background:transparent;color:#64748b;cursor:pointer;font:inherit;font-size:.78rem;line-height:1.4;padding:.25rem .55rem;border-radius:8px;display:inline-flex;align-items:center;gap:.3rem}
+  .aic-act:hover{background:#e2e8f0;color:#0f172a}
+  .aic-act.del:hover{background:#fee2e2;color:#be123c}
+  .aic-row:not(.last) .aic-act.retry{display:none}
   @media (min-width:900px){.aic-body{padding:1.2rem max(1.2rem,calc((100% - 820px)/2))}.aic-foot{padding-left:max(.7rem,calc((100% - 820px)/2));padding-right:max(.7rem,calc((100% - 820px)/2))}}
 </style>
 
@@ -4198,6 +4234,8 @@ psRender("all");
 
   try { history = JSON.parse(localStorage.getItem(STORE) || "[]"); } catch(e) { history = []; }
   if (!Array.isArray(history)) history = [];
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  history.forEach(function(m){ if (!m.id) m.id = uid(); });
   function save(){ try { localStorage.setItem(STORE, JSON.stringify(history.slice(-30))); } catch(e){} }
 
   // Build compact trip context from the page's own ITINERARY data
@@ -4246,6 +4284,120 @@ psRender("all");
     bodyEl.appendChild(d); scrollDown(); return d;
   }
 
+  // ---- Message rows with action buttons ----
+  var ACT = { copy: ["📋", "ចម្លង"], del: ["🗑", "លុប"], retry: ["🔄", "សាកម្តងទៀត"] };
+  function addRow(role, text, id){
+    var row = document.createElement("div"); row.className = "aic-row " + role;
+    if (id) row.dataset.id = id;
+    var d = document.createElement("div"); d.className = "aic-msg " + role;
+    if (role === "user") d.textContent = text; else if (text) d.innerHTML = md(text);
+    row.appendChild(d); bodyEl.appendChild(row); d._row = row; scrollDown(); return d;
+  }
+  function setActions(row, kinds){
+    if (row.classList.contains("user")){            // questions: one ⋮ button on the left of the bubble
+      var oldDot = row.querySelector(".aic-more"); if (oldDot) oldDot.remove();
+      var dot = document.createElement("button"); dot.type = "button"; dot.className = "aic-more";
+      dot.innerHTML = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="currentColor"><circle cx="3" cy="9" r="1.7"/><circle cx="9" cy="9" r="1.7"/><circle cx="15" cy="9" r="1.7"/></svg>'; dot.title = "ជម្រើស"; dot.setAttribute("aria-label", "ជម្រើស");
+      row.insertBefore(dot, row.firstChild);
+      return;
+    }
+    var old = row.querySelector(".aic-actions"); if (old) old.remove();
+    var box = document.createElement("div"); box.className = "aic-actions";
+    kinds.forEach(function(k){
+      var b = document.createElement("button"); b.type = "button"; b.className = "aic-act " + k; b.dataset.kind = k;
+      b.title = ACT[k][1]; b.setAttribute("aria-label", ACT[k][1]);
+      b.innerHTML = "<span>" + ACT[k][0] + "</span><span>" + ACT[k][1] + "</span>";
+      box.appendChild(b);
+    });
+    row.appendChild(box);
+  }
+  function refreshLast(){
+    var rows = bodyEl.querySelectorAll(".aic-row");
+    for (var i = 0; i < rows.length; i++) rows[i].classList.remove("last");
+    if (rows.length) rows[rows.length - 1].classList.add("last");
+  }
+  function textOf(row){
+    var id = row.dataset.id;
+    for (var i = 0; i < history.length; i++) if (history[i].id === id) return history[i].content;
+    var m = row.querySelector(".aic-msg"); return m ? m.textContent : "";
+  }
+  function copyText(t, btn){
+    var lab = btn.lastChild, old = lab.textContent;
+    function done(){ lab.textContent = "បានចម្លង ✓"; setTimeout(function(){ lab.textContent = old; }, 1400); }
+    function fallback(){
+      var ta = document.createElement("textarea"); ta.value = t; ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px";
+      panel.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch(e){}
+      ta.remove(); done();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fallback);
+    else fallback();
+  }
+  // Delete a question: its answer (and any error bubble) goes with it
+  function delUser(row){
+    closeMenu();
+    var id = row.dataset.id, idx = -1;
+    for (var i = 0; i < history.length; i++) if (history[i].id === id){ idx = i; break; }
+    if (idx < 0) return;
+    var isLast = !history.slice(idx + 1).some(function(m){ return m.role === "user"; });
+    if (busy && isLast && ctrl) ctrl.abort();
+    var end = idx + 1; if (history[end] && history[end].role === "assistant") end++;
+    history.splice(idx, end - idx); save();
+    var n = row.nextElementSibling; row.remove();
+    while (n && n.classList.contains("aic-row") && n.classList.contains("bot")){ var nx = n.nextElementSibling; n.remove(); n = nx; }
+    if (!history.length) renderWelcome();
+    refreshLast();
+  }
+  function retry(row){
+    if (busy) return;
+    if (row.classList.contains("err")){ row.remove(); generate(); return; }
+    var idx = history.length - 1;
+    if (idx < 0 || history[idx].id !== row.dataset.id) return;   // only the latest answer can be retried
+    history.pop(); save(); row.remove(); generate();
+  }
+  var menu = document.createElement("div"); menu.className = "aic-menu"; menu.setAttribute("role", "menu");
+  ["copy", "del"].forEach(function(k){
+    var b = document.createElement("button"); b.type = "button"; b.className = "aic-act " + k; b.dataset.kind = k;
+    b.innerHTML = "<span>" + ACT[k][0] + "</span><span>" + ACT[k][1] + "</span>"; menu.appendChild(b);
+  });
+  panel.appendChild(menu);
+  var menuRow = null, menuDot = null;
+  function closeMenu(){
+    menu.classList.remove("open"); if (menuDot) menuDot.classList.remove("on"); menuRow = menuDot = null;
+  }
+  function openMenu(dot, row){
+    if (menuRow === row){ closeMenu(); return; }
+    closeMenu(); menuRow = row; menuDot = dot; dot.classList.add("on");
+    menu.classList.add("open");
+    var r = dot.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
+    var left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8));
+    var top = r.bottom + 4; if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 4);
+    menu.style.left = left + "px"; menu.style.top = top + "px";
+  }
+  menu.addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest(".aic-act") : null; if (!b || !menuRow) return;
+    if (b.dataset.kind === "copy"){ copyText(textOf(menuRow), b); setTimeout(closeMenu, 900); }
+    else { var r = menuRow; closeMenu(); delUser(r); }
+  });
+  document.addEventListener("click", function(e){
+    if (!menuRow) return;
+    if (e.target.closest && (e.target.closest(".aic-menu") || e.target.closest(".aic-more"))) return;
+    closeMenu();
+  });
+  bodyEl.addEventListener("scroll", closeMenu, { passive: true });
+
+  bodyEl.addEventListener("click", function(e){
+    var dotBtn = e.target.closest ? e.target.closest(".aic-more") : null;
+    if (dotBtn){ openMenu(dotBtn, dotBtn.closest(".aic-row")); return; }
+    var b = e.target.closest ? e.target.closest(".aic-act") : null; if (!b) return;
+    var row = b.closest(".aic-row"); if (!row) return;
+    var k = b.dataset.kind;
+    if (k === "copy") copyText(textOf(row), b);
+    else if (k === "del") delUser(row);
+    else if (k === "retry") retry(row);
+  });
+
   var CHIPS = [
     "សង្ខេបកម្មវិធីដំណើរកម្សាន្តរបស់ខ្ញុំ",
     "តើត្រូវពាក់អាវអ្វីនៅ Sapporo ខែធ្នូ?",
@@ -4259,7 +4411,7 @@ psRender("all");
     "គន្លឹះដើរលើព្រិល និងទឹកកកដោយសុវត្ថិភាព"
   ];
   function renderWelcome(){
-    bodyEl.innerHTML = "";
+    closeMenu(); bodyEl.innerHTML = "";
     addMsg("bot", "សួស្តី! 👋 ខ្ញុំជាជំនួយការ AI សម្រាប់ដំណើរកម្សាន្តជប៉ុនរបស់អ្នក។\nអ្នកអាចសួរខ្ញុំអ្វីក៏បាន ដូចជាកម្មវិធីធ្វើដំណើរ ម្ហូប ការដឹកជញ្ជូន អាកាសធាតុ ឬរឿងទូទៅ។");
     var wrap = document.createElement("div"); wrap.className = "aic-chips";
     CHIPS.forEach(function(c){
@@ -4270,8 +4422,11 @@ psRender("all");
   }
   function renderAll(){
     renderWelcome();
-    history.forEach(function(m){ addMsg(m.role === "user" ? "user" : "bot", m.content); });
-    scrollDown();
+    history.forEach(function(m){
+      var isU = m.role === "user", d = addRow(isU ? "user" : "bot", m.content, m.id);
+      setActions(d._row, isU ? ["copy", "del"] : ["copy", "retry"]);
+    });
+    refreshLast(); scrollDown();
   }
 
   function setBusy(v){
@@ -4279,11 +4434,8 @@ psRender("all");
     sendBtn.textContent = v ? "■" : "➤"; sendBtn.setAttribute("aria-label", v ? "ឈប់" : "ផ្ញើ");
   }
 
-  function friendlyError(status, retry){
-    if (status === 429) return "⏳ AI កំពុងជាប់រវល់ (ដែនកំណត់ឥតគិតថ្លៃ)។ សូមរង់ចាំ " + (retry ? retry + " វិនាទី" : "បន្តិច") + " រួចសាកល្បងម្តងទៀត។";
-    if (status === 401 || status === 403) return "🔑 Gemini API key មិនត្រឹមត្រូវ ឬផុតសុពលភាព។";
-    return "⚠️ មិនអាចភ្ជាប់ទៅ AI បានទេ។ សូមពិនិត្យអ៊ីនធឺណិត រួចសាកល្បងម្តងទៀត។";
-  }
+  var ERR_TEXT = "⏱️ ការតភ្ជាប់អស់ពេល";   // "Connection timed out" — shown for every failure / no response
+  var TIMEOUT_MS = 45000;
 
   function httpErr(res){ var e = new Error("http"); e.status = res.status; e.retry = +res.headers.get("Retry-After") || 0; return e; }
 
@@ -4318,37 +4470,60 @@ psRender("all");
     // Key is rebuilt from the scrambled array only here, at request time.
     const API_KEY = gemKey();
     const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${API_KEY}`;
-    var res;
+    var tctl = new AbortController(), timedOut = false;
+    var timer = setTimeout(function(){ timedOut = true; tctl.abort(); }, TIMEOUT_MS);
+    function onAbort(){ tctl.abort(); }
+    signal.addEventListener("abort", onAbort);
+    var data;
     try {
-      res = await fetch(API_URL, {
+      var res = await fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: contents }),
-        signal: signal
+        signal: tctl.signal
       });
+      if (!res.ok) throw httpErr(res);
+      data = await res.json();
     } catch (e){
+      if (timedOut){ var te = new Error("timeout"); te.status = 0; throw te; }
       if (e && e.name === "AbortError") throw e;
-      e.status = 0; throw e;
+      if (e && e.status === undefined) e.status = 0;
+      throw e;
+    } finally {
+      clearTimeout(timer); signal.removeEventListener("abort", onAbort);
     }
-    if (!res.ok) throw httpErr(res);
-    var data = await res.json();
     var parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
     var full = parts.map(function(p){ return p.thought ? "" : (p.text || ""); }).join("");
     if (full) onText(full);
     return full;
   }
 
-  async function send(text){
+  function send(text){
     text = (text || "").trim();
     if (!text || busy) return;
     input.value = ""; autosize();
     var chips = bodyEl.querySelector(".aic-chips"); if (chips) chips.remove();
-    addMsg("user", text);
-    history.push({ role: "user", content: text }); save();
+    var id = uid(), u = addRow("user", text, id);
+    setActions(u._row, ["copy", "del"]);
+    history.push({ id: id, role: "user", content: text }); save();
+    generate();
+  }
 
-    var bot = addMsg("bot", ""); bot.innerHTML = '<span class="aic-typing"><i></i><i></i><i></i></span>';
+  // Ask the model to answer the last question in history
+  async function generate(){
+    if (busy) return;
+    var bot = addRow("bot", "");
+    bot.innerHTML = '<span class="aic-typing"><i></i><i></i><i></i></span>';
+    refreshLast();
     setBusy(true); ctrl = new AbortController();
-    var msgs = [{ role: "system", content: systemPrompt() }].concat(history.slice(-12));
+    // merge consecutive same-role turns (can happen after a failed request) so the API always gets alternating turns
+    var merged = [];
+    history.slice(-12).forEach(function(m){
+      var l = merged[merged.length - 1];
+      if (l && l.role === m.role) l.content += "\n\n" + m.content;
+      else merged.push({ role: m.role, content: m.content });
+    });
+    var msgs = [{ role: "system", content: systemPrompt() }].concat(merged);
     var answer = "";
     function sleep(ms, signal){
       return new Promise(function(res, rej){
@@ -4371,7 +4546,7 @@ psRender("all");
             if (err && err.name === "AbortError") throw err;
             lastErr = err;
             if (console && console.warn) console.warn("Gemini", GEM_MODELS[m], err);
-            if (err.status === 401 || err.status === 403) throw err;      // bad key: no point trying other models
+            if (err.status === 401 || err.status === 403) throw err;
             if (err.status === 429){ if (!minWait || (err.retry && err.retry < minWait)) minWait = err.retry || 5; break; }
           }
         }
@@ -4388,16 +4563,19 @@ psRender("all");
     try {
       answer = await askAny();
       if (!answer.trim()) throw new Error("empty");
-      history.push({ role: "assistant", content: answer }); save();
+      var id = uid();
+      history.push({ id: id, role: "assistant", content: answer }); save();
+      bot._row.dataset.id = id;
+      setActions(bot._row, ["copy", "retry"]);
     } catch (err) {
       if (err.name === "AbortError"){
-        if (bot.querySelector(".aic-typing")) bot.remove();
-        else if (bot.textContent.trim()){ history.push({ role: "assistant", content: bot.textContent }); save(); }
+        bot._row.remove();                       // stopped by the user: no answer bubble
       } else {
-        bot.classList.add("err"); bot.textContent = friendlyError(err.status, err.retry);
-        history.pop(); save();   // drop the unanswered question so history stays alternating
+        bot.classList.add("err"); bot._row.classList.add("err");
+        bot.textContent = ERR_TEXT;
+        setActions(bot._row, ["retry"]);         // the question stays in history so "retry" can ask again
       }
-    } finally { setBusy(false); ctrl = null; scrollDown(); }
+    } finally { setBusy(false); ctrl = null; refreshLast(); scrollDown(); }
   }
 
   function autosize(){ input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 110) + "px"; }
@@ -4420,7 +4598,7 @@ psRender("all");
   input.addEventListener("keydown", function(e){
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); send(input.value); }
   });
-  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && panel.classList.contains("open")) toggle(false); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && panel.classList.contains("open")){ if (menuRow) closeMenu(); else toggle(false); } });
 
   // Mobile keyboard: pin the sheet inside the *visible* area (visualViewport), so it can never slide off the top of the screen
   var fullH = Math.max(window.innerHeight, window.visualViewport ? window.visualViewport.height : 0);
