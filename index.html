@@ -1347,30 +1347,96 @@
       body { padding-top: var(--tabbar-h); }
       .tab-panel { display: none; }
       .tab-panel.active { display: block; animation: fadeUp .35s ease both; }
+      /* Home + detail pages: fade only (no slide), so opening/closing a detail doesn't look like scrolling */
+      #tab-home.active, #tab-checklist.active, #tab-emergency.active { animation: fadeOnly .25s ease both; }
+      @keyframes fadeOnly { from { opacity: 0; } to { opacity: 1; } }
+      /* Floating pill nav: dark slate track, active tab expands into a white pill with its label */
       .tabbar {
           position: fixed; left: 0; right: 0; top: 0; z-index: 500;
-          display: flex; justify-content: center; gap: 4px;
-          padding: calc(6px + env(safe-area-inset-top, 0px)) 8px 6px;
-          background: rgba(255,255,255,.92);
-          backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-          border-bottom: 1px solid var(--border-glass);
-          box-shadow: 0 8px 28px rgba(15,23,42,.08);
+          display: flex; justify-content: center;
+          padding: calc(env(safe-area-inset-top, 0px) + 10px) 10px 10px;
+          background: rgba(248,250,252,.88);
+          -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
       }
+      .tab-track {
+          position: relative; display: flex; align-items: center; justify-content: space-between; gap: 2px;
+          width: 100%; max-width: 560px; padding: 6px;
+          background: var(--track-bg); border-radius: 999px;
+          box-shadow: 0 10px 28px var(--track-shadow), inset 0 0 0 1px var(--track-ring);
+      }
+      /* Style variants - set class on <nav class="tabbar ..."> :
+         (default) white track + gradient selected | tab-gradient = gradient track + white selected | tab-white = white track + dark selected */
+      .tabbar {
+          --track-bg: #fff; --track-shadow: rgba(15,23,42,.14); --track-ring: rgba(15,23,42,.08);
+          --ti-filter: grayscale(1) brightness(.8); --ti-op: .8;
+          --act-bg: linear-gradient(135deg, var(--cyan), var(--violet)); --act-fg: #fff;
+          --act-ti-bg: rgba(255,255,255,.26); --act-ti-shadow: none;
+      }
+      .tabbar.tab-gradient {
+          --track-bg: linear-gradient(135deg, var(--cyan), var(--violet)); --track-shadow: rgba(124,58,237,.32); --track-ring: rgba(255,255,255,.18);
+          --ti-filter: grayscale(1) brightness(2.2); --ti-op: .85;
+          --act-bg: #fff; --act-fg: var(--text-main);
+          --act-ti-bg: linear-gradient(135deg, var(--cyan), var(--violet)); --act-ti-shadow: 0 2px 8px rgba(2,132,199,.35);
+      }
+      .tabbar.tab-white {
+          --act-bg: var(--text-main); --act-fg: #fff;
+          --act-ti-bg: linear-gradient(135deg, var(--cyan), var(--violet)); --act-ti-shadow: 0 2px 8px rgba(2,132,199,.35);
+      }
+      /* one shared pill that glides between tabs (positioned by JS) */
+      .tab-ind {
+          position: absolute; top: 6px; left: 0; height: 44px; width: 0; z-index: 0;
+          border-radius: 999px; background: var(--act-bg); pointer-events: none;
+          will-change: transform, width; opacity: 0;
+      }
+      .tab-ind.ready { opacity: 1; }
       .tab-btn {
-          flex: 1; max-width: 160px; border: 0; background: transparent; cursor: pointer;
-          display: flex; flex-direction: column; align-items: center; gap: 1px;
-          padding: 6px 4px; border-radius: 14px; color: var(--text-muted);
-          font-family: inherit; transition: all .2s;
+          position: relative; z-index: 1;
+          flex: 0 1 auto; min-width: 0; height: 44px; padding: 0;
+          border: 0; background: transparent; cursor: pointer;
+          display: flex; align-items: center; justify-content: center;
+          border-radius: 999px; color: var(--act-fg); font-family: inherit;
+          overflow: hidden; -webkit-tap-highlight-color: transparent;
+          transition: padding .38s cubic-bezier(.4,0,.2,1);
       }
-      .tab-btn .ti { font-size: 1.35rem; line-height: 1.2; }
-      .tab-btn .tl { font-size: .74rem; font-weight: 700; line-height: 1.2; }
-      .tab-btn .tk { font-size: .72rem; font-weight: 700; line-height: 1.25; white-space: nowrap; }
-      .tab-btn.active { color: var(--cyan); background: rgba(2,132,199,.1); }
+      .tab-btn .ti {
+          flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%;
+          display: grid; place-items: center; font-size: 1.05rem; line-height: 1;
+          filter: var(--ti-filter); opacity: var(--ti-op);
+          transition: opacity .3s, filter .3s, background .3s, box-shadow .3s, transform .2s;
+      }
+      .tab-btn:active .ti { transform: scale(.88); }
+      .tab-btn .tk {
+          max-width: 0; opacity: 0; padding: 0; white-space: nowrap; overflow: hidden;
+          font-size: .86rem; font-weight: 700; line-height: 1.3;
+          transition: max-width .38s cubic-bezier(.4,0,.2,1), opacity .3s ease, padding .38s cubic-bezier(.4,0,.2,1);
+      }
+      .tab-btn:hover .ti { opacity: 1; }
+      .tab-btn.active { padding: 0 2px 0 5px; }
+      .tab-btn.active .ti {
+          filter: none; opacity: 1;
+          background: var(--act-ti-bg); box-shadow: var(--act-ti-shadow);
+      }
+      .tab-btn.active .tk { max-width: 120px; opacity: 1; padding: 0 12px 0 8px; }
+      .tab-btn:focus-visible { outline: 2px solid #7dd3fc; outline-offset: -2px; }
+      .tab-btn.active .ti { transition-delay: .05s; }
+      @media (max-width: 380px) {
+          .tabbar { padding-left: 6px; padding-right: 6px; }
+          .tab-track { padding: 5px; }
+          .tab-ind { top: 5px; }
+          .tab-btn .tk { font-size: .8rem; }
+          .tab-btn.active .tk { padding: 0 8px 0 6px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+          .tab-btn, .tab-btn .ti, .tab-btn .tk { transition: none; }
+          .tab-ind { transition: none; }
+      }
 
       /* ===== SHARED APP CARDS ===== */
       .app-wrap { max-width: 720px; margin: 0 auto; padding: 1.5rem 1.15rem 2rem; }
       .app-title { font-size: 1.5rem; font-weight: 700; margin-bottom: .25rem; }
       .app-sub { color: var(--text-muted); font-size: .9rem; margin-bottom: 1.1rem; }
+      /* same title-to-content spacing as the Flight Info tab */
+      #tab-outfit .app-title, #tab-pose .app-title, #tab-exchange .app-title, #tab-translate .app-title { margin-bottom: 18px; }
       .panel-card {
           background: var(--bg-card); border: 1px solid var(--border-glass);
           border-radius: var(--radius-lg); padding: 1.1rem;
@@ -1402,13 +1468,14 @@
       .em-fld .em-line { display: flex; gap: .5rem; align-items: center; }
       .em-note { font-size: .78rem; color: var(--text-muted); line-height: 1.7; margin-top: .4rem; }
       /* ===== CHECKLIST ===== */
-      .ck-entry { display: flex; align-items: center; gap: .8rem; width: 100%; text-align: left; font-family: inherit; cursor: pointer; background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: var(--radius-lg); padding: 1.25rem 1.2rem; box-shadow: 0 10px 28px rgba(15,23,42,.06); margin: 0; color: var(--text-main); -webkit-tap-highlight-color: transparent; }
+      .ck-entry { display: flex; align-items: center; gap: .8rem; width: 100%; text-align: left; font-family: inherit; cursor: pointer; background: linear-gradient(135deg, rgba(5,150,105,.14), rgba(132,204,22,.13)); border: 1px solid rgba(5,150,105,.34); border-radius: var(--radius-lg); padding: 1.25rem 1.2rem; box-shadow: 0 10px 28px rgba(5,150,105,.10); margin: 0; color: var(--text-main); -webkit-tap-highlight-color: transparent; }
       .ck-entry .ck-ico { font-size: 1.7rem; flex: none; }
       .ck-entry .ck-mid { flex: 1; min-width: 0; }
       .ck-entry b { display: block; font-size: 1rem; line-height: 1.7; }
       .ck-entry small { display: block; color: var(--text-muted); font-size: .8rem; line-height: 1.6; }
       .ck-entry .ck-go { color: var(--cyan); font-weight: 700; white-space: nowrap; font-size: .9rem; }
       .ck-bar { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: .6rem; }
+      .ck-entry .ck-bar { background: #fff; box-shadow: inset 0 0 0 1px rgba(15,23,42,.06); }
       .ck-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--cyan), var(--violet)); transition: width .3s ease; }
       .ck-back { margin-bottom: .8rem; }
       .ck-top { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; }
@@ -2083,7 +2150,7 @@
     <div class="app-wrap">
       <button class="btn ck-back" id="emBack" type="button">← ត្រឡប់ទៅទំព័រដើម</button>
       <h2 class="app-title">🚨 ព័ត៌មានបន្ទាន់</h2>
-      <p class="app-sub">ទុកព័ត៌មានសំខាន់ៗនៅកន្លែងតែមួយ កុំចាំបាច់រកក្នុងអ៊ីមែល ឬរូបថត។ ចុច 📞 ដើម្បីហៅភ្លាមៗ។</p>
+      <p class="app-sub">លេខទូរស័ព្ទ និងអាសយដ្ឋានសំខាន់ៗ</p>
 
       <div class="panel-card">
         <div class="em-h">🇯🇵 លេខបន្ទាន់នៅជប៉ុន</div>
@@ -2104,18 +2171,17 @@
           <a class="em-act" href="https://www.google.com/maps/search/?api=1&query=Royal+Embassy+of+Cambodia+8-6-9+Akasaka+Minato-ku+Tokyo" target="_blank" rel="noopener noreferrer">📍 ផែនទី</a>
         </div>
         <div class="em-row">
-          <div><div class="em-lab">ទូរស័ព្ទ</div><div class="em-val">+81-3-5412-8521</div></div>
+          <div><div class="em-lab">លេខទូរស័ព្ទ (Tokyo)</div><div class="em-val">+81-3-5412-8521</div></div>
           <a class="em-act" href="tel:+81354128521">📞 ហៅ</a>
         </div>
         <div class="em-row">
-          <div><div class="em-lab">ទីតាំង • កុងស៊ុលកិត្តិយស Sapporo</div><div class="em-val">11 Kita 4-jo Nishi, Chuo-ku, Sapporo</div></div>
+          <div><div class="em-lab">ទីតាំងកុងស៊ុលកិត្តិយសកម្ពុជា ប្រចាំ Sapporo</div><div class="em-val">11 Kita 4-jo Nishi, Chuo-ku, Sapporo</div></div>
           <a class="em-act" href="https://www.google.com/maps/search/?api=1&query=11+Kita+4-jo+Nishi+Chuo-ku+Sapporo+Japan" target="_blank" rel="noopener noreferrer">📍 ផែនទី</a>
         </div>
         <div class="em-row">
-          <div><div class="em-lab">ទូរស័ព្ទ</div><div class="em-val">011-231-3511</div></div>
+          <div><div class="em-lab">លេខទូរស័ព្ទ (Sapporo)</div><div class="em-val">011-231-3511</div></div>
           <a class="em-act" href="tel:0112313511">📞 ហៅ</a>
         </div>
-        <div class="em-note">ពិនិត្យលេខបន្ទាន់ និងម៉ោងធ្វើការនៅ cambodianembassy.jp មុនចេញដំណើរ។</div>
       </div>
 
     </div>
@@ -2167,7 +2233,6 @@
   <div class="tab-panel" id="tab-outfit">
     <div class="app-wrap wide">
       <h2 class="app-title">🧥 ឈុតសម្លៀកបំពាក់ប្រចាំថ្ងៃ</h2>
-      <p class="app-sub">ឈុតសម្រាប់ថ្ងៃនីមួយៗ</p>
 
       <div class="of-seg" id="ofWho">
         <button class="btn" data-who="long">👨 ឡុង</button>
@@ -2193,7 +2258,6 @@
   <div class="tab-panel" id="tab-pose">
     <div class="app-wrap wide">
       <h2 class="app-title">📸 ស្ទីលថតរូប</h2>
-      <p class="app-sub">ជ្រើសរើសស្ទីលសម្រាប់ថតរូប ចុចលើរូបដើម្បីមើលលម្អិត</p>
       <div class="ps-seg" id="psSeg">
         <button class="btn on" data-c="all">✨ ទាំងអស់</button>
         <button class="btn" data-c="M">👨 បុរស</button>
@@ -2211,7 +2275,6 @@
   <div class="tab-panel" id="tab-exchange">
     <div class="app-wrap">
       <h2 class="app-title">💱 អត្រាប្តូរប្រាក់ USD ⇄ JPY</h2>
-      <p class="app-sub">ទាញអត្រាផ្ទាល់ពីទីផ្សារ និងធ្វើបច្ចុប្បន្នភាពដោយស្វ័យប្រវត្តិ (ចុងសប្តាហ៍ទីផ្សារបិទ)</p>
 
       <div class="of-seg" id="fxMode">
         <button class="btn on" data-mode="live">💱 ហាងឆេងបច្ចុប្បន្ន</button>
@@ -2269,7 +2332,6 @@
   <div class="tab-panel" id="tab-translate">
     <div class="app-wrap">
       <h2 class="app-title">🌐 បកប្រែ English • ខ្មែរ • 日本語</h2>
-      <p class="app-sub">បកប្រែដោយ AI ហើយចុចស្តាប់សំឡេងឱ្យជនជាតិជប៉ុនស្តាប់</p>
 
       <div class="panel-card">
         <div class="lang-bar">
@@ -2331,13 +2393,16 @@
 
 
   <nav class="tabbar" id="tabbar" aria-label="Main tabs">
-    <button class="tab-btn active" data-tab="home"><span class="ti">🏠</span><span class="tk">ទំព័រដើម</span></button>
-    <button class="tab-btn" data-tab="flights"><span class="ti">✈️</span><span class="tk">ជើងហោះ</span></button>
-    <button class="tab-btn" data-tab="itinerary"><span class="ti">🗓️</span><span class="tk">កម្មវិធី</span></button>
-    <button class="tab-btn" data-tab="outfit"><span class="ti">🧥</span><span class="tk">ឈុត</span></button>
-    <button class="tab-btn" data-tab="pose"><span class="ti">📸</span><span class="tk">ស្ទីល</span></button>
-    <button class="tab-btn" data-tab="exchange"><span class="ti">💱</span><span class="tk">ប្តូរប្រាក់</span></button>
-    <button class="tab-btn" data-tab="translate"><span class="ti">🌐</span><span class="tk">បកប្រែ</span></button>
+    <div class="tab-track">
+      <span class="tab-ind" id="tabInd" aria-hidden="true"></span>
+      <button class="tab-btn active" data-tab="home" aria-label="ទំព័រដើម" title="ទំព័រដើម" aria-current="page"><span class="ti" aria-hidden="true">🏠</span><span class="tk">ទំព័រដើម</span></button>
+      <button class="tab-btn" data-tab="flights" aria-label="ជើងហោះ" title="ជើងហោះ"><span class="ti" aria-hidden="true">✈️</span><span class="tk">ជើងហោះ</span></button>
+      <button class="tab-btn" data-tab="itinerary" aria-label="កម្មវិធី" title="កម្មវិធី"><span class="ti" aria-hidden="true">🗓️</span><span class="tk">កម្មវិធី</span></button>
+      <button class="tab-btn" data-tab="outfit" aria-label="ឈុត" title="ឈុត"><span class="ti" aria-hidden="true">🧥</span><span class="tk">ឈុត</span></button>
+      <button class="tab-btn" data-tab="pose" aria-label="ស្ទីល" title="ស្ទីល"><span class="ti" aria-hidden="true">📸</span><span class="tk">ស្ទីល</span></button>
+      <button class="tab-btn" data-tab="exchange" aria-label="ប្តូរប្រាក់" title="ប្តូរប្រាក់"><span class="ti" aria-hidden="true">💱</span><span class="tk">ប្តូរប្រាក់</span></button>
+      <button class="tab-btn" data-tab="translate" aria-label="បកប្រែ" title="បកប្រែ"><span class="ti" aria-hidden="true">🌐</span><span class="tk">បកប្រែ</span></button>
+    </div>
   </nav>
   <div class="toast" id="toast"></div>
   <footer>
@@ -3218,12 +3283,24 @@
       toastEl.textContent = msg; toastEl.classList.add("show");
       clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
     }
+    // instant jump (html has scroll-behavior:smooth, which made opening/closing detail pages visibly scroll)
+    const jumpTo = y => window.scrollTo({ top: y, left: 0, behavior: "instant" });
+    let curTab = "home", homeY = 0;
+    const isDetail = n => n === "checklist" || n === "emergency";
     function showTab(name, push) {
       if (!document.getElementById("tab-" + name)) name = "home";
+      const prevTab = curTab;
+      if (prevTab === "home" && isDetail(name)) homeY = window.scrollY || 0;   // remember where Home was
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + name));
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === (name === "checklist" || name === "emergency" ? "home" : name)));
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        const on = b.dataset.tab === (name === "checklist" || name === "emergency" ? "home" : name);
+        b.classList.toggle("active", on);
+        if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+      });
+      if (typeof moveInd === "function") moveInd(true);
       if (push !== false) { try { history.replaceState(null, "", "#" + name); } catch (e) {} }
-      window.scrollTo(0, 0);
+      curTab = name;
+      jumpTo(isDetail(prevTab) && name === "home" ? homeY : 0);                 // back from detail -> same spot on Home
       if (name === "itinerary") { syncControlsHeight(); observeSections(); }
       if (name === "outfit") outfitActivate(); else outfitPause();
     }
@@ -3231,8 +3308,43 @@
     function syncTabbarHeight() { document.documentElement.style.setProperty("--tabbar-h", Math.ceil(tabbarEl.getBoundingClientRect().height) + "px"); }
     window.addEventListener("resize", syncTabbarHeight); window.addEventListener("load", syncTabbarHeight); syncTabbarHeight();
     if (typeof ResizeObserver !== "undefined") new ResizeObserver(syncTabbarHeight).observe(tabbarEl);
+    // Sliding pill: glides from the old tab to the new one while the label expands
+    const tabTrack = tabbarEl.querySelector(".tab-track"), tabInd = document.getElementById("tabInd");
+    const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let indCur = null, indRaf = 0;
+    const easeInOut = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+    function indTarget() {
+      const btn = tabTrack.querySelector(".tab-btn.active"); if (!btn) return null;
+      const t = tabTrack.getBoundingClientRect(), r = btn.getBoundingClientRect();
+      return { x: r.left - t.left, w: r.width };
+    }
+    function indDraw(o) {
+      tabInd.style.width = o.w + "px";
+      tabInd.style.transform = "translate3d(" + o.x + "px,0,0)";
+      indCur = o;
+    }
+    function moveInd(animate) {
+      cancelAnimationFrame(indRaf);
+      const from = indCur, start = performance.now(), D = 420;
+      const smooth = animate && from && !reduceMotion;
+      (function step(now) {
+        const tg = indTarget(); if (!tg) return;
+        const k = smooth ? easeInOut(Math.min(1, (now - start) / D)) : 1;
+        indDraw(from && smooth ? { x: from.x + (tg.x - from.x) * k, w: from.w + (tg.w - from.w) * k } : tg);
+        tabInd.classList.add("ready");
+        // keep following the expanding label until the layout transition has finished
+        if (now - start < D + 80) indRaf = requestAnimationFrame(step);
+      })(start);
+    }
+    window.addEventListener("resize", () => moveInd(false));
+    window.addEventListener("load", () => moveInd(false));
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => moveInd(false));
+    if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => moveInd(false)).observe(tabTrack);
+    moveInd(false);
+
     document.getElementById("tabbar").addEventListener("click", e => {
-      const b = e.target.closest(".tab-btn"); if (b) showTab(b.dataset.tab);
+      const b = e.target.closest(".tab-btn");
+      if (b) showTab(b.dataset.tab);
     });
 
     // =====================================================
@@ -3260,6 +3372,7 @@
         ["plugA", "ឌុយបម្លែង Type A (ដែកពីរសំប៉ែត)", 0],
         ["dryer", "ម៉ាស៊ីនផ្លុំសក់", 0],
         ["hairiron", "ម៉ាស៊ីនកៀបសក់", 0],
+        ["pump", "ម៉ាស៊ីនបូមខ្យល់", 0],
         ["ear", "កាសស្តាប់ (Earphones)", 0]
       ]},
       { icon: "📷", title: "កាមេរ៉ា", items: [
@@ -3293,15 +3406,14 @@
         ["liq", "វត្ថុរាវក្នុងកាបូបយួរដៃ មិនលើស ១០០ml ក្នុងមួយដប ដាក់ក្នុងថង់ថ្លា", 1],
         ["batt", "ថ្ម Lithium / Power bank មិនដាក់ក្នុងវ៉ាលី", 1],
         ["tag", "ដាក់ស្លាកឈ្មោះ និងលេខទូរស័ព្ទលើកាបូប", 0],
-        ["pump", "ម៉ាស៊ីនបូមខ្យល់", 0],
         ["space", "ទុកកន្លែងទំនេរក្នុងកាបូប សម្រាប់ទិញអីវ៉ាន់មកវិញ", 0],
         ["food", "ពិនិត្យអាហារ/សាច់ដែលហាមនាំចូលជប៉ុន មុនដាក់ចូលកាបូប", 0]
       ]},
       { icon: "🏠", title: "មុនចេញពីផ្ទះ", items: [
+        ["off", "បិទទឹក ផ្តាច់ភ្លើង ចាក់សោទ្វារ និងបង្អួច", 1],
         ["night", "ជើង CA746 ចេញម៉ោង 00:25 (ឆ្លងអាធ្រាត្រ ១០→១១ ធ្នូ)", 1],
         ["arrive", "ទៅដល់ព្រលានមុនយ៉ាងតិច ៣ ម៉ោង", 1],
         ["charge", "សាកពេញទូរស័ព្ទ និង Power bank", 0],
-        ["off", "បិទទឹក ផ្តាច់ភ្លើង ចាក់សោទ្វារ និងបង្អួច", 1]
       ]}
     ];
     let ck = {};
@@ -3338,7 +3450,6 @@
     document.getElementById("ckEntry").addEventListener("click", () => showTab("checklist"));
     document.getElementById("ckBack").addEventListener("click", () => {
       showTab("home");
-      const en = document.getElementById("ckEntry"); if (en) en.scrollIntoView({ block: "center" });
     });
     document.getElementById("ckFilter").addEventListener("click", e => {
       const on = document.getElementById("ckList").classList.toggle("ck-only");
@@ -3356,7 +3467,6 @@
     document.getElementById("emEntry").addEventListener("click", () => showTab("emergency"));
     document.getElementById("emBack").addEventListener("click", () => {
       showTab("home");
-      const en = document.getElementById("emEntry"); if (en) en.scrollIntoView({ block: "center" });
     });
 
     // =====================================================
