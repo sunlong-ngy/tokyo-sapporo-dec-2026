@@ -1880,7 +1880,7 @@
 
       /* Countdown: refined blue palette */
       #countdown .cd-num {
-          color: #1d4ed8 !important;
+          color: #335c85 !important;
           background: none !important;
           -webkit-text-fill-color: currentColor !important;
           font-family: 'Space Grotesk', 'Kantumruy Pro', sans-serif !important;
@@ -1890,8 +1890,8 @@
       }
       #countdown .cd-digit-face,
       #countdown .cd-digit-face.next {
-          color: #1d4ed8 !important;
-          background-image: linear-gradient(180deg, #1e40af 0%, #2563eb 55%, #38bdf8 130%) !important;
+          color: #335c85 !important;
+          background-image: linear-gradient(180deg, #1e3a5f 0%, #335c85 60%, #5b86a8 130%) !important;
           background-size: 100% 100%;
           background-repeat: no-repeat;
           -webkit-background-clip: text;
@@ -1909,8 +1909,18 @@
       }
       .countdown-date { color: #64748b; font-weight: 500; }
       #countdown .cd-label { color: #64748b; font-weight: 500; }
-      #countdown.countdown-grid { border-top-color: rgba(37, 99, 235, .18); }
-      #countdown .cd-box + .cd-box { border-left-color: rgba(37, 99, 235, .14); }
+      /* Faded divider lines (same style as the lines below the countdown) */
+      #countdown.countdown-grid { border-top: 0 !important; position: relative; }
+      #countdown.countdown-grid::before {
+          content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+          background: linear-gradient(90deg, transparent, rgba(15,23,42,.22), transparent);
+      }
+      #countdown .cd-box { position: relative; }
+      #countdown .cd-box + .cd-box { border-left: 0 !important; }
+      #countdown .cd-box + .cd-box::before {
+          content: ""; position: absolute; left: 0; top: 8%; bottom: 8%; width: 1px;
+          background: linear-gradient(to bottom, transparent, rgba(15,23,42,.22), transparent);
+      }
 </style>
 <script>
   /* Disable zoom: iOS pinch/gesture, trackpad pinch (ctrl+wheel) and ctrl/cmd +, -, 0 */
