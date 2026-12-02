@@ -1378,6 +1378,38 @@
           backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
           margin-bottom: 1rem;
       }
+      /* ===== CHECKLIST ===== */
+      .ck-entry { display: flex; align-items: center; gap: .8rem; width: 100%; text-align: left; font-family: inherit; cursor: pointer; background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: var(--radius-lg); padding: 1.25rem 1.2rem; box-shadow: 0 10px 28px rgba(15,23,42,.06); margin: 1.1rem 0 1.4rem; color: var(--text-main); -webkit-tap-highlight-color: transparent; }
+      .ck-entry .ck-ico { font-size: 1.7rem; flex: none; }
+      .ck-entry .ck-mid { flex: 1; min-width: 0; }
+      .ck-entry b { display: block; font-size: 1rem; line-height: 1.7; }
+      .ck-entry small { display: block; color: var(--text-muted); font-size: .8rem; line-height: 1.6; }
+      .ck-entry .ck-go { color: var(--cyan); font-weight: 700; white-space: nowrap; font-size: .9rem; }
+      .ck-bar { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: .6rem; }
+      .ck-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--cyan), var(--violet)); transition: width .3s ease; }
+      .ck-back { margin-bottom: .8rem; }
+      .ck-top { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; }
+      .ck-top span { font-family: 'Space Grotesk', sans-serif; color: var(--cyan); }
+      .ck-tools { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .8rem; }
+      .ck-sec { padding: 0; overflow: hidden; }
+      .ck-sec > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: .6rem; padding: .95rem 1.1rem; font-weight: 700; font-size: 1rem; -webkit-tap-highlight-color: transparent; }
+      .ck-sec > summary::-webkit-details-marker { display: none; }
+      .ck-sec > summary .ck-h { flex: 1; }
+      .ck-sec > summary::after { content: "▾"; color: var(--text-muted); transition: transform .2s; }
+      .ck-sec[open] > summary::after { transform: rotate(180deg); }
+      .ck-cnt { font-family: 'Space Grotesk', sans-serif; font-size: .8rem; padding: .15rem .6rem; border-radius: 999px; background: rgba(2,132,199,.1); color: var(--cyan); }
+      .ck-sec.all .ck-cnt { background: #dcfce7; color: #15803d; }
+      .ck-items { padding: 0 1.1rem .8rem; }
+      .ck-item { position: relative; display: flex; gap: .7rem; align-items: flex-start; padding: .65rem 0; border-top: 1px dashed var(--border-glass); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+      .ck-item input { position: absolute; opacity: 0; pointer-events: none; }
+      .ck-box { flex: none; width: 24px; height: 24px; border-radius: 8px; border: 2px solid #94a3b8; background: #fff; display: flex; align-items: center; justify-content: center; margin-top: 2px; transition: all .15s; }
+      .ck-item input:checked + .ck-box { background: var(--cyan); border-color: var(--cyan); }
+      .ck-item input:checked + .ck-box::after { content: "✓"; color: #fff; font-size: .9rem; font-weight: 700; line-height: 1; }
+      .ck-item input:focus-visible + .ck-box { outline: 2px solid var(--violet); outline-offset: 2px; }
+      .ck-txt { flex: 1; line-height: 1.65; font-size: .94rem; }
+      .ck-item.done .ck-txt { color: var(--text-muted); text-decoration: line-through; }
+      .ck-imp { display: inline-block; margin-left: .4rem; font-size: .68rem; font-weight: 700; color: #be123c; background: #ffe4e6; border-radius: 999px; padding: .02rem .5rem; vertical-align: middle; }
+      .ck-only .ck-item.done, .ck-only .ck-sec.all { display: none; }
       .btn {
           border: 1px solid var(--border-glass); background: #fff; color: var(--text-main);
           border-radius: 12px; padding: .55rem .9rem; cursor: pointer;
@@ -1645,6 +1677,13 @@
       </span>
       <span class="vjw-go">បើក ↗</span>
     </a>
+
+    <!-- CHECKLIST ENTRY (opens its own page, keeps Home tidy) -->
+    <button class="ck-entry" id="ckEntry" type="button">
+      <span class="ck-ico">✅</span>
+      <span class="ck-mid"><b>បញ្ជីពិនិត្យមុនចេញដំណើរ</b><small id="ckEntryTxt">កុំភ្លេចអ្វីសំខាន់ៗ</small><div class="ck-bar"><i id="ckEntryBar"></i></div></span>
+      <span class="ck-go">បើក ›</span>
+    </button>
 
     <!-- OVERVIEW BENTO -->
     <div class="section-head">
@@ -1988,6 +2027,23 @@
     <div class="ph-wrap" id="appsRoot"></div>
 
   </main>
+  </div>
+
+  <div class="tab-panel" id="tab-checklist">
+    <div class="app-wrap">
+      <button class="btn ck-back" id="ckBack" type="button">← ត្រឡប់ទៅទំព័រដើម</button>
+      <h2 class="app-title">✅ បញ្ជីពិនិត្យមុនចេញដំណើរ</h2>
+      <p class="app-sub">ចុចដើម្បីធីក។ ការធីកត្រូវបានរក្សាទុកក្នុងទូរស័ព្ទនេះ ហើយនៅដដែលពេលបើកម្តងទៀត។</p>
+      <div class="panel-card">
+        <div class="ck-top"><div id="ckSumTxt">រួចរាល់</div><span id="ckSumNum">0/0</span></div>
+        <div class="ck-bar" style="height:10px"><i id="ckSumBar"></i></div>
+        <div class="ck-tools">
+          <button class="btn" id="ckFilter" type="button">👁 បង្ហាញតែអ្វីដែលមិនទាន់ធ្វើ</button>
+          <button class="btn" id="ckReset" type="button">↺ ចាប់ផ្តើមឡើងវិញ</button>
+        </div>
+      </div>
+      <div id="ckList"></div>
+    </div>
   </div>
 
   <div class="tab-panel" id="tab-flights">
@@ -3090,7 +3146,7 @@
     function showTab(name, push) {
       if (!document.getElementById("tab-" + name)) name = "home";
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + name));
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === (name === "checklist" ? "home" : name)));
       if (push !== false) { try { history.replaceState(null, "", "#" + name); } catch (e) {} }
       window.scrollTo(0, 0);
       if (name === "itinerary") { syncControlsHeight(); observeSections(); }
@@ -3103,6 +3159,123 @@
     document.getElementById("tabbar").addEventListener("click", e => {
       const b = e.target.closest(".tab-btn"); if (b) showTab(b.dataset.tab);
     });
+
+    // =====================================================
+    //  CHECKLIST (separate page opened from Home; ticks saved in localStorage)
+    // =====================================================
+    const CK_KEY = "tripChecklistV1";
+    // [id, text, important?]
+    const CK_DATA = [
+      { icon: "🛂", title: "ឯកសារសំខាន់", items: [
+        ["pp", "លិខិតឆ្លងដែន (សុពលភាពលើសពី ៦ ខែ)", 1],
+        ["vjw", "Visit Japan Web (QR Code)", 1],
+      ]},
+      { icon: "💴", title: "លុយ និងការទូទាត់", items: [
+        ["yen", "លុយយ៉េន (JPY) សាច់ប្រាក់គ្រប់គ្រាន់", 1],
+        ["card", "កាត Visa/Mastercard", 1],
+        ["usd", "ដុល្លារ (USD) បម្រុងមួយចំនួន", 0],
+        ["suica", "Suica / PASMO ក្នុង Apple Wallet (ឬទិញនៅព្រលាន)", 0],
+        ["coin", "ថង់កាក់តូច សម្រាប់កាក់យ៉េន", 0],
+      ]},
+      { icon: "📱", title: "ទូរស័ព្ទ និងអេឡិចត្រូនិច", items: [
+        ["sim", "eSIM / SIM", 1],
+        ["pb", "Power bank", 1],
+        ["chg", "ឆ្នាំងសាក និងខ្សែសាក", 1],
+        ["maps", "ទាញ Google Maps Offline និងកម្មវិធីណែនាំក្នុងទំព័រដើម (ពេលមាន Wi-Fi)", 0],
+        ["plugA", "ឌុយបម្លែង Type A (ដែកពីរសំប៉ែត)", 0],
+        ["dryer", "ម៉ាស៊ីនផ្លុំសក់", 0],
+        ["hairiron", "ម៉ាស៊ីនកៀបសក់", 0],
+        ["ear", "កាសស្តាប់ (Earphones)", 0]
+      ]},
+      { icon: "📷", title: "កាមេរ៉ា", items: [
+        ["camera", "Camera", 0],
+        ["dji", "DJI", 0],
+        ["flash", "Flash", 0],
+        ["memcard", "ពិនិត្យកាតមេម៉ូរី", 0],
+        ["xbatt", "ថ្មបម្រុង", 0]
+      ]},
+      { icon: "🧥", title: "សម្លៀកបំពាក់រដូវរងា", items: [
+        ["heat", "អាវក្នុងកក់ក្តៅ (Heattech / Thermal) ច្រើនឈុត", 1],
+        ["coat", "អាវធំកក់ក្តៅ ការពារខ្យល់ និងព្រិល", 1],
+        ["boots", "ស្បែកជើងការពារទឹក មិនរអិល (ជាពិសេសនៅ Sapporo)", 1],
+        ["glove", "ស្រោមដៃ មួក ម៉ាស់ កន្សែងបង់ក", 1],
+        ["sock", "ស្រោមជើងក្រាស់ យ៉ាងតិច ៣–៤ គូ", 0],
+        ["pants", "ខោក្នុងកក់ក្តៅ និងខោវែង", 0],
+        ["thermos", "ដបទឹករក្សាកម្តៅ", 0],
+        ["kairo", "បន្ទះកម្តៅ", 0],
+      ]},
+      { icon: "💊", title: "សុខភាព និងថ្នាំ", items: [
+        ["med", "ថ្នាំប្រចាំខ្លួន", 1],
+        ["aid", "ថ្នាំគ្រុន ឈឺក្បាល រាគ ក្អក និងបង់រុំរបួស", 0],
+        ["motion", "ថ្នាំចង្អោរ សម្រាប់ដំណើរឆ្ងាយតាមរថយន្ត (Hokkaido)", 0],
+        ["skin", "Skincare", 0],
+        ["sun", "Sunscreen", 0],
+        ["vas", "Vaseline", 0],
+        ["ginger", "តែខ្ញី", 0],
+      ]},
+      { icon: "🧳", title: "កាបូប និងច្បាប់យន្តហោះ", items: [
+        ["w", "ថ្លឹងកាបូប ឱ្យត្រូវតាមកំណត់ទម្ងន់របស់ Air China", 1],
+        ["liq", "វត្ថុរាវក្នុងកាបូបយួរដៃ មិនលើស ១០០ml ក្នុងមួយដប ដាក់ក្នុងថង់ថ្លា", 1],
+        ["batt", "ថ្ម Lithium / Power bank មិនដាក់ក្នុងវ៉ាលី", 1],
+        ["tag", "ដាក់ស្លាកឈ្មោះ និងលេខទូរស័ព្ទលើកាបូប", 0],
+        ["pump", "ម៉ាស៊ីនបូមខ្យល់", 0],
+        ["space", "ទុកកន្លែងទំនេរក្នុងកាបូប សម្រាប់ទិញអីវ៉ាន់មកវិញ", 0],
+        ["food", "ពិនិត្យអាហារ/សាច់ដែលហាមនាំចូលជប៉ុន មុនដាក់ចូលកាបូប", 0]
+      ]},
+      { icon: "🏠", title: "មុនចេញពីផ្ទះ", items: [
+        ["night", "ជើង CA746 ចេញម៉ោង 00:25 (ឆ្លងអាធ្រាត្រ ១០→១១ ធ្នូ)", 1],
+        ["arrive", "ទៅដល់ព្រលានមុនយ៉ាងតិច ៣ ម៉ោង", 1],
+        ["charge", "សាកពេញទូរស័ព្ទ និង Power bank", 0],
+        ["off", "បិទទឹក ផ្តាច់ភ្លើង ចាក់សោទ្វារ និងបង្អួច", 1]
+      ]}
+    ];
+    let ck = {};
+    try { ck = JSON.parse(localStorage.getItem(CK_KEY) || "{}") || {}; } catch (e) { ck = {}; }
+    function ckSave() { try { localStorage.setItem(CK_KEY, JSON.stringify(ck)); } catch (e) {} }
+    function ckBuild() {
+      document.getElementById("ckList").innerHTML = CK_DATA.map(sec =>
+        `<details class="panel-card ck-sec" open><summary><span class="ck-h">${sec.icon} ${sec.title}</span><span class="ck-cnt"></span></summary><div class="ck-items">` +
+        sec.items.map(it => `<label class="ck-item" data-id="${it[0]}"><input type="checkbox" data-id="${it[0]}"><span class="ck-box"></span><span class="ck-txt">${it[1]}${it[2] ? '<b class="ck-imp">សំខាន់</b>' : ""}</span></label>`).join("") +
+        `</div></details>`).join("");
+      document.querySelectorAll("#ckList input").forEach(i => { i.checked = !!ck[i.dataset.id]; });
+      ckUpdate();
+    }
+    function ckUpdate() {
+      let done = 0, total = 0;
+      document.querySelectorAll("#ckList .ck-item").forEach(l => l.classList.toggle("done", !!ck[l.dataset.id]));
+      document.querySelectorAll("#ckList .ck-sec").forEach(sec => {
+        const n = sec.querySelectorAll(".ck-item").length, d = sec.querySelectorAll(".ck-item.done").length;
+        sec.querySelector(".ck-cnt").textContent = d + "/" + n;
+        sec.classList.toggle("all", d === n); done += d; total += n;
+      });
+      const pct = total ? Math.round(done / total * 100) : 0;
+      document.getElementById("ckSumNum").textContent = done + "/" + total;
+      document.getElementById("ckSumTxt").textContent = done === total ? "🎉 រួចរាល់ទាំងអស់!" : "រួចរាល់ " + pct + "%";
+      document.getElementById("ckSumBar").style.width = pct + "%";
+      document.getElementById("ckEntryBar").style.width = pct + "%";
+      document.getElementById("ckEntryTxt").textContent = done === total ? "🎉 រួចរាល់ទាំងអស់ ជួបគ្នានៅជប៉ុន!" : `រួចរាល់ ${done}/${total} • កុំភ្លេចអ្វីសំខាន់ៗ`;
+    }
+    document.getElementById("ckList").addEventListener("change", e => {
+      const i = e.target; if (!i.dataset || !i.dataset.id) return;
+      if (i.checked) ck[i.dataset.id] = 1; else delete ck[i.dataset.id];
+      ckSave(); ckUpdate();
+    });
+    document.getElementById("ckEntry").addEventListener("click", () => showTab("checklist"));
+    document.getElementById("ckBack").addEventListener("click", () => {
+      showTab("home");
+      const en = document.getElementById("ckEntry"); if (en) en.scrollIntoView({ block: "center" });
+    });
+    document.getElementById("ckFilter").addEventListener("click", e => {
+      const on = document.getElementById("ckList").classList.toggle("ck-only");
+      e.currentTarget.textContent = on ? "👁 បង្ហាញទាំងអស់" : "👁 បង្ហាញតែអ្វីដែលមិនទាន់ធ្វើ";
+    });
+    document.getElementById("ckReset").addEventListener("click", () => {
+      if (!confirm("សម្អាតការធីកទាំងអស់ ហើយចាប់ផ្តើមឡើងវិញ?")) return;
+      ck = {}; ckSave();
+      document.querySelectorAll("#ckList input").forEach(i => { i.checked = false; });
+      ckUpdate();
+    });
+    ckBuild();
 
     // =====================================================
     //  RECOMMENDED iOS APPS (Home)
