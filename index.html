@@ -2,7 +2,7 @@
 <html lang="km">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ដំណើរកម្សាន្តជប៉ុន • ១១–១៩ ធ្នូ ២០២៦</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -37,6 +37,7 @@
 
       html {
           scroll-behavior: smooth;
+          touch-action: pan-x pan-y; /* no pinch / double-tap zoom */
       }
 
       body {
@@ -221,6 +222,43 @@
       }
 
       /* Quick Route Strip */
+      #countdown { display: grid; grid-template-columns: repeat(4, 1fr); width: min(100%, 430px); max-width: none; margin: 0 auto 2rem; }
+      /* ===== Live dual clock (Japan vs Cambodia): one slim card, +2h badge in the middle ===== */
+      .dual-clock {
+          position: relative; display: grid; grid-template-columns: 1fr 1fr;
+          width: min(100%, 430px); margin: 0 auto 1rem; padding: .85rem .4rem .8rem;
+          background: none; border: 0; box-shadow: none;
+      }
+      .dual-clock::before {   /* soft divider */
+          content: ""; position: absolute; left: 50%; top: 16%; bottom: 16%; width: 1px;
+          background: linear-gradient(to bottom, transparent, rgba(15,23,42,.14), transparent);
+      }
+      .dc-side { text-align: center; min-width: 0; }
+      .dc-jp { padding-right: 2.5rem; }   /* breathing room around the +2h badge */
+      .dc-kh { padding-left: 2.5rem; }
+      .dc-label { font-size: .92rem; font-weight: 600; color: var(--text-muted); line-height: 1.5; }
+      .dc-time {
+          font-family: 'Space Grotesk', sans-serif; font-weight: 700; line-height: 1.15;
+          font-size: clamp(1.9rem, 9vw, 2.3rem); margin: .15rem 0 .1rem; letter-spacing: -.01em;
+          font-variant-numeric: tabular-nums;
+          background: linear-gradient(135deg, var(--c1), var(--c2)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+      }
+      .dc-time { white-space: nowrap; padding: 0 .12em; }   /* padding keeps the gradient clip from cutting the last glyph */
+      @media (max-width: 400px) {
+          .dc-jp { padding-right: 2.1rem; } .dc-kh { padding-left: 2.1rem; }
+          .dc-time { font-size: 8.2vw; }
+      }
+      .dc-time small { font-size: .5em; font-weight: 600; opacity: .55; margin-left: .12em; letter-spacing: 0; }
+      .dc-jp { --c1: #0284c7; --c2: #0ea5e9; }
+      .dc-kh { --c1: #7c3aed; --c2: #a855f7; }
+      .dc-date { font-size: .84rem; color: var(--text-muted); opacity: .85; }
+      .dc-badge {
+          position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+          min-width: 44px; height: 28px; padding: 0 .55rem; border-radius: 999px;
+          display: grid; place-items: center; font-size: .75rem; font-weight: 700; color: #fff; letter-spacing: .02em;
+          background: linear-gradient(135deg, var(--cyan), var(--violet));
+          box-shadow: 0 4px 12px rgba(2,132,199,.3);
+      }
       .route-strip {
           display: flex;
           flex-wrap: wrap;
@@ -1715,6 +1753,18 @@
       }
       html.page-hidden *, html.page-hidden *::before, html.page-hidden *::after { animation-play-state: paused !important; }
   </style>
+<script>
+  /* Disable zoom: iOS pinch/gesture, trackpad pinch (ctrl+wheel) and ctrl/cmd +, -, 0 */
+  (function () {
+    var stop = function (e) { e.preventDefault(); };
+    ["gesturestart", "gesturechange", "gestureend"].forEach(function (t) { document.addEventListener(t, stop, { passive: false }); });
+    document.addEventListener("wheel", function (e) { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+    document.addEventListener("keydown", function (e) {
+      if ((e.ctrlKey || e.metaKey) && ["+", "=", "-", "_", "0"].indexOf(e.key) > -1) e.preventDefault();
+    });
+    document.addEventListener("touchmove", function (e) { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  })();
+</script>
 </head>
 <body>
 
@@ -1737,6 +1787,21 @@
     </div>
     <h1>តូក្យូ ⇄ សាប៉ូរ៉ូ <span class="h1-en">(Tokyo &amp; Sapporo)</span></h1>
     <p class="hero-sub">ថ្ងៃសុក្រ ទី១១ ដល់ ថ្ងៃសៅរ៍ ទី១៩ ខែធ្នូ ឆ្នាំ២០២៦ • រយៈពេល ៨យប់ ៩ថ្ងៃ ពោរពេញដោយព្រិលស ភ្នំហ្វូជី និងម្ហូបជប៉ុនដ៏ល្បី</p>
+
+    <!-- Live dual clock: Japan vs Cambodia -->
+    <div class="dual-clock" id="dualClock" role="group" aria-label="ម៉ោងជប៉ុន និងកម្ពុជា">
+      <div class="dc-side dc-jp">
+        <div class="dc-label">🇯🇵 ជប៉ុន</div>
+        <div class="dc-time"><span id="dcJpTime">--:--</span><small><span id="dcJpSec">--</span> <span id="dcJpAp">--</span></small></div>
+        <div class="dc-date"><span id="dcJpDate">--</span></div>
+      </div>
+      <span class="dc-badge" title="ជប៉ុនមុនកម្ពុជា ២ម៉ោង">+2h</span>
+      <div class="dc-side dc-kh">
+        <div class="dc-label">🇰🇭 កម្ពុជា</div>
+        <div class="dc-time"><span id="dcKhTime">--:--</span><small><span id="dcKhSec">--</span> <span id="dcKhAp">--</span></small></div>
+        <div class="dc-date"><span id="dcKhDate">--</span></div>
+      </div>
+    </div>
 
     <!-- Live Countdown -->
     <div class="countdown-grid" id="countdown">
@@ -5119,5 +5184,32 @@ psRender("all");
 </script>
 <!-- ===== /Pull to refresh ===== -->
 
+<script>
+  // Live dual clock: Japan (UTC+9, no DST) vs Cambodia (UTC+7, no DST)
+  (function () {
+    var Z = [
+      { t: "dcJpTime", s: "dcJpSec", a: "dcJpAp", d: "dcJpDate", off: 9 },
+      { t: "dcKhTime", s: "dcKhSec", a: "dcKhAp", d: "dcKhDate", off: 7 }
+    ].map(function (z) { return { t: document.getElementById(z.t), s: document.getElementById(z.s), a: document.getElementById(z.a), d: document.getElementById(z.d), off: z.off }; });
+    var DAYS = ["អាទិត្យ", "ច័ន្ទ", "អង្គារ", "ពុធ", "ព្រហស្បតិ៍", "សុក្រ", "សៅរ៍"],
+        MON = ["មករា", "កុម្ភៈ", "មីនា", "មេសា", "ឧសភា", "មិថុនា", "កក្កដា", "សីហា", "កញ្ញា", "តុលា", "វិច្ឆិកា", "ធ្នូ"];
+    var kmNum = function (n) { return String(n).replace(/\d/g, function (c) { return "០១២៣៤៥៦៧៨៩"[c]; }); };
+    var p2 = function (n) { return (n < 10 ? "0" : "") + n; };
+    function tick() {
+      var now = Date.now();
+      Z.forEach(function (z) {
+        if (!z.t) return;
+        var d = new Date(now + z.off * 3600000);   // getUTC* = wall-clock time in that zone
+        var h = d.getUTCHours();
+        z.t.textContent = (h % 12 || 12) + ":" + p2(d.getUTCMinutes());   // 12-hour clock
+        z.a.textContent = h < 12 ? "AM" : "PM";
+        z.s.textContent = ":" + p2(d.getUTCSeconds());
+        z.d.textContent = "ថ្ងៃ" + DAYS[d.getUTCDay()] + " ទី" + kmNum(d.getUTCDate()) + " " + MON[d.getUTCMonth()];
+      });
+    }
+    (function loop() { tick(); setTimeout(loop, 1000 - (Date.now() % 1000) + 5); })();
+    document.addEventListener("visibilitychange", tick);
+  })();
+</script>
 </body>
 </html>
