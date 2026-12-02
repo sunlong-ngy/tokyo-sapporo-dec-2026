@@ -1378,8 +1378,31 @@
           backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
           margin-bottom: 1rem;
       }
+      /* ===== EMERGENCY ===== */
+      .quick-row { display: flex; flex-direction: column; gap: .7rem; margin: 1.1rem 0 1.4rem; }
+      .em-entry { display: flex; align-items: center; gap: .8rem; width: 100%; text-align: left; font-family: inherit; cursor: pointer; background: #fff1f2; border: 1px solid #fecdd3; border-radius: var(--radius-lg); padding: .95rem 1.2rem; color: #9f1239; -webkit-tap-highlight-color: transparent; }
+      .em-entry .em-ico { font-size: 1.5rem; flex: none; }
+      .em-entry b { flex: 1; font-size: .98rem; line-height: 1.7; }
+      .em-entry b span { font-family: 'Space Grotesk', sans-serif; margin-left: .35rem; }
+      .em-entry .em-go { font-weight: 700; font-size: .9rem; white-space: nowrap; }
+      .em-call { display: flex; gap: .6rem; margin-bottom: .8rem; }
+      .em-big { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-decoration: none; border-radius: 18px; padding: 1rem .5rem; color: #fff; text-align: center; line-height: 1.5; }
+      .em-big b { font-family: 'Space Grotesk', sans-serif; font-size: 2.1rem; line-height: 1.2; }
+      .em-big small { font-size: .8rem; opacity: .95; }
+      .em-big.police { background: linear-gradient(135deg, #2563eb, #4f46e5); }
+      .em-big.amb { background: linear-gradient(135deg, #e11d48, #db2777); }
+      .em-h { font-weight: 700; font-size: 1rem; margin-bottom: .4rem; line-height: 1.7; }
+      .em-row { display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: .7rem 0; border-top: 1px dashed var(--border-glass); }
+      .em-h + .em-row { border-top: 0; }
+      .em-lab { font-size: .78rem; color: var(--text-muted); line-height: 1.6; }
+      .em-val { font-size: .95rem; line-height: 1.6; overflow-wrap: anywhere; }
+      .em-act { flex: none; text-decoration: none; border: 1px solid var(--border-glass); background: #fff; border-radius: 12px; padding: .5rem .8rem; font-weight: 600; font-size: .85rem; color: var(--cyan); white-space: nowrap; }
+      .em-fld { padding: .45rem 0; }
+      .em-fld .em-lab { margin-bottom: .25rem; }
+      .em-fld .em-line { display: flex; gap: .5rem; align-items: center; }
+      .em-note { font-size: .78rem; color: var(--text-muted); line-height: 1.7; margin-top: .4rem; }
       /* ===== CHECKLIST ===== */
-      .ck-entry { display: flex; align-items: center; gap: .8rem; width: 100%; text-align: left; font-family: inherit; cursor: pointer; background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: var(--radius-lg); padding: 1.25rem 1.2rem; box-shadow: 0 10px 28px rgba(15,23,42,.06); margin: 1.1rem 0 1.4rem; color: var(--text-main); -webkit-tap-highlight-color: transparent; }
+      .ck-entry { display: flex; align-items: center; gap: .8rem; width: 100%; text-align: left; font-family: inherit; cursor: pointer; background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: var(--radius-lg); padding: 1.25rem 1.2rem; box-shadow: 0 10px 28px rgba(15,23,42,.06); margin: 0; color: var(--text-main); -webkit-tap-highlight-color: transparent; }
       .ck-entry .ck-ico { font-size: 1.7rem; flex: none; }
       .ck-entry .ck-mid { flex: 1; min-width: 0; }
       .ck-entry b { display: block; font-size: 1rem; line-height: 1.7; }
@@ -1666,8 +1689,16 @@
   </header>
 
   <main class="container">
+    <!-- QUICK ACCESS: checklist above Visit Japan Web -->
+    <div class="quick-row">
+      <button class="ck-entry" id="ckEntry" type="button">
+        <span class="ck-ico">✅</span>
+        <span class="ck-mid"><b>បញ្ជីពិនិត្យមុនចេញដំណើរ</b><small id="ckEntryTxt">កុំភ្លេចអ្វីសំខាន់ៗ</small><div class="ck-bar"><i id="ckEntryBar"></i></div></span>
+        <span class="ck-go">បើក ›</span>
+      </button>
+    </div>
+
     <!-- VISIT JAPAN WEB -->
-    <div class="section-head"><h2>🛂 អន្តោប្រវេសន៍ និងគយ (Visit Japan Web)</h2></div>
     <a class="vjw-card" id="vjwLink" href="https://www.vjw.digital.go.jp/main/#/vjwplo001" target="_blank" rel="noopener noreferrer">
       <span class="vjw-ico">🛂</span>
       <span class="vjw-txt">
@@ -1678,12 +1709,14 @@
       <span class="vjw-go">បើក ↗</span>
     </a>
 
-    <!-- CHECKLIST ENTRY (opens its own page, keeps Home tidy) -->
-    <button class="ck-entry" id="ckEntry" type="button">
-      <span class="ck-ico">✅</span>
-      <span class="ck-mid"><b>បញ្ជីពិនិត្យមុនចេញដំណើរ</b><small id="ckEntryTxt">កុំភ្លេចអ្វីសំខាន់ៗ</small><div class="ck-bar"><i id="ckEntryBar"></i></div></span>
-      <span class="ck-go">បើក ›</span>
-    </button>
+    <!-- EMERGENCY QUICK ACCESS -->
+    <div class="quick-row">
+      <button class="em-entry" id="emEntry" type="button">
+        <span class="em-ico">🚨</span>
+        <b>ព័ត៌មានបន្ទាន់ <span>110 • 119</span></b>
+        <span class="em-go">បើក ›</span>
+      </button>
+    </div>
 
     <!-- OVERVIEW BENTO -->
     <div class="section-head">
@@ -2043,6 +2076,44 @@
         </div>
       </div>
       <div id="ckList"></div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="tab-emergency">
+    <div class="app-wrap">
+      <button class="btn ck-back" id="emBack" type="button">← ត្រឡប់ទៅទំព័រដើម</button>
+      <h2 class="app-title">🚨 ព័ត៌មានបន្ទាន់</h2>
+      <p class="app-sub">ទុកព័ត៌មានសំខាន់ៗនៅកន្លែងតែមួយ កុំចាំបាច់រកក្នុងអ៊ីមែល ឬរូបថត។ ចុច 📞 ដើម្បីហៅភ្លាមៗ។</p>
+
+      <div class="panel-card">
+        <div class="em-h">🇯🇵 លេខបន្ទាន់នៅជប៉ុន</div>
+        <div class="em-call">
+          <a class="em-big police" href="tel:110"><b>110</b><small>ប៉ូលិស</small></a>
+          <a class="em-big amb" href="tel:119"><b>119</b><small>រថយន្តសង្គ្រោះ / អគ្គិភ័យ</small></a>
+        </div>
+        <div class="em-row">
+          <div><div class="em-lab">Japan Visitor Hotline (JNTO) • ២៤ម៉ោង • អង់គ្លេស ចិន កូរ៉េ</div><div class="em-val">+81-50-3816-2787</div></div>
+          <a class="em-act" href="tel:+815038162787">📞 ហៅ</a>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="em-h">🇰🇭 ស្ថានទូតកម្ពុជា ប្រចាំជប៉ុន</div>
+        <div class="em-row">
+          <div><div class="em-lab">អាសយដ្ឋាន (Tokyo)</div><div class="em-val">8-6-9 Akasaka, Minato-ku, Tokyo 107-0052</div></div>
+          <a class="em-act" href="https://www.google.com/maps/search/?api=1&query=Royal+Embassy+of+Cambodia+8-6-9+Akasaka+Minato-ku+Tokyo" target="_blank" rel="noopener noreferrer">📍 ផែនទី</a>
+        </div>
+        <div class="em-row">
+          <div><div class="em-lab">ទូរស័ព្ទ</div><div class="em-val">+81-3-5412-8521</div></div>
+          <a class="em-act" href="tel:+81354128521">📞 ហៅ</a>
+        </div>
+        <div class="em-row">
+          <div><div class="em-lab">កុងស៊ុលកិត្តិយស Sapporo</div><div class="em-val">11 Kita 4-jo Nishi, Chuo-ku, Sapporo<br>011-231-3511</div></div>
+          <a class="em-act" href="tel:0112313511">📞 ហៅ</a>
+        </div>
+        <div class="em-note">ពិនិត្យលេខបន្ទាន់ និងម៉ោងធ្វើការនៅ cambodianembassy.jp មុនចេញដំណើរ។</div>
+      </div>
+
     </div>
   </div>
 
@@ -3146,7 +3217,7 @@
     function showTab(name, push) {
       if (!document.getElementById("tab-" + name)) name = "home";
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + name));
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === (name === "checklist" ? "home" : name)));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === (name === "checklist" || name === "emergency" ? "home" : name)));
       if (push !== false) { try { history.replaceState(null, "", "#" + name); } catch (e) {} }
       window.scrollTo(0, 0);
       if (name === "itinerary") { syncControlsHeight(); observeSections(); }
@@ -3276,6 +3347,13 @@
       ckUpdate();
     });
     ckBuild();
+
+    // Emergency page contains fixed public emergency contacts only.
+    document.getElementById("emEntry").addEventListener("click", () => showTab("emergency"));
+    document.getElementById("emBack").addEventListener("click", () => {
+      showTab("home");
+      const en = document.getElementById("emEntry"); if (en) en.scrollIntoView({ block: "center" });
+    });
 
     // =====================================================
     //  RECOMMENDED iOS APPS (Home)
