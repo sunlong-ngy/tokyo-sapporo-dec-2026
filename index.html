@@ -1752,7 +1752,166 @@
           .orb { animation: none; will-change: auto; filter: blur(60px); }
       }
       html.page-hidden *, html.page-hidden *::before, html.page-hidden *::after { animation-play-state: paused !important; }
-  </style>
+  
+      /* Keep seconds + AM/PM on the same gradient as the main HH:MM text.
+         Apply the gradient directly because iPhone Safari does not reliably
+         paint the parent's background-clip on nested small elements. */
+      .dc-time small {
+          background: linear-gradient(135deg, var(--c1), var(--c2));
+          -webkit-background-clip: text;
+          background-clip: text;
+          color: transparent !important;
+          -webkit-text-fill-color: transparent !important;
+          opacity: .8;
+          display: inline-block;
+          white-space: nowrap;
+          font-size: .48em;
+          vertical-align: baseline;
+      }
+      @media (max-width: 400px) {
+          .dc-time { font-size: clamp(1.45rem, 7.4vw, 1.85rem); }
+          .dc-time small { font-size: .43em; margin-left: .08em; }
+      }
+
+      /* Minimal editorial departure countdown */
+      .countdown-panel {
+          width: min(100%, 430px);
+          margin: .05rem auto 1.55rem;
+          padding: .85rem 0 .95rem;
+          text-align: center;
+          background: transparent;
+          border: 0;
+          border-radius: 0;
+          box-shadow: none;
+          backdrop-filter: none;
+          -webkit-backdrop-filter: none;
+      }
+      .countdown-heading {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: .3rem;
+          padding: 0 0 .8rem;
+          border: 0;
+      }
+      .countdown-kicker {
+          color: var(--cyan);
+          font-family: 'Kantumruy Pro', sans-serif;
+          font-size: .88rem;
+          line-height: 1.45;
+          font-weight: 700;
+          letter-spacing: .01em;
+      }
+      .countdown-date {
+          color: var(--text-muted);
+          font-family: 'Kantumruy Pro', sans-serif;
+          font-size: .76rem;
+          font-weight: 500;
+          letter-spacing: .015em;
+          white-space: nowrap;
+      }
+      #countdown.countdown-grid {
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0,1fr));
+          width: 100%; max-width: none; gap: 0; margin: 0;
+          padding: .85rem 0 0;
+          border-top: 1px solid var(--border-glass);
+      }
+      #countdown .cd-box {
+          min-width: 0; padding: .05rem .2rem .05rem; text-align: center;
+          background: transparent; border: 0; border-radius: 0; box-shadow: none;
+          backdrop-filter: none; -webkit-backdrop-filter: none;
+      }
+      #countdown .cd-box + .cd-box { border-left: 1px solid var(--border-glass); }
+      #countdown .cd-num {
+          display: flex; justify-content: center; align-items: center;
+          min-height: 1.18em;
+          color: #0891b2;
+          background: linear-gradient(115deg, #0891b2 0%, #2563eb 55%, #7c3aed 100%);
+          -webkit-background-clip: text; background-clip: text;
+          -webkit-text-fill-color: transparent;
+          font: 700 clamp(1.85rem, 6vw, 2.35rem)/1.15 'Kantumruy Pro', sans-serif;
+          letter-spacing: -.025em;
+          font-variant-numeric: tabular-nums;
+          white-space: nowrap;
+      }
+      #countdown .cd-digit-window {
+          display: inline-block; position: relative; overflow: hidden;
+          height: 1.18em; min-width: .58em; vertical-align: top;
+          -webkit-text-fill-color: currentColor;
+      }
+      #countdown .cd-digit-track {
+          display: flex; flex-direction: column; height: 2.36em;
+          transform: translateY(0); will-change: transform;
+      }
+      #countdown .cd-digit-track.roll { animation: cdDigitRoll .42s cubic-bezier(.22,.72,.2,1) forwards; }
+      #countdown .cd-digit-face {
+          display: flex; align-items: center; justify-content: center;
+          height: 1.18em; flex: 0 0 1.18em;
+          opacity: 1;
+      }
+      #countdown .cd-digit-face.next { opacity: .15; }
+      #countdown .cd-digit-track.roll .cd-digit-face:first-child { animation: cdDigitFadeOut .42s ease-in forwards; }
+      #countdown .cd-digit-track.roll .cd-digit-face.next { animation: cdDigitFadeIn .42s ease-out forwards; }
+      @keyframes cdDigitRoll {
+          0% { transform: translateY(0); }
+          100% { transform: translateY(-50%); }
+      }
+      @keyframes cdDigitFadeOut { from { opacity: 1; } to { opacity: 0; } }
+      @keyframes cdDigitFadeIn { from { opacity: .12; } to { opacity: 1; } }
+      #countdown .cd-label {
+          margin-top: .42rem; color: var(--text-muted);
+          font-family: 'Kantumruy Pro', sans-serif;
+          font-size: .7rem; font-weight: 600; letter-spacing: 0;
+      }
+      @media (max-width: 400px) {
+          .countdown-panel { padding: .65rem 0 .8rem; margin-bottom: 1.25rem; }
+          .countdown-kicker { font-size: .82rem; }
+          .countdown-date { font-size: .7rem; }
+          #countdown.countdown-grid { padding-top: .72rem; }
+          #countdown .cd-num { font-size: clamp(1.65rem, 7vw, 1.95rem); }
+          #countdown .cd-digit-window { min-width: .54em; }
+          #countdown .cd-label { font-size: .65rem; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+          #countdown .cd-digit-track.roll { animation: none; transform: translateY(-50%); }
+      }
+
+      /* Countdown: refined blue palette */
+      #countdown .cd-num {
+          color: #1d4ed8 !important;
+          background: none !important;
+          -webkit-text-fill-color: currentColor !important;
+          font-family: 'Space Grotesk', 'Kantumruy Pro', sans-serif !important;
+          font-weight: 600 !important;
+          letter-spacing: -.03em !important;
+          text-shadow: none;
+      }
+      #countdown .cd-digit-face,
+      #countdown .cd-digit-face.next {
+          color: #1d4ed8 !important;
+          background-image: linear-gradient(180deg, #1e40af 0%, #2563eb 55%, #38bdf8 130%) !important;
+          background-size: 100% 100%;
+          background-repeat: no-repeat;
+          -webkit-background-clip: text;
+          background-clip: text;
+          -webkit-text-fill-color: transparent !important;
+      }
+      .countdown-kicker {
+          font-weight: 700;
+          background: linear-gradient(100deg, #1e3a8a 0%, #0369a1 100%);
+          background-size: 100% auto;
+          -webkit-background-clip: text;
+          background-clip: text;
+          color: transparent;
+          -webkit-text-fill-color: transparent;
+      }
+      .countdown-date { color: #64748b; font-weight: 500; }
+      #countdown .cd-label { color: #64748b; font-weight: 500; }
+      #countdown.countdown-grid { border-top-color: rgba(37, 99, 235, .18); }
+      #countdown .cd-box + .cd-box { border-left-color: rgba(37, 99, 235, .14); }
+</style>
 <script>
   /* Disable zoom: iOS pinch/gesture, trackpad pinch (ctrl+wheel) and ctrl/cmd +, -, 0 */
   (function () {
@@ -1804,12 +1963,18 @@
     </div>
 
     <!-- Live Countdown -->
-    <div class="countdown-grid" id="countdown">
-      <div class="cd-box"><div class="cd-num" id="cdDays">--</div><div class="cd-label">ថ្ងៃ</div></div>
-      <div class="cd-box"><div class="cd-num" id="cdHours">--</div><div class="cd-label">ម៉ោង</div></div>
-      <div class="cd-box"><div class="cd-num" id="cdMins">--</div><div class="cd-label">នាទី</div></div>
-      <div class="cd-box"><div class="cd-num" id="cdSecs">--</div><div class="cd-label">វិនាទី</div></div>
-    </div>
+    <section class="countdown-panel" id="countdownPanel" aria-label="រាប់ថយក្រោយមុនថ្ងៃចេញដំណើរ">
+      <div class="countdown-heading">
+        <span class="countdown-kicker">រាប់ថយក្រោយដល់ថ្ងៃចេញដំណើរ</span>
+        <span class="countdown-date">១១ ធ្នូ ២០២៦ · 00:25</span>
+      </div>
+      <div class="countdown-grid" id="countdown">
+        <div class="cd-box"><div class="cd-num" id="cdDays">--</div><div class="cd-label">ថ្ងៃ</div></div>
+        <div class="cd-box"><div class="cd-num" id="cdHours">--</div><div class="cd-label">ម៉ោង</div></div>
+        <div class="cd-box"><div class="cd-num" id="cdMins">--</div><div class="cd-label">នាទី</div></div>
+        <div class="cd-box"><div class="cd-num" id="cdSecs">--</div><div class="cd-label">វិនាទី</div></div>
+      </div>
+    </section>
 
     <div class="route-strip">
       <span class="route-chip rc-flight"><i class="rc-i">✈️</i> <b class="rc-t rc-mo">ជើងហោះហើរ</b><span class="rc-d"><b class="ap">KTI</b> <i class="ar">⇄</i> <b class="ap">PEK</b> <i class="ar">⇄</i> <b class="ap">HND</b> <i class="ar">⇄</i> <b class="ap">CTS</b></span></span>
@@ -3036,19 +3201,54 @@
 
     // Live Countdown to Dec 11, 2026 00:25 AM (UTC+7 Phnom Penh)
     const targetTime = new Date("2026-12-11T00:25:00+07:00").getTime();
+    function renderRollingDigits(el, value) {
+      const next = String(value).padStart(2, "0");
+      const old = el.dataset.value || "";
+      if (!old) {
+        el.innerHTML = Array.from(next, digit => `<span class="cd-digit-window"><span class="cd-digit-track"><span class="cd-digit-face">${digit}</span></span></span>`).join("");
+        el.dataset.value = next;
+        return;
+      }
+      if (old === next) return;
+      const oldChars = Array.from(old), newChars = Array.from(next);
+      el.innerHTML = newChars.map((digit, index) => {
+        const previous = oldChars[index] ?? "";
+        if (previous === digit) return `<span class="cd-digit-window"><span class="cd-digit-track"><span class="cd-digit-face">${digit}</span></span></span>`;
+        return `<span class="cd-digit-window"><span class="cd-digit-track roll"><span class="cd-digit-face">${previous}</span><span class="cd-digit-face next">${digit}</span></span></span>`;
+      }).join("");
+      el.dataset.value = next;
+      el.querySelectorAll(".cd-digit-track.roll").forEach(track => {
+        track.addEventListener("animationend", () => {
+          const finalDigit = track.querySelector(".cd-digit-face.next").textContent;
+          const face = document.createElement("span");
+          face.className = "cd-digit-face";
+          face.textContent = finalDigit;
+          track.classList.remove("roll");
+          track.replaceChildren(face);
+        }, { once: true });
+      });
+    }
+    let countdownInterval;
     function updateCountdown() {
+      // Hide the whole countdown panel (heading, date and timer) once time is up
+      if (targetTime - Date.now() <= 0) {
+        const panel = document.getElementById("countdownPanel");
+        if (panel) panel.style.display = "none";
+        clearInterval(countdownInterval);
+        return;
+      }
       const diff = Math.max(0, targetTime - Date.now());
       const d = Math.floor(diff / (1000 * 60 * 60 * 24));
       const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
       const m = Math.floor((diff / (1000 * 60)) % 60);
       const s = Math.floor((diff / 1000) % 60);
-      document.getElementById("cdDays").textContent = String(d).padStart(2, "0");
-      document.getElementById("cdHours").textContent = String(h).padStart(2, "0");
-      document.getElementById("cdMins").textContent = String(m).padStart(2, "0");
-      document.getElementById("cdSecs").textContent = String(s).padStart(2, "0");
+      [["cdDays", d], ["cdHours", h], ["cdMins", m], ["cdSecs", s]].forEach(([id, value]) => {
+        const el = document.getElementById(id);
+        if (el) renderRollingDigits(el, value);
+      });
     }
+    countdownInterval = setInterval(updateCountdown, 1000);
     updateCountdown();
-    setInterval(updateCountdown, 1000);
 
     // Top Scroll Progress Bar
     window.addEventListener("scroll", () => {
@@ -5193,7 +5393,7 @@ psRender("all");
     ].map(function (z) { return { t: document.getElementById(z.t), s: document.getElementById(z.s), a: document.getElementById(z.a), d: document.getElementById(z.d), off: z.off }; });
     var DAYS = ["អាទិត្យ", "ច័ន្ទ", "អង្គារ", "ពុធ", "ព្រហស្បតិ៍", "សុក្រ", "សៅរ៍"],
         MON = ["មករា", "កុម្ភៈ", "មីនា", "មេសា", "ឧសភា", "មិថុនា", "កក្កដា", "សីហា", "កញ្ញា", "តុលា", "វិច្ឆិកា", "ធ្នូ"];
-    var kmNum = function (n) { return String(n).replace(/\d/g, function (c) { return "០១២៣៤៥៦៧៨៩"[c]; }); };
+    var kmNum = function (n) { return String(n).replace(/\d/g, function (c) { return "០១២៣៤៥៦៧៨៩"[c]; }); }; // Khmer date numerals only
     var p2 = function (n) { return (n < 10 ? "0" : "") + n; };
     function tick() {
       var now = Date.now();
@@ -5201,7 +5401,7 @@ psRender("all");
         if (!z.t) return;
         var d = new Date(now + z.off * 3600000);   // getUTC* = wall-clock time in that zone
         var h = d.getUTCHours();
-        z.t.textContent = (h % 12 || 12) + ":" + p2(d.getUTCMinutes());   // 12-hour clock
+        z.t.textContent = (h % 12 || 12) + ":" + p2(d.getUTCMinutes());   // 12-hour clock in English numerals
         z.a.textContent = h < 12 ? "AM" : "PM";
         z.s.textContent = ":" + p2(d.getUTCSeconds());
         z.d.textContent = "ថ្ងៃ" + DAYS[d.getUTCDay()] + " ទី" + kmNum(d.getUTCDate()) + " " + MON[d.getUTCMonth()];
