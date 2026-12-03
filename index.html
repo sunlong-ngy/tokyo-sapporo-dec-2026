@@ -1472,12 +1472,12 @@
 
 /* ===== MAP TAB ===== */
 #tab-map .app-title{margin-bottom:14px}
-.mp-chips{display:flex;gap:.5rem;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.mp-chips{position:sticky;top:var(--tabbar-h,64px);z-index:80;margin:0 -1.15rem;padding:2px 1.15rem 8px!important;background:transparent;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);display:flex;gap:.5rem;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .mp-chips::-webkit-scrollbar{display:none}
 .mp-chip{flex:none;display:flex;align-items:center;gap:.35rem;padding:.45rem .8rem;border-radius:999px;border:1px solid var(--border-glass);background:#fff;color:var(--text-main);font-family:inherit;font-size:.84rem;font-weight:600;cursor:pointer;box-shadow:0 4px 14px rgba(15,23,42,.06);-webkit-tap-highlight-color:transparent}
 .mp-chip small{font-weight:500;opacity:.75}
 .mp-chip.on{background:linear-gradient(135deg,var(--cyan),var(--violet));color:#fff;border-color:transparent;box-shadow:0 8px 20px rgba(2,132,199,.3)}
-.mp-box{position:relative;height:clamp(320px,56vh,620px);border-radius:var(--radius-lg);overflow:hidden;border:1px solid var(--border-glass);box-shadow:0 10px 30px rgba(15,23,42,.12);background:#e2e8f0}
+.mp-box{position:relative;z-index:0;margin-top:14px;isolation:isolate;height:clamp(320px,56vh,620px);border-radius:var(--radius-lg);overflow:hidden;border:1px solid var(--border-glass);box-shadow:0 10px 30px rgba(15,23,42,.12);background:#e2e8f0}
 #mpMap{position:absolute;inset:0}
 .mp-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:1rem;color:var(--text-muted);z-index:500;background:#e2e8f0}
 .mp-pin{width:28px;height:28px;border-radius:50%;color:#fff;font:700 13px/28px 'Space Grotesk',sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.35)}
@@ -3027,7 +3027,7 @@
           { time: "05:30 PM", cat: "spot", tag: "ផ្សារទំនើប", title: "OK Store Nihonbashi-Hisamatsucho Store", img: IMG.supermarket, map: "OK Store Nihonbashi-Hisamatsucho Store" },
           { time: "07:30 PM", cat: "spot", tag: "ទស្សនា", title: "ប៉មតូក្យូ (Tokyo Tower)", wiki: "Tokyo_Tower", desc: "ថតរូបជាមួយភ្លើងពណ៌ពេលរាត្រីដ៏ស្រស់ស្អាតនៃប៉ម Tokyo Tower និងឧទ្យាន Shiba Park។", img: IMG.tokyoTower, map: "Tokyo Tower" },
           { time: "08:30 PM", cat: "spot", tag: "ទស្សនា", title: "អាសាគូសា (Asakusa)", wiki: "Sensō-ji", desc: "ដើរលេងវត្ត Sensō-ji និងខ្លោងទ្វារ Kaminarimon ពេលយប់ជាមួយភ្លើងបំភ្លឺដ៏ស្រស់ស្អាត និងមនុស្សតិចជាងពេលថ្ងៃ។", img: IMG.sensoji, map: "Senso-ji Temple Asakusa" },
-          { time: "10:00 PM", cat: "move", tag: "ត្រឡប់សណ្ឋាគារ", title: "មកដល់សណ្ឋាគារ (Arrived Hotel)", desc: "ត្រឡប់មកដល់ Toyoko Inn Tokyo Nihombashi Ningyocho សម្រាកសម្រាប់ថ្ងៃបន្ទាប់។", img: IMG.hotelLobby }
+          { time: "10:00 PM", cat: "move", tag: "ត្រឡប់សណ្ឋាគារ", title: "មកដល់សណ្ឋាគារ", desc: "ត្រឡប់មកដល់ Toyoko Inn Tokyo Nihombashi Ningyocho សម្រាកសម្រាប់ថ្ងៃបន្ទាប់។", img: IMG.hotelLobby }
         ]
       },
       {
@@ -6031,7 +6031,8 @@ psRender("all");
 <script>
 (function () {
   "use strict";
-  var PTS = {"1": [["02:25 PM", 35.5494, 139.7798], ["04:00 PM", 35.6898, 139.816], ["05:00 PM", 35.6595, 139.7005], ["06:00 PM", 35.66, 139.701], ["07:30 PM", 35.674, 139.6005], ["08:00 PM", 35.6899, 139.8138]], "2": [["08:00 AM", 35.6812, 139.7671], ["10:30 AM", 35.5011, 138.8017], ["11:45 AM", 35.488, 138.803], ["01:00 PM", 35.46, 138.8365], ["02:30 PM", 35.497, 138.769], ["03:20 PM", 35.5183, 138.7679], ["07:45 PM", 35.6806, 139.768], ["07:00 AM", 35.6898, 139.816]], "3": [["12:45 PM", 42.7752, 141.6923], ["03:00 PM", 43.0553, 141.3537], ["04:00 PM", 43.0551, 141.3535], ["05:30 PM", 43.0555, 141.3525], ["07:00 PM", 43.0527, 141.353], ["08:00 AM", 35.6898, 139.816], ["11:15 AM", 35.5494, 139.7798]], "4": [["07:40 AM", 43.0687, 141.3508], ["10:30 AM", 43.7681, 142.4811], ["01:00 PM", 43.587, 142.4625], ["01:50 PM", 43.4947, 142.6108], ["02:20 PM", 43.338, 142.384], ["03:10 PM", 43.3376, 142.3779], ["06:30 PM", 43.0545, 141.354], ["07:00 AM", 43.0553, 141.3537]], "5": [["09:10 AM", 43.146, 141.0948], ["09:40 AM", 43.1989, 140.9946], ["11:30 AM", 43.1912, 140.9937], ["01:00 PM", 43.1905, 140.994], ["02:30 PM", 43.1626, 140.9815], ["06:30 PM", 43.068, 141.352], ["07:30 AM", 43.0553, 141.3537]], "6": [["09:40 AM", 43.0611, 141.3564], ["10:30 AM", 43.057, 141.3608], ["12:05 PM", 43.0575, 141.352], ["01:20 PM", 43.0625, 141.3537], ["01:50 PM", 43.0642, 141.3469], ["03:00 PM", 43.0525, 141.3532], ["06:00 PM", 43.0545, 141.3538], ["09:00 AM", 43.0553, 141.3537], ["09:30 AM", 43.0525, 141.3532]], "7": [["08:10 AM", 43.0687, 141.3508], ["10:10 AM", 42.5883, 140.8517], ["12:10 PM", 42.564, 140.873], ["01:00 PM", 42.5458, 140.8688], ["03:00 PM", 42.4934, 141.146], ["07:00 PM", 43.0545, 141.353], ["07:10 AM", 43.0525, 141.3532]], "8": [["12:20 PM", 42.7752, 141.6923], ["02:00 PM", 35.5494, 139.7798], ["03:00 PM", 35.685, 139.783], ["04:30 PM", 35.683, 139.785], ["05:30 PM", 35.6853, 139.7836], ["07:30 PM", 35.6586, 139.7454], ["08:30 PM", 35.7148, 139.7967], ["07:20 AM", 43.0525, 141.3532]], "9": [["09:20 AM", 35.5494, 139.7798], ["08:20 AM", 35.685, 139.783]]};
+  var PTS = {"1": [["02:25 PM", 35.5494, 139.7798], ["04:00 PM", 35.6898, 139.816], ["05:00 PM", 35.6595, 139.7005], ["06:00 PM", 35.66, 139.701], ["07:30 PM", 35.674, 139.6005], ["08:00 PM", 35.6899, 139.8138]], "2": [["08:00 AM", 35.6812, 139.7671], ["10:30 AM", 35.5011, 138.8017], ["11:45 AM", 35.488, 138.803], ["01:00 PM", 35.46, 138.8365], ["02:30 PM", 35.497, 138.769], ["03:20 PM", 35.5183, 138.7679], ["07:45 PM", 35.6806, 139.768], ["07:00 AM", 35.6898, 139.816]], "3": [["12:45 PM", 42.7752, 141.6923], ["03:00 PM", 43.0553, 141.3537], ["04:00 PM", 43.0551, 141.3535], ["05:30 PM", 43.0555, 141.3525], ["07:00 PM", 43.0527, 141.353], ["08:00 AM", 35.6898, 139.816], ["11:15 AM", 35.5494, 139.7798]], "4": [["07:40 AM", 43.0687, 141.3508], ["10:30 AM", 43.7681, 142.4811], ["01:00 PM", 43.587, 142.4625], ["01:50 PM", 43.4947, 142.6108], ["02:20 PM", 43.338, 142.384], ["03:10 PM", 43.3376, 142.3779], ["06:30 PM", 43.0545, 141.354], ["07:00 AM", 43.0553, 141.3537]], "5": [["09:10 AM", 43.146, 141.0948], ["09:40 AM", 43.1989, 140.9946], ["11:30 AM", 43.1912, 140.9937], ["01:00 PM", 43.1905, 140.994], ["02:30 PM", 43.1626, 140.9815], ["06:30 PM", 43.068, 141.352], ["07:30 AM", 43.0553, 141.3537]], "6": [["09:40 AM", 43.0611, 141.3564], ["10:30 AM", 43.057, 141.3608], ["12:05 PM", 43.0575, 141.352], ["01:20 PM", 43.0625, 141.3537], ["01:50 PM", 43.0642, 141.3469], ["03:00 PM", 43.0525, 141.3532], ["06:00 PM", 43.0545, 141.3538], ["09:00 AM", 43.0553, 141.3537], ["09:30 AM", 43.0525, 141.3532]], "7": [["08:10 AM", 43.0687, 141.3508], ["10:10 AM", 42.5883, 140.8517], ["12:10 PM", 42.564, 140.873], ["01:00 PM", 42.5458, 140.8688], ["03:00 PM", 42.4934, 141.146], ["07:00 PM", 43.0545, 141.353], ["07:10 AM", 43.0525, 141.3532]], "8": [["12:20 PM", 42.7752, 141.6923], ["02:00 PM", 35.5494, 139.7798], ["03:00 PM", 35.685, 139.783], ["04:30 PM", 35.683, 139.785], ["05:30 PM", 35.6853, 139.7836], ["07:30 PM", 35.6586, 139.7454], ["08:30 PM", 35.7148, 139.7967], ["07:20 AM", 43.0525, 141.3532], ["10:00 PM", 35.685, 139.783]], "9": [["09:20 AM", 35.5494, 139.7798], ["08:20 AM", 35.685, 139.783]]};
+  var HOTEL = { 1: ["9STAY Kikukawa", 35.6898, 139.8160], 2: ["9STAY Kikukawa", 35.6898, 139.8160], 3: ["hotel androoms Sapporo Susukino", 43.0553, 141.3537], 4: ["hotel androoms Sapporo Susukino", 43.0553, 141.3537], 5: ["hotel androoms Sapporo Susukino", 43.0553, 141.3537], 6: ["Holiday Inn Express Sapporo Susukino", 43.0525, 141.3532], 7: ["Holiday Inn Express Sapporo Susukino", 43.0525, 141.3532] };
   var COL = ["#0284c7", "#7c3aed", "#db2777", "#059669", "#d97706", "#e11d48", "#0891b2", "#4f46e5", "#65a30d"];
   var map = null, layer = null, sel = 0, built = false, loading = false, markers = [];
   var esc = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
@@ -6040,8 +6041,10 @@ psRender("all");
     if (!d) return out;
     (d.events || []).forEach(function (ev) {
       var p = (PTS[day] || []).filter(function (q) { return q[0] === ev.time; })[0];
-      if (p) out.push({ day: day, time: ev.time, title: ev.title, ll: [p[1], p[2]] });
+      if (p) out.push({ day: day, time: ev.time, title: ev.title + (day === 8 && ev.time === "10:00 PM" ? " Toyoko Inn Tokyo Nihombashi Ningyocho" : ""), ll: [p[1], p[2]] });
     });
+    var hb = HOTEL[day];   /* end of day: back to that night's hotel (day 8 already ends with "Arrived Hotel") */
+    if (hb) out.push({ day: day, time: "ចុងថ្ងៃ", title: "ត្រឡប់ទៅសណ្ឋាគារវិញ " + hb[0], ll: [hb[1], hb[2]] });
     return out;
   }
   function kmBetween(a, b) {
