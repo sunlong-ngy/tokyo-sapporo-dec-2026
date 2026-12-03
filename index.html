@@ -5811,12 +5811,14 @@ psRender("all");
     for (var i = 0; i < H.length; i++) { if (H[i] >= now.slice(0, 13) + ":00") { ni = i; break; } ni = i; }
     return { ni: ni, ti: ti < 0 ? 0 : ti, off: off };
   }
+  /* "HH:MM" -> 12-hour clock with Khmer period of day, e.g. 8:00 ព្រឹក */
+  function kp(t) { var h = +t.slice(11, 13), m = t.slice(14, 16); return (h % 12 || 12) + ":" + m + " " + (h < 5 ? "យប់" : h < 12 ? "ព្រឹក" : h < 18 ? "ថ្ងៃ" : h < 20 ? "ល្ងាច" : "យប់"); }
   function summary(d, x) {
     var H = d.hourly, cur = d.current, out = [], N = { snow: "ព្រិលធ្លាក់", rain: "ភ្លៀង", storm: "ផ្គរលាន់" }, I = { snow: "❄️", rain: "🌧️", storm: "⛈️" }, j, w = wet(cur.weather_code), fl = cur.apparent_temperature;
     var kd = function (c) { return info(c)[1] === "clear" || info(c)[1] === "partly" || info(c)[1] === "cloudy" || info(c)[1] === "fog" ? "rain" : info(c)[1]; };
-    if (w) { for (j = x.ni + 1; j < x.ni + 25 && j < H.time.length && wet(H.weather_code[j]); j++); var k = kd(cur.weather_code); out.push(I[k] + " កំពុងមាន" + N[k] + (j < x.ni + 25 ? " · ឈប់ប្រហែលម៉ោង " + H.time[j].slice(11, 16) : " · បន្តរហូត ២៤ម៉ោងទៅមុខ")); }
+    if (w) { for (j = x.ni + 1; j < x.ni + 25 && j < H.time.length && wet(H.weather_code[j]); j++); var k = kd(cur.weather_code); out.push(I[k] + " កំពុងមាន" + N[k] + (j < x.ni + 25 ? " · ឈប់ប្រហែលម៉ោង " + kp(H.time[j]) : " · បន្តរហូត ២៤ម៉ោងទៅមុខ")); }
     else { for (j = x.ni + 1; j < x.ni + 25 && j < H.time.length; j++) if (wet(H.weather_code[j]) || (H.precipitation_probability[j] || 0) >= 60) break;
-      if (j < x.ni + 25 && j < H.time.length) { var k2 = kd(H.weather_code[j]); w = true; out.push(I[k2] + " នឹងមាន" + N[k2] + "ប្រហែលម៉ោង " + H.time[j].slice(11, 16)); } else out.push("✅ គ្មានភ្លៀង ឬព្រិលក្នុង ២៤ម៉ោងទៅមុខ"); }
+      if (j < x.ni + 25 && j < H.time.length) { var k2 = kd(H.weather_code[j]); w = true; out.push(I[k2] + " នឹងមាន" + N[k2] + "ប្រហែលម៉ោង " + kp(H.time[j])); } else out.push("✅ គ្មានភ្លៀង ឬព្រិលក្នុង ២៤ម៉ោងទៅមុខ"); }
     out.push(fl <= 0 ? "🧥 ត្រជាក់ខ្លាំង! អាវរងាក្រាស់ ស្រោមដៃ មួក និងកន្សែងក" : fl <= 7 ? "🧥 ត្រជាក់ — អាវរងាក្រាស់ និងអាវក្នុងកក់ក្តៅ" : fl <= 14 ? "🧣 ត្រជាក់បន្តិច — ពាក់អាវក្រៅ" : fl <= 22 ? "👕 សមរម្យ — អាវដៃវែងស្តើង" : "😎 កក់ក្តៅ — ស្លៀកស្រាលៗ");
     if (w) out.push(info(cur.weather_code)[1] === "snow" || fl < 5 ? "🥾 ស្បែកជើងកាន់ទឹក មិនរអិល" : "☂️ កុំភ្លេចយកឆ័ត្រ");
     return out;
@@ -5890,7 +5892,7 @@ psRender("all");
     var from = prevT == null ? to - 6 : prevT; prevT = to; if (REDUCE || from === to) return; var t0 = performance.now();
     (function s(t) { var k = 1 - Math.pow(1 - Math.min(1, (t - t0) / 700), 3); el.textContent = fmt(from + (to - from) * k); if (k < 1 && el.isConnected) requestAnimationFrame(s); })(t0);
   }
-  function tick() { var el = $("wxLocal"); if (el) el.textContent = "🕒 " + new Date(Date.now() + 9 * 36e5).toISOString().slice(11, 16) + " ម៉ោងក្នុងស្រុក"; }
+  function tick() { var el = $("wxLocal"); if (el) { var q = new Date(Date.now() + 9 * 36e5), h = q.getUTCHours(); el.textContent = "🕒 " + (h % 12 || 12) + ":" + ("0" + q.getUTCMinutes()).slice(-2) + " " + (h < 12 ? "AM" : "PM") + " ម៉ោងក្នុងស្រុក"; } }
   function repaintHours() {
     var d = data[sel], x = ctx(d); $("wxHour").innerHTML = hourCard(d, x);
     content.querySelectorAll(".wx-d").forEach(function (b) { b.classList.toggle("on", +b.dataset.r === mode); });
