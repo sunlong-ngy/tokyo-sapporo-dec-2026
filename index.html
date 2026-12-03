@@ -2683,7 +2683,7 @@
       return k === 0 ? "https://drive.google.com/thumbnail?id=" + id + "&sz=w2000"
            : "https://lh3.googleusercontent.com/d/" + id + "=w2000";
     };
-    var cat = null, cur = 0, open = false, pushed = false;
+    var cat = null, cur = 0, open = false;
 
     var GRAD = ["linear-gradient(135deg,#059669,#0284c7)", "linear-gradient(135deg,#7c3aed,#db2777)", "linear-gradient(135deg,#ea580c,#f59e0b)", "linear-gradient(135deg,#dc2626,#f97316)"];
     $("vtList").innerHTML = '<div class="vt-grid">' + VAULT.map(function (v, i) {
@@ -2751,15 +2751,10 @@
       $("qrChips").innerHTML = cat.items.map(function (p, k) { return '<button class="qr-chip" type="button" data-i="' + k + '">' + p.s + '</button>'; }).join("");
       $("qrChips").style.display = cat.items.length > 1 ? "flex" : "none";
       open = true; $("qrOv").classList.add("open"); document.body.style.overflow = "hidden";
-      try { history.pushState({ vtDoc: 1 }, ""); pushed = true; } catch (e) { pushed = false; }
       load();
     }
-    function close() {
-      if (!open) return; hide();
-      if (pushed) { pushed = false; try { history.back(); } catch (e) {} }
-    }
+    function close() { if (open) hide(); }
     function step(d) { if (!cat) return; cur = (cur + d + cat.items.length) % cat.items.length; load(); }
-    window.addEventListener("popstate", function () { if (open) { pushed = false; hide(); } });
 
     $("vtList").addEventListener("click", function (e) {
       var b = e.target.closest("[data-c]"); if (b) openDoc(+b.dataset.c, 0);
@@ -2924,7 +2919,7 @@
 
       <div class="of-seg" id="fxMode">
         <button class="btn on" data-mode="live">💱 ហាងឆេងបច្ចុប្បន្ន</button>
-        <button class="btn" data-mode="manual">✍️ បញ្ចូលដោយដៃ</button>
+        <button class="btn" data-mode="manual">✍️ អត្រាផ្ទាល់ខ្លួន</button>
       </div>
 
       <div class="panel-card">
@@ -2932,18 +2927,18 @@
           <label for="fxManualRate">អត្រាផ្ទាល់ខ្លួន</label>
           <div class="fx-manual-row"><span>1 USD =</span><input id="fxManualRate" type="text" inputmode="decimal" value="156.8" aria-label="Manual rate" /><span>JPY</span></div>
           <div class="fx-manual-chips" id="fxManualChips">
-            <button type="button" class="chip" data-r="156">156</button>
-            <button type="button" class="chip" data-r="156.5">156.5</button>
-            <button type="button" class="chip" data-r="156.8">156.8</button>
-            <button type="button" class="chip" data-r="157">157</button>
-            <button type="button" class="chip" data-r="157.5">157.5</button>
+            <button type="button" class="chip" data-r="156">¥156</button>
+            <button type="button" class="chip" data-r="156.5">¥156.5</button>
+            <button type="button" class="chip" data-r="156.8">¥156.8</button>
+            <button type="button" class="chip" data-r="157">¥157</button>
+            <button type="button" class="chip" data-r="157.5">¥157.5</button>
           </div>
         </div>
         <div class="fx-rate-big" id="fxBig">1 USD = ... JPY</div>
         <div class="fx-meta">
           <span class="live-dot off" id="fxDot"></span>
           <span id="fxStatus">កំពុងទាញអត្រា...</span>
-          <button class="btn" id="fxRefresh" style="padding:.2rem .6rem;font-size:.75rem">🔄 Refresh</button>
+          <button class="btn" id="fxRefresh" style="padding:.2rem .6rem;font-size:.75rem">🔄 ទាញអត្រា</button>
         </div>
       </div>
 
@@ -4376,7 +4371,7 @@
         }
       }
       if (!ok) fxLive = false;
-      fxBusy = false; btn.disabled = false; btn.textContent = "🔄 Refresh";
+      fxBusy = false; btn.disabled = false; btn.textContent = "🔄 ទាញអត្រា";
       renderFx();
       if (manual && fxMode === "live") toast(ok ? `✓ 1 USD = ${fmt(fxRate, 3)} JPY • ${fxSrc}` : "⚠️ ទាញមិនបាន — បង្ហាញអត្រាចុងក្រោយដែលបានរក្សាទុក");
     }
@@ -4389,7 +4384,7 @@
       if (isManual) {
         big.textContent = `1 USD = ${fmt(fxManual, 3)} JPY`;
         dot.className = "live-dot off";
-        st.textContent = "✍️ អត្រាបញ្ចូលដោយដៃ" + (fxRate ? ` • អត្រាទីផ្សារចុងក្រោយ៖ ${fmt(fxRate, 3)}` : "");
+        st.textContent = "✍️ អត្រាផ្ទាល់ខ្លួន" + (fxRate ? ` • អត្រាទីផ្សារចុងក្រោយ៖ ¥${fmt(fxRate, 3)}` : "");
         renderFxTable(fxManual);
         return;
       }
@@ -4398,7 +4393,7 @@
       dot.className = "live-dot" + (fxLive ? "" : " off");
       const L = t => new Date(t).toLocaleString("en-GB");
       let t = fxFetchedAt ? L(fxFetchedAt) : (fxTime ? L(fxTime) : "—");
-      let txt = (fxLive ? "Live • " : "Offline/ប្រចាំថ្ងៃ • ") + "ធ្វើបច្ចុប្បន្នភាព: " + t + (fxSrc ? " • " + fxSrc : "");
+      let txt = "ធ្វើបច្ចុប្បន្នភាព: " + t;
       // forex is closed at the weekend: say so instead of looking "stuck"
       if (fxLive && fxFetchedAt && fxTime && fxFetchedAt - fxTime > 20 * 60000) txt += " • ទីផ្សារបិទ — តម្លៃបិទចុងក្រោយ " + L(fxTime);
       st.textContent = txt;
@@ -4454,7 +4449,7 @@
       calcFx();
     });
     document.getElementById("fxRefresh").addEventListener("click", () => loadRate(true));
-    // Fetch the rate once on launch only (no auto-refresh). Use the 🔄 Refresh button to update manually.
+    // Fetch the rate once on launch only (no auto-refresh). Use the 🔄 ទាញអត្រា button to update manually.
     renderFx(); loadRate(false);
 
     // =====================================================
@@ -5261,14 +5256,14 @@ psRender("all");
   @media (min-width:900px){.aic-body{padding:1.2rem max(1.2rem,calc((100% - 820px)/2))}.aic-foot{padding-left:max(.7rem,calc((100% - 820px)/2));padding-right:max(.7rem,calc((100% - 820px)/2))}}
 </style>
 
-<button class="aic-fab" id="aicFab" type="button" aria-label="បើកជំនួយការ AI" aria-expanded="false">
+<button class="aic-fab" id="aicFab" type="button" aria-label="បើកជំនួយការ AI ក្នុងដំណើរកម្សាន្តនេះ" aria-expanded="false">
   <span class="aic-ic-chat">🤖</span><span class="aic-ic-close">✕</span>
 </button>
 
-<section class="aic-panel" id="aicPanel" role="dialog" aria-label="ជំនួយការ AI" aria-hidden="true">
+<section class="aic-panel" id="aicPanel" role="dialog" aria-label="ជំនួយការ AI ក្នុងដំណើរកម្សាន្តនេះ" aria-hidden="true">
   <div class="aic-head">
     <div class="aic-avatar">🤖</div>
-    <div class="aic-title"><b>ជំនួយការ AI</b></div>
+    <div class="aic-title"><b>ជំនួយការ AI ក្នុងដំណើរកម្សាន្តនេះ</b></div>
     <button class="aic-hbtn" id="aicClear" type="button" title="សម្អាតការសន្ទនា" aria-label="សម្អាតការសន្ទនា">🗑</button>
     <button class="aic-hbtn aic-show-close" id="aicClose" type="button" aria-label="បិទ">✕</button>
   </div>
@@ -5872,6 +5867,12 @@ psRender("all");
 
   function atTop(){ return (window.scrollY || document.documentElement.scrollTop || 0) <= 0; }
   function homeActive(){ var h = document.getElementById("tab-home"); return !!(h && h.classList.contains("active")); }
+  function fxBtn(){ return document.getElementById("fxRefresh"); }
+  function fxActive(){
+    var t = document.getElementById("tab-exchange"), b = fxBtn();
+    return !!(t && t.classList.contains("active") && b && b.style.display !== "none");   // button hidden in manual mode
+  }
+  function ptrActive(){ return homeActive() || fxActive(); }
   function chatOpen(){ var p = document.getElementById("aicPanel"); return !!(p && p.classList.contains("open")); }
   function scrolledInside(t){
     // ignore gestures that start inside something that scrolls on its own, or in form fields
@@ -5893,7 +5894,7 @@ psRender("all");
   }
 
   document.addEventListener("touchstart", function(e){
-    if (loading || e.touches.length !== 1 || !homeActive() || chatOpen() || !atTop() || scrolledInside(e.target)){ tracking = false; return; }
+    if (loading || e.touches.length !== 1 || !ptrActive() || chatOpen() || !atTop() || scrolledInside(e.target)){ tracking = false; return; }
     tracking = true; pulling = false; startY = e.touches[0].clientY; startX = e.touches[0].clientX;
     el.classList.remove("anim");
   }, { passive: true });
@@ -5917,7 +5918,17 @@ psRender("all");
       loading = true; arrow.textContent = "⟳";
       el.classList.add("anim", "loading"); el.classList.remove("ready");
       el.style.transform = "translateY(16px)"; el.style.opacity = "1";
-      setTimeout(function(){ location.reload(); }, 350);   // same as refreshing the web page
+      if (fxActive()){
+        // exchange tab: same action as the 🔄 ទាញអត្រា button
+        var b = fxBtn(); if (b && !b.disabled) b.click();
+        var t0 = Date.now();
+        var iv = setInterval(function(){
+          if ((!b.disabled && Date.now() - t0 > 400) || Date.now() - t0 > 15000){
+            clearInterval(iv);
+            arrow.textContent = "↓"; el.classList.remove("loading"); loading = false; reset();
+          }
+        }, 150);
+      } else setTimeout(function(){ location.reload(); }, 350);   // home: same as refreshing the web page
     } else reset();
     tracking = false;
   }
@@ -6229,7 +6240,7 @@ psRender("all");
     var from = prevT == null ? to - 6 : prevT; prevT = to; if (REDUCE || from === to) return; var t0 = performance.now();
     (function s(t) { var k = 1 - Math.pow(1 - Math.min(1, (t - t0) / 700), 3); el.textContent = fmt(from + (to - from) * k); if (k < 1 && el.isConnected) requestAnimationFrame(s); })(t0);
   }
-  function tick() { var el = $("wxLocal"); if (el) { var q = new Date(Date.now() + 9 * 36e5), h = q.getUTCHours(); el.textContent = "🕒 " + (h % 12 || 12) + ":" + ("0" + q.getUTCMinutes()).slice(-2) + " " + (h < 12 ? "AM" : "PM") + " ម៉ោងក្នុងស្រុក"; } }
+  function tick() { var el = $("wxLocal"); if (el) { var q = new Date(Date.now() + 9 * 36e5), h = q.getUTCHours(); el.textContent = "🕒 " + (h % 12 || 12) + ":" + ("0" + q.getUTCMinutes()).slice(-2) + " " + (h >= 5 && h < 12 ? "ព្រឹក" : h >= 12 && h < 17 ? "រសៀល" : h >= 17 && h < 19 ? "ល្ងាច" : "យប់") + " ម៉ោងក្នុងស្រុក"; } }
   function repaintHours() {
     var d = data[sel], x = ctx(d); $("wxHour").innerHTML = hourCard(d, x);
     content.querySelectorAll(".wx-d").forEach(function (b) { b.classList.toggle("on", +b.dataset.r === mode); });
@@ -6336,7 +6347,14 @@ psRender("all");
   function chips() {
     var el = document.getElementById("mpChips"), h = '<button class="mp-chip' + (sel === 0 ? " on" : "") + '" data-d="0">🗺️ ទាំងអស់</button>';
     ITINERARY.forEach(function (d) { h += '<button class="mp-chip' + (sel === d.day ? " on" : "") + '" data-d="' + d.day + '">ថ្ងៃទី ' + d.day + ' <small>' + esc(d.shortDate || "") + '</small>' + (d.day === todayDay() ? " <i>ថ្ងៃនេះ</i>" : "") + '</button>'; });
+    var prev = el.scrollLeft;
     el.innerHTML = h;
+    el.scrollLeft = prev;
+    var on = el.querySelector(".mp-chip.on");
+    if (on) {
+      var target = on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2;
+      el.scrollTo({ left: Math.max(0, target), behavior: prev ? "smooth" : "auto" });
+    }
   }
 
   /* ===== how to get there: walk / train / bus for legs that touch an airport or a hotel =====
@@ -6386,6 +6404,14 @@ psRender("all");
       b: "Airport Bus (Chuo Bus / Hokuto Kotsu) ~70–75 នាទី ~¥1,500 ចុះ \"Susukino\" → ដើរ ~8 នាទី។ មិនចាំប្តូរ ល្អបើមានវ៉ាលីធំ។" },
     "3-4": { h: "🚶 ~7–10 នាទី", best: "w",
       w: "ដើរ ~600–700 ម៉ែត្រ ទៅផ្លូវបំបែក Susukino (Minami 4–5 Nishi 4)។",
+      t: "មិនចាំបាច់ — ដើរលឿនជាង។",
+      b: "មិនចាំបាច់។" },
+    "3-5": { h: "🚶 ~1–2 នាទី", best: "w",
+      w: "ដើរ ~៨០–១០០ ម៉ែត្រ ពីផ្លូវបំបែក Susukino ទៅហាង Yakiniku Gyu-Kaku (牛角) Susukino — នៅក្នុងតំបន់ដូចគ្នា។ ពិនិត្យទីតាំងហាងលើ Google Maps។",
+      t: "មិនចាំបាច់ — ជិតពេក។",
+      b: "មិនចាំបាច់ — ជិតពេក។" },
+    "3-6": { h: "🚶 ~4–6 នាទី", best: "w",
+      w: "ដើរ ~៣០០ ម៉ែត្រ ពី Gyu-Kaku ទៅ Daiichi Supermarket (Furuma Store) — ដើរយឺតៗ ព្រោះយប់ព្រិលរអិល។",
       t: "មិនចាំបាច់ — ដើរលឿនជាង។",
       b: "មិនចាំបាច់។" },
     "3-7": { h: "🚶 ~5–10 នាទី", best: "w",
@@ -6551,7 +6577,7 @@ psRender("all");
         if (sel) list += '<button class="mp-item" data-i="' + (markers.length - 1) + '"><span class="n" style="background:' + c + '">' + (i + 1) + '</span><span><span class="t">' + esc(x.time) + '</span><span class="x">' + esc(x.title) + '</span></span>' + (i < st.length - 1 ? '<span class="d">↓ ' + fmtKm(kmBetween(x.ll, st[i + 1].ll)) + '</span>' : "") + '</button>' + routeHtml(day, i + 1, x, st[i + 1]);
       });
     });
-    if (sel) { var all = dayStops(sel), sum = 0; for (var q = 1; q < all.length; q++) sum += kmBetween(all[q - 1].ll, all[q].ll); if (all.length > 1) list = '<div class="mp-sum">📏 សរុប ≈ ' + fmtKm(sum) + ' (ចម្ងាយបន្ទាត់ត្រង់)</div>' + list; if (list.indexOf("mp-route") > -1) list += '<div class="rt-note">🧭 ចុចលើ «របៀបធ្វើដំណើរ» រវាងចំណុចនីមួយៗ ដើម្បីមើល ដើរ / រថភ្លើង / ឡានក្រុង។<br>ពេលវេលា និងតម្លៃជាការប៉ាន់ស្មាន — ពិនិត្យ Google Maps ឬ Navitime មុនចេញដំណើរ។ កាត IC (Suica/PASMO) ប្រើបានទាំង Tokyo និង Sapporo។</div>'; }
+    if (sel) { var all = dayStops(sel), sum = 0; for (var q = 1; q < all.length; q++) sum += kmBetween(all[q - 1].ll, all[q].ll); if (all.length > 1) list = '<div class="mp-sum">📏 សរុប ≈ ' + fmtKm(sum) + ' (ចម្ងាយបន្ទាត់ត្រង់)</div>' + list; }
     if (!sel) ITINERARY.forEach(function (d) { var st = dayStops(d.day); if (st.length) list += '<button class="mp-item" data-day="' + d.day + '"><span class="n" style="background:' + COL[(d.day - 1) % COL.length] + '">' + d.day + '</span><span><span class="t">' + esc(d.shortDate || "") + '</span><span class="x">' + esc(d.title) + '</span></span><span class="d">' + st.length + ' ចំណុច</span></button>'; });
     document.getElementById("mpList").innerHTML = list;
     if (bounds.length) map.fitBounds(bounds, { padding: [34, 34], maxZoom: 15 });
@@ -6567,11 +6593,22 @@ psRender("all");
       setTimeout(function () { map.invalidateSize(); draw(); }, 150);
     }, function () { msg.textContent = "មិនអាចផ្ទុកផែនទីបានទេ — សូមពិនិត្យអ៊ីនធឺណិត រួចព្យាយាមម្តងទៀត។"; });
   }
-  document.getElementById("mpChips").addEventListener("click", function (e) { var b = e.target.closest(".mp-chip"); if (!b || !map) return; sel = +b.dataset.d; picked = true; draw(); });
+  function mpTop() {
+    var box = document.getElementById("mpMap"); if (!box) return;
+    var go = function () {
+      var bar = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--tabbar-h")) || 80;
+      var ch = document.getElementById("mpChips"), chH = ch ? ch.getBoundingClientRect().height : 0;
+      var y = box.getBoundingClientRect().top + window.scrollY - bar - chH - 8;
+      window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+    };
+    requestAnimationFrame(function () { requestAnimationFrame(go); });
+    if (map) setTimeout(function () { map.invalidateSize(); }, 50);
+  }
+  document.getElementById("mpChips").addEventListener("click", function (e) { var b = e.target.closest(".mp-chip"); if (!b || !map) return; sel = +b.dataset.d; picked = true; draw(); mpTop(); });
   document.getElementById("mpList").addEventListener("click", function (e) {
     var b = e.target.closest(".mp-item"); if (!b || !map) return;
-    if (b.dataset.day) { sel = +b.dataset.day; picked = true; draw(); document.getElementById("tab-map").scrollIntoView({ block: "start" }); return; }
-    var m = markers[+b.dataset.i]; if (m) { map.flyTo(m.getLatLng(), Math.max(map.getZoom(), 15), { duration: .6 }); m.openPopup(); document.querySelector(".mp-box").scrollIntoView({ block: "center", behavior: "smooth" }); }
+    if (b.dataset.day) { sel = +b.dataset.day; picked = true; draw(); mpTop(); return; }
+    var m = markers[+b.dataset.i]; if (m) { map.flyTo(m.getLatLng(), Math.max(map.getZoom(), 15), { duration: .6 }); m.openPopup(); mpTop(); }
   });
   sel = todayDay();
   chips();
