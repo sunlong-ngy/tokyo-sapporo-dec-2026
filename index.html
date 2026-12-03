@@ -1539,6 +1539,9 @@
 .wx-d .lo{text-align:right;opacity:.72}.wx-d .lo,.wx-d .hi{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.95rem}
 .wx-bar{position:relative;height:5px;border-radius:99px;background:rgba(0,0,0,.22)}
 .wx-bar i{position:absolute;top:0;bottom:0;border-radius:99px;background-image:linear-gradient(90deg,#7dd3fc,#fde047,#fb923c)}
+.wx-fold>summary{list-style:none;cursor:pointer;-webkit-tap-highlight-color:transparent}.wx-fold>summary::-webkit-details-marker{display:none}
+.wx-chev{transition:transform .25s;opacity:.85}.wx-fold[open] .wx-chev{transform:rotate(180deg)}
+.wx-ch2{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin:.45rem 0 .55rem}.wx-ch2 .wx-sub{margin:0}
 .wx-tiles{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:.8rem}
 @media(min-width:640px){.wx-tiles{grid-template-columns:repeat(3,1fr)}}
 .wx-tiles .wx-card{margin:0;padding:.8rem}
@@ -3882,7 +3885,7 @@
       const el = document.getElementById("appsRoot"); if (!el) return;
       el.innerHTML = APP_GROUPS.map(g => `
         <section class="ph-group">
-          <h4 class="ph-title"><span class="ph-ico">${g.icon}</span><span>${g.km}</span><small>${g.en}</small><em>${g.items.length}</em></h4>
+          <h4 class="ph-title"><span class="ph-ico">${g.icon}</span><span>${g.km}</span><em>${g.items.length}</em></h4>
           ${g.items.map(a => `
             <div class="app-row">
               <div class="app-ico" data-appid="${a[3]}"><span>${a[0]}</span></div>
@@ -4231,7 +4234,7 @@
       let i = 0;
       document.getElementById("trPhrases").innerHTML = PHRASE_GROUPS.map(g => `
         <section class="ph-group">
-          <h4 class="ph-title"><span class="ph-ico">${g.icon}</span><span>${g.km}</span><small>${g.en}</small><em>${g.items.length}</em></h4>
+          <h4 class="ph-title"><span class="ph-ico">${g.icon}</span><span>${g.km}</span><em>${g.items.length}</em></h4>
           <div class="chip-row">${g.items.map(p => `<button class="chip" data-i="${i++}">${p[0]}</button>`).join("")}</div>
         </section>`).join("");
     })();
@@ -5694,7 +5697,7 @@ psRender("all");
   }
   var wet = function (c) { return (c >= 51 && c <= 67) || (c >= 71 && c <= 77) || (c >= 80 && c <= 86) || c >= 95; };
   var SKY = {
-    clearD: ["#4a9af0", "#7cc4fa", "#bfe6fd"], clearN: ["#0b1437", "#1b2a63", "#34437f"], partlyD: ["#5a95d6", "#86b6e2", "#b6d5ee"], partlyN: ["#101a3f", "#27376b", "#43507f"],
+    clearD: ["#1b6fd8", "#43a6f2", "#8fd0fa"], clearN: ["#0b1437", "#1b2a63", "#34437f"], partlyD: ["#2d79cc", "#5a9fdc", "#8fbbe0"], partlyN: ["#101a3f", "#27376b", "#43507f"],
     cloudyD: ["#5b7088", "#7b8da3", "#9aaabb"], cloudyN: ["#1c2433", "#2f3b4f", "#465369"], rainD: ["#3b4f66", "#54687f", "#6f8298"], rainN: ["#131a26", "#222d3d", "#34425a"],
     snowD: ["#60778f", "#8199b1", "#a6b8ca"], snowN: ["#1c2738", "#33445b", "#51647e"], stormD: ["#1d1f33", "#34385a", "#4d5278"], stormN: ["#1d1f33", "#34385a", "#4d5278"],
     fogD: ["#76828f", "#97a1ac", "#b4bcc5"], fogN: ["#262c36", "#3a424e", "#515b69"]
@@ -5788,13 +5791,13 @@ psRender("all");
     return once(u + "&_=" + Date.now()).catch(function () { return once(u); });
   }
   function load() {
-    if (busy) return; busy = true; rbtn.classList.add("spin"); if (!data) render();
+    if (busy) return Promise.resolve(); busy = true; rbtn.classList.add("spin"); if (!data) render();
     var url = "https://api.open-meteo.com/v1/forecast?latitude=" + PLACES.map(function (p) { return p.lat; }).join(",") + "&longitude=" + PLACES.map(function (p) { return p.lon; }).join(",") +
       "&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,pressure_msl,wind_speed_10m,wind_direction_10m" +
       "&hourly=temperature_2m,precipitation,snowfall,precipitation_probability,weather_code,is_day,visibility" +
       "&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_min,sunrise,sunset,uv_index_max,precipitation_probability_max,precipitation_sum,snowfall_sum" +
       "&timezone=Asia%2FTokyo&forecast_days=16&wind_speed_unit=kmh";
-    getJ(url).then(function (j) {
+    return getJ(url).then(function (j) {
       j = Array.isArray(j) ? j : [j]; if (j.length !== PLACES.length || !j[0].hourly) throw new Error("bad");
       data = j; fetchedAt = Date.now(); err = false; try { localStorage.setItem(KEY, JSON.stringify({ t: fetchedAt, d: data })); } catch (e) {}
     }).catch(function () { err = true; }).then(function () { busy = false; rbtn.classList.remove("spin"); render(); });
@@ -5835,7 +5838,7 @@ psRender("all");
     var r = mode === "now" ? ti : mode, dl = function (r) { return r === ti ? "ថ្ងៃនេះ" : r === ti + 1 ? "ស្អែក" : dshort(D.time[r]); };
     if (mode !== "now" && mode !== ti + 1) ex = '<button class="on" data-m="' + mode + '">' + dl(mode) + '</button>';
     var sub = mode === "now" ? "២៤ម៉ោងទៅមុខ" : "ថ្ងៃ" + wday(D.time[r]) + " " + dshort(D.time[r]) + " · ខ្ពស់ " + fmt(D.temperature_2m_max[r]) + "° ទាប " + fmt(D.temperature_2m_min[r]) + "°";
-    return '<div class="wx-ch"><span>🕒 ព្យាករណ៍តាមម៉ោង</span><div class="wx-seg"><button data-m="now"' + (mode === "now" ? ' class="on"' : "") + '>ឥឡូវ</button><button data-m="' + (ti + 1) + '"' + (mode === ti + 1 ? ' class="on"' : "") + '>ស្អែក</button>' + ex + '</div></div><div class="wx-sub">' + sub + '</div><div class="wx-hours">' + items + '</div>';
+    return '<summary class="wx-ch">🕒 ព្យាករណ៍តាមម៉ោង<span class="wx-chev">▾</span></summary><div class="wx-ch2"><div class="wx-sub">' + sub + '</div><div class="wx-seg"><button data-m="now"' + (mode === "now" ? ' class="on"' : "") + '>ឥឡូវ</button><button data-m="' + (ti + 1) + '"' + (mode === ti + 1 ? ' class="on"' : "") + '>ស្អែក</button>' + ex + '</div></div><div class="wx-hours">' + items + '</div>';
   }
   function dailyCard(p, d, x) {
     var D = d.daily, ti = x.ti, lo = D.temperature_2m_min, hi = D.temperature_2m_max, gmin = 99, gmax = -99, r, out = "", note = "";
@@ -5847,7 +5850,7 @@ psRender("all");
     }
     var lastD = D.time[D.time.length - 1];
     p.days.forEach(function (n) { var s = "2026-12-" + (10 + n); if (s > lastD) note += " " + dshort(s); });
-    return '<div class="wx-ch">📅 ព្យាករណ៍ ' + km(D.time.length - ti) + ' ថ្ងៃ</div><div class="wx-sub">ចុចលើថ្ងៃណាមួយ ដើម្បីមើលតាមម៉ោង</div>' + out + (note ? '<div class="wx-sub" style="margin-top:.6rem">⏳ ថ្ងៃ' + note + ' មិនទាន់មានទិន្នន័យ (ព្យាករណ៍បានត្រឹម ១៦ ថ្ងៃ)</div>' : "");
+    return '<summary class="wx-ch">📅 ព្យាករណ៍ ' + km(D.time.length - ti) + ' ថ្ងៃ<span class="wx-chev">▾</span></summary><div class="wx-sub" style="margin-top:.4rem">ចុចលើថ្ងៃណាមួយ ដើម្បីមើលតាមម៉ោង</div>' + out + (note ? '<div class="wx-sub" style="margin-top:.6rem">⏳ ថ្ងៃ' + note + ' មិនទាន់មានទិន្នន័យ (ព្យាករណ៍បានត្រឹម ១៦ ថ្ងៃ)</div>' : "");
   }
   function tiles(d, x) {
     var c = d.current, D = d.daily, ti = x.ti, vis = d.hourly.visibility[x.ni], uv = D.uv_index_max[ti] || 0, pr = D.precipitation_sum[ti] || 0, sn = D.snowfall_sum[ti] || 0;
@@ -5868,7 +5871,7 @@ psRender("all");
       return '<button class="wx-chip' + (i === sel ? " on" : "") + '" data-i="' + i + '">' + p.ico + ' ' + p.km + t + '</button>';
     }).join(""); chipsEl.scrollLeft = sl;
   }
-  var prevT = null;
+  var prevT = null, dailyOpen = true, hourOpen = true;
   function render() {
     buildChips(); resize();
     if (!data) { content.innerHTML = err ? '<div class="wx-err"><div style="font-size:2.4rem">📡</div><p>មិនអាចទាញទិន្នន័យអាកាសធាតុបានទេ។<br>សូមពិនិត្យអ៊ីនធឺណិត រួចព្យាយាមម្តងទៀត។</p><button id="wxRetry">⟳ សាកម្តងទៀត</button></div>' : '<div class="wx-sk" style="height:230px"></div><div class="wx-sk"></div><div class="wx-sk" style="height:300px"></div>'; setScene("partly", 1, 2, 10, 0); stamp.textContent = ""; return; }
@@ -5877,7 +5880,7 @@ psRender("all");
     var visit = p.days.map(function (n) { return km(10 + n); }).join(" · ") + " ធ្នូ";
     content.innerHTML = '<div class="wx-hero"><div class="wx-loc">' + p.km + '</div><div class="wx-en">' + p.en + ' · <span id="wxLocal"></span></div><div class="wx-temp"><span id="wxT">' + fmt(c.temperature_2m) + '</span><sup>°</sup></div>' +
       '<div class="wx-cond"><span class="wx-bigico">' + icon(c.weather_code, c.is_day) + '</span> ' + inf[0] + '</div><div class="wx-hl">ខ្ពស់ ' + fmt(d.daily.temperature_2m_max[x.ti]) + '° · ទាប ' + fmt(d.daily.temperature_2m_min[x.ti]) + '°</div><div class="wx-visit">🧳 ថ្ងៃទៅទីនេះ៖ ' + visit + '</div></div>' +
-      '<div class="wx-card wx-sum">' + summary(d, x).map(function (s) { return "<p>" + s + "</p>"; }).join("") + '</div><div class="wx-card" id="wxHour">' + hourCard(d, x) + '</div><div class="wx-card">' + dailyCard(p, d, x) + '</div>' + tiles(d, x);
+      '<div class="wx-card wx-sum">' + summary(d, x).map(function (s) { return "<p>" + s + "</p>"; }).join("") + '</div><details class="wx-card wx-fold" id="wxHour"' + (hourOpen ? " open" : "") + '>' + hourCard(d, x) + '</details><details class="wx-card wx-fold"' + (dailyOpen ? " open" : "") + '>' + dailyCard(p, d, x) + '</details>' + tiles(d, x);
     tick(); tween($("wxT"), Math.round(c.temperature_2m));
     setScene(inf[1], day, c.weather_code, c.wind_speed_10m, c.wind_direction_10m);
     var s = new Date(fetchedAt + x.off).toISOString().slice(11, 16);
@@ -5902,8 +5905,9 @@ psRender("all");
     if (e.target.closest("#wxRetry")) return load();
     var m = e.target.closest("[data-m]"), r = e.target.closest("[data-r]");
     if (m) { mode = m.dataset.m === "now" ? "now" : +m.dataset.m; repaintHours(); }
-    else if (r) { mode = +r.dataset.r; repaintHours(); var y = $("wxHour").getBoundingClientRect().top + window.scrollY - (parseInt(getComputedStyle(document.documentElement).getPropertyValue("--tabbar-h")) || 80) - 12; window.scrollTo({ top: y, behavior: "smooth" }); }
+    else if (r) { mode = +r.dataset.r; $("wxHour").open = true; repaintHours(); var y = $("wxHour").getBoundingClientRect().top + window.scrollY - (parseInt(getComputedStyle(document.documentElement).getPropertyValue("--tabbar-h")) || 80) - 12; window.scrollTo({ top: y, behavior: "smooth" }); }
   });
+  content.addEventListener("toggle", function (e) { if (e.target.id === "wxHour") hourOpen = e.target.open; else if (e.target.classList && e.target.classList.contains("wx-fold")) dailyOpen = e.target.open; }, true);
   rbtn.addEventListener("click", load);
   var timers = [];
   function setActive(on) {
@@ -5916,6 +5920,37 @@ psRender("all");
   new MutationObserver(function () { var on = panel.classList.contains("active"); if (on !== active) setActive(on); }).observe(panel, { attributes: true, attributeFilter: ["class"] });
   document.addEventListener("visibilitychange", function () { if (active) { syncLoop(); if (!document.hidden && Date.now() - fetchedAt > 6e5) load(); } });
   if (window.ResizeObserver) { var rq = 0; new ResizeObserver(function () { if (!active || rq) return; rq = requestAnimationFrame(function () { rq = 0; resize(); }); }).observe(stage); }
+
+  /* ---------- pull to refresh (weather tab only; reuses the Home pull indicator) ---------- */
+  (function () {
+    var el = $("ptr"); if (!el) return; var arrow = el.firstChild, TRIG = 70, MAX = 110, y0 = 0, x0 = 0, track = false, pull = false, dist = 0, busyP = false;
+    var top = function () { return (window.scrollY || document.documentElement.scrollTop || 0) <= 0; };
+    var chatOpen = function () { var c = $("aicPanel"); return !!(c && c.classList.contains("open")); };
+    function pos(d) { el.style.transform = "translateY(" + (d - 54) + "px)"; el.style.opacity = Math.min(1, d / 40); el.classList.toggle("ready", d >= TRIG); }
+    function reset() { el.classList.add("anim"); el.classList.remove("ready", "loading"); el.style.transform = ""; el.style.opacity = ""; arrow.textContent = "↓"; pull = track = false; dist = 0; }
+    document.addEventListener("touchstart", function (e) {
+      if (busyP || !active || e.touches.length !== 1 || chatOpen() || !top()) { track = false; return; }
+      track = true; pull = false; y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; el.classList.remove("anim");
+    }, { passive: true });
+    document.addEventListener("touchmove", function (e) {
+      if (!track || busyP) return;
+      var dy = e.touches[0].clientY - y0, dx = e.touches[0].clientX - x0;
+      if (!pull) { if (dy <= 6 || Math.abs(dx) > Math.abs(dy) || !top()) { if (dy < -6 || !top()) track = false; return; } pull = true; }
+      if (!top() && dy <= 0) { reset(); return; }
+      if (e.cancelable) e.preventDefault();
+      dist = Math.min(MAX, dy * .5); pos(dist);
+    }, { passive: false });
+    document.addEventListener("touchend", function () {
+      if (!track) return;
+      if (pull && dist >= TRIG) {
+        busyP = true; arrow.textContent = "⟳"; el.classList.add("anim", "loading"); el.classList.remove("ready"); el.style.transform = "translateY(16px)"; el.style.opacity = "1";
+        var t0 = Date.now();
+        load().then(function () { setTimeout(function () { busyP = false; reset(); }, Math.max(0, 700 - (Date.now() - t0))); });
+      } else reset();
+      track = false;
+    }, { passive: true });
+    document.addEventListener("touchcancel", function () { if (!busyP && track) reset(); }, { passive: true });
+  })();
   if (panel.classList.contains("active")) setActive(true);
 })();
 </script>
