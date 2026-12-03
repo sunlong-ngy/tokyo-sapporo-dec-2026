@@ -1222,6 +1222,8 @@
           background: transparent;
       }
 
+      body:not(.is-home) footer { display: none; }
+
       /* Animations */
       @keyframes fadeDown {
           from { opacity: 0; transform: translateY(-14px); }
@@ -1386,7 +1388,7 @@
       .tab-panel { display: none; }
       .tab-panel.active { display: block; animation: fadeUp .35s ease both; }
       /* Home + detail pages: fade only (no slide), so opening/closing a detail doesn't look like scrolling */
-      #tab-home.active, #tab-checklist.active, #tab-emergency.active { animation: fadeOnly .25s ease both; }
+      #tab-home.active, #tab-checklist.active, #tab-emergency.active, #tab-vault.active { animation: fadeOnly .25s ease both; }
       @keyframes fadeOnly { from { opacity: 0; } to { opacity: 1; } }
       /* Floating pill nav: dark slate track, active tab expands into a white pill with its label */
       .tabbar {
@@ -1493,6 +1495,30 @@
 .mp-sum{padding:.55rem .8rem;border-radius:var(--radius-md);background:rgba(2,132,199,.08);font-size:.82rem;font-weight:600;color:var(--text-main)}
 .mp-chip i{font-style:normal;font-size:.62rem;font-weight:700;background:rgba(2,132,199,.14);color:var(--cyan);padding:0 .35rem;border-radius:99px}
 .mp-chip.on i{background:rgba(255,255,255,.28);color:#fff}
+
+/* route helper (walk / train / bus) under each map leg */
+.mp-route{margin:-.1rem .35rem .15rem 1.3rem;padding:.55rem .75rem;border-radius:var(--radius-md);background:rgba(2,132,199,.06);border:1px dashed rgba(2,132,199,.4);font-size:.8rem;line-height:1.6}
+.mp-route>summary{cursor:pointer;font-weight:600;list-style:none;color:var(--text-main);display:flex;gap:.4rem;align-items:flex-start;justify-content:space-between;-webkit-tap-highlight-color:transparent}
+.mp-route>summary::-webkit-details-marker{display:none}
+.mp-route>summary::after{content:"▾";flex:none;color:var(--cyan);transition:transform .2s}
+.mp-route[open]>summary::after{transform:rotate(180deg)}
+.mp-route>summary b{color:var(--cyan);font-weight:700}
+.mp-route[open]>summary{margin-bottom:.4rem}
+.rt-row{display:flex;gap:.5rem;padding:.35rem .45rem;border-radius:10px;color:var(--text-main)}
+.rt-row+.rt-row{margin-top:.15rem}
+.rt-row.best{background:rgba(5,150,105,.11)}
+.rt-i{flex:none;width:1.4rem;text-align:center}
+.rt-row b{font-weight:700}
+.rt-body{flex:1;min-width:0}
+.rt-steps{list-style:none;margin:.3rem 0 0;padding:0;counter-reset:rt}
+.rt-steps li{counter-increment:rt;position:relative;padding:.15rem 0 .35rem 1.7rem;line-height:1.55}
+.rt-steps li::before{content:counter(rt);position:absolute;left:0;top:.2rem;width:1.15rem;height:1.15rem;border-radius:50%;background:var(--cyan);color:#fff;font-size:.68rem;font-weight:700;display:flex;align-items:center;justify-content:center}
+.rt-steps li:not(:last-child)::after{content:"";position:absolute;left:.55rem;top:1.4rem;bottom:.05rem;width:2px;background:rgba(2,132,199,.25)}
+.rt-n{display:block;font-size:.74rem;color:var(--text-muted);margin-top:.1rem}
+.rt-body>.rt-n{margin-top:.25rem}
+.rt-links{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem}
+.rt-links a{display:inline-flex;align-items:center;gap:.3rem;padding:.3rem .7rem;border-radius:999px;background:#fff;border:1px solid rgba(2,132,199,.35);color:#0369a1;font-weight:700;font-size:.76rem;text-decoration:none}
+.rt-note{margin-top:.2rem;text-align:center;font-size:.74rem;color:var(--text-muted);line-height:1.55}
 
 /* ===== LIVE WEATHER TAB ===== */
 #tab-weather .app-title{margin-bottom:14px}
@@ -1838,6 +1864,63 @@
       .live-toggle { border: 0; border-radius: 999px; padding: 1rem; font-size: 1.1rem; font-weight: 700; font-family: inherit; color: #fff; cursor: pointer; background: linear-gradient(135deg, var(--emerald), var(--cyan)); box-shadow: 0 10px 24px rgba(2,132,199,.3); }
       .live-toggle.on { background: linear-gradient(135deg, var(--rose), var(--pink)); animation: pulse 1.6s infinite; }
       .live-opt { font-size: .82rem; color: var(--text-muted); display: flex; align-items: center; gap: .4rem; justify-content: center; }
+      /* ===== ឃ្លាំងឯកសារ (Vault) ===== */
+      .vt-entry { padding: .85rem 1rem !important; }
+      .vt-entry .ck-ico { width: 2.6rem; height: 2.6rem; border-radius: 14px; background: linear-gradient(135deg, #0f766e, #0284c7); display: flex; align-items: center; justify-content: center; font-size: 1.35rem !important; }
+      .vt-entry small { margin-top: .1rem; }
+      .vt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+      .vt-tile { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; min-height: 8.6rem; padding: .95rem .9rem; border-radius: 20px; border: 1px solid #e2e8f0; background: #fff; color: #0f172a; font: inherit; text-align: left; cursor: pointer; box-shadow: 0 6px 18px rgba(15,23,42,.08); -webkit-tap-highlight-color: transparent; transition: transform .15s, box-shadow .15s; }
+      .vt-tile:active { transform: scale(.97); }
+      .vt-tile .vi { width: 2.8rem; height: 2.8rem; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: #fff; }
+      .vt-tile b { font-size: .98rem; line-height: 1.35; margin-top: .2rem; }
+      .vt-tile small { font-size: .74rem; color: #64748b; line-height: 1.4; }
+      .vt-tile .vc { position: absolute; top: .7rem; right: .7rem; font-size: .7rem; font-weight: 800; padding: .2rem .55rem; border-radius: 999px; background: #dcfce7; color: #047857; }
+      .vt-tile.empty { background: transparent; border: 1.5px dashed #cbd5e1; box-shadow: none; cursor: default; }
+      .vt-tile.empty .vi { background: #cbd5e1 !important; }
+      .vt-tile.empty b { color: #64748b; }
+      .vt-tile.empty .vc { background: #e2e8f0; color: #64748b; }
+      .vt-empty { padding: .7rem 0 .2rem; color: var(--text-muted); font-size: .88rem; border-top: 1px dashed var(--border-glass); }
+      .em-h + .vt-empty { border-top: 0; }
+      .vt-row .em-val { font-size: 1.02rem; }
+      #qrOv { position: fixed; inset: 0; height: 100vh; height: 100dvh; width: 100%; z-index: 2147483001; margin: 0; transform: none; background: rgba(15,23,42,.72); display: none; justify-content: center; color: #0f172a; }
+      #qrOv.open { display: flex; }
+      .qr-box { width: 100%; max-width: 560px; height: 100%; background: #fff; display: flex; flex-direction: column; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); box-shadow: 0 0 40px rgba(0,0,0,.35); }
+      .qr-top { display: flex; align-items: center; gap: .7rem; padding: .6rem .8rem; border-bottom: 1px solid #e2e8f0; background: #fff; }
+      .qr-back { flex: none; display: inline-flex; align-items: center; gap: .3rem; padding: .6rem .95rem; border-radius: 999px; border: 0; background: #0f172a; color: #fff; font: inherit; font-weight: 700; font-size: .95rem; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+      .qr-x { flex: none; width: 2.7rem; height: 2.7rem; border-radius: 50%; border: 0; background: #e2e8f0; color: #0f172a; font-size: 1.25rem; font-weight: 700; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent; }
+      .qr-x:active { background: #cbd5e1; }
+      .qr-ttl { flex: 1; min-width: 0; text-align: left; padding-left: .2rem; }
+      .qr-ttl .qr-nm { font-size: 1.1rem; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+      .qr-ttl .qr-ct { font-size: .75rem; color: #64748b; font-weight: 600; }
+      .qr-chips { display: flex; gap: .45rem; padding: .55rem .8rem; overflow-x: auto; background: #fff; border-bottom: 1px solid #e2e8f0; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+      .qr-chip { flex: none; padding: .5rem .95rem; border-radius: 999px; border: 1px solid #cbd5e1; background: #f1f5f9; color: #0f172a; font: inherit; font-weight: 700; font-size: .8rem; cursor: pointer; white-space: nowrap; }
+      .qr-chip.on { background: #059669; border-color: #059669; color: #fff; }
+      .qr-stage { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: .6rem; background: #f8fafc; display: flex; flex-direction: column; gap: .8rem; }
+      .qr-pg { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 4rem; }
+      .qr-stage.one { background: #fff; }
+      .qr-stage.one .qr-pg { flex: 1; min-height: 0; }
+      .qr-pg img { display: block; max-width: 100%; border-radius: 10px; background: #fff; }
+      .qr-stage.one .qr-pg img { max-height: 100%; object-fit: contain; border-radius: 0; }
+      .qr-stage:not(.one) .qr-pg img { width: 100%; height: auto; box-shadow: 0 4px 16px rgba(15,23,42,.12); }
+      .qr-pgno { align-self: flex-start; margin: 0 0 .35rem .2rem; font-size: .76rem; font-weight: 800; color: #475569; background: #e2e8f0; padding: .2rem .65rem; border-radius: 999px; }
+      .qr-ld, .qr-er { padding: 1.2rem; text-align: center; font-weight: 600; color: #475569; }
+      .qr-er a { display: inline-block; margin-top: .5rem; padding: .6rem 1.1rem; border-radius: 999px; background: #0284c7; color: #fff; text-decoration: none; font-weight: 700; }
+      .qr-hint { text-align: center; font-size: .74rem; color: #94a3b8; padding: .1rem 0 .4rem; }
+      .qr-ttl .qr-ct { overflow-wrap: anywhere; }
+      .qr-box { position: relative; }
+      .qr-stage.zoomed { display: block; }
+      .qr-stage.zoomed .qr-pg { display: block; min-height: 0; margin-bottom: .8rem; }
+      .qr-stage.zoomed .qr-pg img { max-width: none !important; max-height: none !important; height: auto !important; margin: 0 auto; }
+      .qr-zm { position: absolute; left: 50%; bottom: calc(.9rem + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: none; align-items: center; gap: .15rem; padding: .3rem; border-radius: 999px; background: rgba(15,23,42,.88); box-shadow: 0 6px 20px rgba(0,0,0,.3); z-index: 3; }
+      .qr-zm.on { display: flex; }
+      .qr-zm button { width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 0; background: transparent; color: #fff; font: inherit; font-size: 1.3rem; font-weight: 700; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+      .qr-zm button:active { background: rgba(255,255,255,.2); }
+      .qr-zm .zv { min-width: 3.2rem; text-align: center; color: #fff; font-weight: 700; font-size: .85rem; border: 0; width: auto; padding: 0 .3rem; }
+      .qr-stage.pdf { background: #e2e8f0; padding: .5rem; gap: .6rem; }
+      .qr-pdf { display: flex; flex-direction: column; flex: none; border-radius: 12px; overflow: hidden; background: #fff; box-shadow: 0 4px 16px rgba(15,23,42,.14); }
+      .qr-pdfbar { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .5rem .7rem; background: #0f172a; color: #fff; font-size: .8rem; font-weight: 700; }
+      .qr-pdfbar a { color: #7dd3fc; text-decoration: none; white-space: nowrap; }
+      .qr-pdf iframe { display: block; width: 100%; border: 0; background: #fff; color-scheme: light; }
       /* ===== VISIT JAPAN WEB + APPS (Home) ===== */
       .vjw-card { display: flex; align-items: center; gap: .9rem; text-decoration: none; color: inherit; padding: 1.1rem 1.2rem; border-radius: var(--radius-lg);
           background: linear-gradient(135deg, rgba(2,132,199,.12), rgba(124,58,237,.12)); border: 1px solid rgba(2,132,199,.35);
@@ -2053,7 +2136,7 @@
   })();
 </script>
 </head>
-<body>
+<body class="is-home">
 
   <div class="progress-bar" id="progressBar"></div>
 
@@ -2133,6 +2216,15 @@
       </span>
       <span class="vjw-go">បើក ↗</span>
     </a>
+
+    <!-- ឃ្លាំងឯកសារ -->
+    <div class="quick-row">
+      <button class="ck-entry vt-entry" id="vtEntry" type="button">
+        <span class="ck-ico">🗂️</span>
+        <span class="ck-mid"><b>ឃ្លាំងឯកសារ</b><small>QR អន្តោប្រវេសន៍ · សណ្ឋាគារ · ទេសចរណ៍ · ភោជនីយដ្ឋាន</small></span>
+        <span class="ck-go">បើក ›</span>
+      </button>
+    </div>
 
     <!-- EMERGENCY QUICK ACCESS -->
     <div class="quick-row">
@@ -2543,6 +2635,178 @@
 
     </div>
   </div>
+
+  <div class="tab-panel" id="tab-vault">
+    <div class="app-wrap">
+      <button class="btn ck-back" id="vtBack" type="button">← ត្រឡប់ទៅទំព័រដើម</button>
+      <h2 class="app-title">🗂️ ឃ្លាំងឯកសារ</h2>
+      <p class="app-sub">ឯកសារសំខាន់ៗ ទុកបង្ហាញពេលត្រូវការ</p>
+      <div id="vtList"></div>
+    </div>
+  </div>
+
+  <div id="qrOv" role="dialog" aria-modal="true" aria-label="ឯកសារ">
+   <div class="qr-box">
+    <div class="qr-top">
+      <div class="qr-ttl"><div class="qr-nm" id="qrNm"></div><div class="qr-ct" id="qrCt"></div></div>
+      <button class="qr-x" id="qrX" type="button" aria-label="បិទ">✕</button>
+    </div>
+    <div class="qr-chips" id="qrChips"></div>
+    <div class="qr-stage" id="qrStage"></div>
+    <div class="qr-zm" id="qrZm"><button id="zOut" type="button" aria-label="បង្រួម">−</button><button class="zv" id="zVal" type="button" aria-label="កំណត់ឡើងវិញ">100%</button><button id="zIn" type="button" aria-label="ពង្រីក">+</button></div>
+   </div>
+  </div>
+  <script>
+  (function () {
+    /* ថែមឯកសារថ្មី៖ { n: "ឈ្មោះពេញ", s: "ឈ្មោះខ្លី (ប៊ូតុង)", d: "កាលបរិច្ឆេទ", ids: ["Google Drive file id", ...] } ក្នុង items របស់ប្រភេទនីមួយៗ */
+    var VAULT = [
+      { ico: "🛂", t: "QR អន្តោប្រវេសន៍", items: [
+        { n: "SUNLONG", s: "SUNLONG", ids: ["1wF7xJJdOQjA0O_mnhVSpubSEbRfESjAX"] },
+        { n: "SOMALEN", s: "SOMALEN", ids: ["1_rqujxEGCLNm1ZkPurczrejSxpo0GOBH"] },
+        { n: "RADY", s: "RADY", ids: ["15R26GCFzDmeHzmsAfyTmMrXTOR-7kjnF"] },
+        { n: "RATHANAKSAMBATH", s: "RATHANAKSAMBATH", ids: ["11Bj5aXZgK5v-XZqphhpX7M33fVkrhwb-"] } ] },
+      { ico: "🏨", t: "ការកក់សណ្ឋាគារ", items: [
+        { k: "pdf", n: "9STAY Kikukawa (菊川)", s: "9STAY", d: "១១ → ១៣ ធ្នូ ២០២៦ · ២ យប់", ids: ["1-44YJMfhLfMd9xh8ykorFVH40LtiRbnk"] },
+        { k: "pdf", n: "hotel androoms Sapporo Susukino", s: "androoms", d: "១៣ → ១៦ ធ្នូ ២០២៦ · ៣ យប់", ids: ["1cNOuSyl6uP73KRHYoZcQ8nn5ZepTSuhE", "1yWJQV0AYpAmWnJuU5CsRXMVgELxEz77E"] },
+        { k: "pdf", n: "Holiday Inn Express Sapporo Susukino by IHG", s: "Holiday Inn", d: "១៦ → ១៨ ធ្នូ ២០២៦ · ២ យប់", ids: ["1Rh1L1q4IVIsVx3aQW4XfPqGJYkq9Kf0G", "1h8VQQqTpqyGveMWcDlB45RAI5M7FIq8H"] },
+        { k: "pdf", n: "Toyoko Inn Tokyo Nihombashi Ningyocho", s: "Toyoko Inn", d: "១៨ → ១៩ ធ្នូ ២០២៦ · ១ យប់", ids: ["1N9RTQUOSU0AAj9V5BiJNbd64ZwSrj9vs", "1E4JC-m1mMOMhY-DriY7h7l-V9c6jWusm"] } ] },
+      { ico: "🎫", t: "ការកក់ទេសចរណ៍", items: [
+        { k: "pdf", n: "ដំណើរកម្សាន្ត Mount Fuji", s: "Mount Fuji", d: "១២ ធ្នូ ២០២៦", ids: ["1swQEPiU57x4gvnU0x0SZeJE6Gm97dcrE"] },
+        { k: "pdf", n: "សួនសត្វ Asahiyama Zoo (旭山動物園)", s: "Asahiyama Zoo", d: "១៤ ធ្នូ ២០២៦", ids: ["1vqj3qwFeUwSZhUZlLBPKnO3HZAftpt5K"] },
+        { k: "pdf", n: "បឹងភ្នំភ្លើង Lake Toya (洞爺湖)", s: "Lake Toya", d: "១៧ ធ្នូ ២០២៦", ids: ["1v61uN_osEzRR2xzHo-BfSB9OSxuy3Rub"] } ] },
+      { ico: "🍽️", t: "ការកក់ភោជនីយដ្ឋាន", items: [
+        { n: "ប៊ូហ្វេគ្រឿងសមុទ្រ NANDA (Seafood Buffet NANDA)", s: "NANDA", d: "១៦ ធ្នូ ២០២៦ · ម៉ោង ៦:០០ ល្ងាច", ids: ["13tmuCgPtqCxd9xcLOwUnNPbyLBB0KtV2"] } ] }
+    ];
+    var $ = function (i) { return document.getElementById(i); };
+    var KH = "០១២៣៤៥៦៧៨៩", kh = function (n) { return String(n).replace(/\d/g, function (d) { return KH[d]; }); };
+    var src = function (id, k) {
+      return k === 0 ? "https://drive.google.com/thumbnail?id=" + id + "&sz=w2000"
+           : "https://lh3.googleusercontent.com/d/" + id + "=w2000";
+    };
+    var cat = null, cur = 0, open = false, pushed = false;
+
+    var GRAD = ["linear-gradient(135deg,#059669,#0284c7)", "linear-gradient(135deg,#7c3aed,#db2777)", "linear-gradient(135deg,#ea580c,#f59e0b)", "linear-gradient(135deg,#dc2626,#f97316)"];
+    $("vtList").innerHTML = '<div class="vt-grid">' + VAULT.map(function (v, i) {
+      var n = v.items.length;
+      return '<button class="vt-tile' + (n ? "" : " empty") + '" type="button"' + (n ? ' data-c="' + i + '"' : ' aria-disabled="true"') + '>' +
+        '<span class="vi" style="background:' + GRAD[i % GRAD.length] + '">' + v.ico + '</span>' +
+        '<span class="vc">' + (n ? kh(n) + " ឯកសារ" : "ឆាប់ៗនេះ") + '</span>' +
+        '<b>' + v.t + '</b><small>' + (n ? "ចុចដើម្បីបង្ហាញ" : "មិនទាន់មានឯកសារ") + '</small></button>';
+    }).join("") + '</div>';
+
+    var z = 1;
+    function fitPdf() {
+      var st = $("qrStage"); if (!st.classList.contains("pdf")) return;
+      var h = Math.max(300, st.clientHeight - 16);
+      Array.prototype.forEach.call(st.querySelectorAll(".qr-pdf iframe"), function (f) { f.style.height = (h - 38) + "px"; });
+    }
+    window.addEventListener("resize", fitPdf);
+    function setZoom(nz, cx, cy) {
+      var st = $("qrStage"), old = z; nz = Math.max(1, Math.min(5, nz)); if (nz === old) return;
+      var r = st.getBoundingClientRect(), px = (cx === undefined ? r.width / 2 : cx - r.left), py = (cy === undefined ? r.height / 2 : cy - r.top);
+      var ax = (st.scrollLeft + px) / old, ay = (st.scrollTop + py) / old;
+      z = nz; st.classList.toggle("zoomed", z > 1.02);
+      Array.prototype.forEach.call(st.querySelectorAll(".qr-pg img"), function (im) { im.style.width = z > 1.02 ? (z * 100) + "%" : ""; });
+      st.scrollLeft = ax * z - px; st.scrollTop = ay * z - py;
+      $("zVal").textContent = Math.round(z * 100) + "%";
+    }
+    function load() {
+      var p = cat.items[cur], many = p.ids.length > 1, st = $("qrStage"), pdf = p.k === "pdf";
+      $("qrNm").textContent = p.n;
+      $("qrCt").textContent = (p.d ? p.d + " · " : "") + cat.t + " " + kh(cur + 1) + "/" + kh(cat.items.length);
+      Array.prototype.forEach.call($("qrChips").children, function (c, i) { c.classList.toggle("on", i === cur); });
+      var on = $("qrChips").children[cur]; if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "center" });
+      z = 1; $("zVal").textContent = "100%";
+      st.className = "qr-stage" + (pdf ? " pdf" : (many ? "" : " one")); st.innerHTML = ""; st.scrollTop = 0; st.scrollLeft = 0;
+      $("qrZm").classList.toggle("on", !pdf);
+      if (pdf) {
+        p.ids.forEach(function (id, j) {
+          var w = document.createElement("div"); w.className = "qr-pdf";
+          var bar = document.createElement("div"); bar.className = "qr-pdfbar";
+          var t = document.createElement("span"); t.textContent = many ? "📄 ឯកសារ " + kh(j + 1) + " / " + kh(p.ids.length) : "📄 ឯកសារ";
+          var a = document.createElement("a"); a.href = "https://drive.google.com/file/d/" + id + "/view"; a.target = "_blank"; a.rel = "noopener"; a.textContent = "បើក/ពង្រីក ↗";
+          bar.appendChild(t); bar.appendChild(a);
+          var f = document.createElement("iframe"); f.src = "https://drive.google.com/file/d/" + id + "/preview"; f.setAttribute("allow", "fullscreen"); f.title = p.n;
+          w.appendChild(bar); w.appendChild(f); st.appendChild(w);
+        });
+        fitPdf(); return;
+      }
+      p.ids.forEach(function (id, j) {
+        var pg = document.createElement("div"); pg.className = "qr-pg";
+        if (many) { var no = document.createElement("div"); no.className = "qr-pgno"; no.textContent = "ទំព័រ " + kh(j + 1) + " / " + kh(p.ids.length); pg.appendChild(no); }
+        var ld = document.createElement("div"); ld.className = "qr-ld"; ld.textContent = "⏳ កំពុងផ្ទុក…"; pg.appendChild(ld);
+        var im = new Image(), tries = 0; im.alt = p.n; im.style.display = "none"; im.draggable = false;
+        im.onload = function () { ld.remove(); im.style.display = "block"; };
+        im.onerror = function () {
+          if (tries++ === 0) { im.src = src(id, 1); return; }
+          ld.className = "qr-er"; ld.innerHTML = "⚠️ មិនអាចបង្ហាញរូបភាពបាន<br>";
+          var a = document.createElement("a"); a.href = "https://drive.google.com/file/d/" + id + "/view"; a.target = "_blank"; a.rel = "noopener"; a.textContent = "បើកក្នុង Google Drive ↗"; ld.appendChild(a);
+        };
+        pg.appendChild(im); im.src = src(id, 0); st.appendChild(pg);
+      });
+    }
+    function hide() { open = false; $("qrOv").classList.remove("open"); document.body.style.overflow = ""; $("qrStage").innerHTML = ""; z = 1; }
+    function openDoc(i, j) {
+      cat = VAULT[i]; cur = j;
+      $("qrChips").innerHTML = cat.items.map(function (p, k) { return '<button class="qr-chip" type="button" data-i="' + k + '">' + p.s + '</button>'; }).join("");
+      $("qrChips").style.display = cat.items.length > 1 ? "flex" : "none";
+      open = true; $("qrOv").classList.add("open"); document.body.style.overflow = "hidden";
+      try { history.pushState({ vtDoc: 1 }, ""); pushed = true; } catch (e) { pushed = false; }
+      load();
+    }
+    function close() {
+      if (!open) return; hide();
+      if (pushed) { pushed = false; try { history.back(); } catch (e) {} }
+    }
+    function step(d) { if (!cat) return; cur = (cur + d + cat.items.length) % cat.items.length; load(); }
+    window.addEventListener("popstate", function () { if (open) { pushed = false; hide(); } });
+
+    $("vtList").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-c]"); if (b) openDoc(+b.dataset.c, 0);
+    });
+    $("qrX").onclick = close;
+    $("qrOv").addEventListener("click", function (e) { if (e.target === $("qrOv")) close(); });
+    $("qrChips").addEventListener("click", function (e) {
+      var b = e.target.closest(".qr-chip"); if (b) { cur = +b.dataset.i; load(); }
+    });
+    document.addEventListener("keydown", function (e) {
+      if (!open) return;
+      if (e.key === "Escape") close(); else if (e.key === "ArrowLeft") step(-1); else if (e.key === "ArrowRight") step(1);
+    });
+    $("zIn").onclick = function () { setZoom(z * 1.5); };
+    $("zOut").onclick = function () { setZoom(z / 1.5); };
+    $("zVal").onclick = function () { setZoom(1); };
+    var x0 = null, y0 = null, pd = 0, pz = 1, lastTap = 0, pinching = false;
+    var dist = function (t) { var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY; return Math.sqrt(dx * dx + dy * dy); };
+    var stg = $("qrStage");
+    stg.addEventListener("touchstart", function (e) {
+      if (stg.classList.contains("pdf")) return;
+      if (e.touches.length === 2) { pinching = true; pd = dist(e.touches); pz = z; x0 = null; }
+      else if (e.touches.length === 1) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }
+    }, { passive: true });
+    stg.addEventListener("touchmove", function (e) {
+      if (!pinching || e.touches.length !== 2) return;
+      e.preventDefault();
+      setZoom(pz * dist(e.touches) / pd, (e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2);
+    }, { passive: false });
+    stg.addEventListener("touchend", function (e) {
+      if (stg.classList.contains("pdf")) return;
+      if (pinching) { if (e.touches.length < 2) pinching = false; x0 = null; return; }
+      if (x0 === null || !e.changedTouches.length) return;
+      var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) {            /* tap: double-tap = zoom in/out */
+        var now = Date.now();
+        if (now - lastTap < 320) { setZoom(z > 1.02 ? 1 : 2.5, e.changedTouches[0].clientX, e.changedTouches[0].clientY); lastTap = 0; } else lastTap = now;
+        return;
+      }
+      if (z <= 1.02 && Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.8) step(dx < 0 ? 1 : -1);
+    }, { passive: true });
+    stg.addEventListener("dblclick", function (e) { if (!stg.classList.contains("pdf")) setZoom(z > 1.02 ? 1 : 2.5, e.clientX, e.clientY); });
+    stg.addEventListener("wheel", function (e) { if (e.ctrlKey && !stg.classList.contains("pdf")) { e.preventDefault(); setZoom(z * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX, e.clientY); } }, { passive: false });
+    document.body.appendChild($("qrOv"));
+    window.addEventListener("load", function () { VAULT.forEach(function (v) { v.items.forEach(function (p) { p.ids.forEach(function (id) { new Image().src = src(id, 0); }); }); }); });
+  })();
+  </script>
 
   <div class="tab-panel" id="tab-flights">
     <div class="app-wrap">
@@ -3705,20 +3969,20 @@
     // instant jump (html has scroll-behavior:smooth, which made opening/closing detail pages visibly scroll)
     const jumpTo = y => window.scrollTo({ top: y, left: 0, behavior: "instant" });
     let curTab = "home", homeY = 0;
-    const isDetail = n => n === "checklist" || n === "emergency";
+    const isDetail = n => n === "checklist" || n === "emergency" || n === "vault";
     function showTab(name, push) {
       if (!document.getElementById("tab-" + name)) name = "home";
       const prevTab = curTab;
       if (prevTab === "home" && isDetail(name)) homeY = window.scrollY || 0;   // remember where Home was
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + name));
       document.querySelectorAll(".tab-btn").forEach(b => {
-        const on = b.dataset.tab === (name === "checklist" || name === "emergency" ? "home" : name);
+        const on = b.dataset.tab === (name === "checklist" || name === "emergency" || name === "vault" ? "home" : name);
         b.classList.toggle("active", on);
         if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
       });
       if (typeof moveInd === "function") moveInd(true);
       if (push !== false) { try { history.replaceState(null, "", "#" + name); } catch (e) {} }
-      curTab = name;
+      curTab = name; document.body.classList.toggle("is-home", name === "home");
       jumpTo(isDetail(prevTab) && name === "home" ? homeY : 0);                 // back from detail -> same spot on Home
       if (name === "itinerary") { syncControlsHeight(); observeSections(); }
       if (name === "map" && window.mapActivate) window.mapActivate();
@@ -3888,6 +4152,8 @@
     document.getElementById("emBack").addEventListener("click", () => {
       showTab("home");
     });
+    document.getElementById("vtEntry").addEventListener("click", () => showTab("vault"));
+    document.getElementById("vtBack").addEventListener("click", () => showTab("home"));
 
     // =====================================================
     //  RECOMMENDED iOS APPS (Home)
@@ -6041,10 +6307,10 @@ psRender("all");
     if (!d) return out;
     (d.events || []).forEach(function (ev) {
       var p = (PTS[day] || []).filter(function (q) { return q[0] === ev.time; })[0];
-      if (p) out.push({ day: day, time: ev.time, title: ev.title + (day === 8 && ev.time === "10:00 PM" ? " Toyoko Inn Tokyo Nihombashi Ningyocho" : ""), ll: [p[1], p[2]] });
+      if (p) out.push({ day: day, time: ev.time, title: ev.title + (day === 8 && ev.time === "10:00 PM" ? " Toyoko Inn Tokyo Nihombashi Ningyocho" : ""), ll: [p[1], p[2]], q: ev.map || "" });
     });
     var hb = HOTEL[day];   /* end of day: back to that night's hotel (day 8 already ends with "Arrived Hotel") */
-    if (hb) out.push({ day: day, time: "ចុងថ្ងៃ", title: "ត្រឡប់ទៅសណ្ឋាគារវិញ " + hb[0], ll: [hb[1], hb[2]] });
+    if (hb) out.push({ day: day, time: "ចុងថ្ងៃ", title: "ត្រឡប់ទៅសណ្ឋាគារវិញ " + hb[0], ll: [hb[1], hb[2]], q: hb[0] });
     return out;
   }
   function kmBetween(a, b) {
@@ -6072,6 +6338,206 @@ psRender("all");
     ITINERARY.forEach(function (d) { h += '<button class="mp-chip' + (sel === d.day ? " on" : "") + '" data-d="' + d.day + '">ថ្ងៃទី ' + d.day + ' <small>' + esc(d.shortDate || "") + '</small>' + (d.day === todayDay() ? " <i>ថ្ងៃនេះ</i>" : "") + '</button>'; });
     el.innerHTML = h;
   }
+
+  /* ===== how to get there: walk / train / bus for legs that touch an airport or a hotel =====
+     key = "day-fromStopNumber" (the leg from that numbered stop to the next one). Fares & times are approximate (Dec 2026). */
+  var ROUTES = {
+    "1-1": { h: "🚆 ~60–70 នាទី · ~¥800", best: "t",
+      w: "មិនអាចដើរបាន — ឆ្ងាយពេក (~២០ គ.ម)។",
+      t: "Keikyu Airport Line (ជិះត្រង់ចូល Toei Asakusa Line) ទៅចុះ Higashi-nihombashi (~35 នាទី, ~¥560) → ដើរក្នុងស្ថានីយ៍ទៅ Bakuro-yokoyama (~5–10 នាទី) → Toei Shinjuku Line ទិស Motoyawata ៣ ស្ថានីយ៍ ចុះ Kikukawa (~¥220) → ដើរ ~5 នាទីទៅសណ្ឋាគារ។",
+      b: "មិនមានឡានក្រុងត្រង់ដល់សណ្ឋាគារ (Airport Limousine ទៅត្រឹមតំបន់ Kinshicho ត្រូវបន្តទៀត) — មិនណែនាំ។ បើហត់/វ៉ាលីច្រើន៖ Taxi ~¥9,000–12,000 (~35 នាទី)។" },
+    "1-2": { h: "🚆 ~40–45 នាទី · ~¥400", best: "t",
+      w: "ឆ្ងាយពេក (~១៣ គ.ម) — ដើរបានតែ ~5 នាទីទៅស្ថានីយ៍ Kikukawa។",
+      t: "ដើរទៅ Kikukawa → Toei Shinjuku Line ទិស Motoyawata ១ ស្ថានីយ៍ ចុះ Sumiyoshi → ប្តូរ Hanzomon Line (Tokyo Metro) ជិះត្រង់ទៅ Shibuya (~30 នាទី)។ សរុប ~¥400 (ប្រើ Suica/PASMO ងាយ)។",
+      b: "ឡានក្រុងក្នុងក្រុងត្រូវប្តូរច្រើន និងយឺតជាងរថភ្លើង — មិនណែនាំ។" },
+    "1-3": { h: "🚶 ~2 នាទី", best: "w",
+      w: "ដើរ ~100–200 ម៉ែត្រ ពី Shibuya Crossing ទៅហាង (ជិតស្ថានីយ៍ Shibuya) — ពិនិត្យទីតាំងលើ Google Maps។",
+      t: "មិនចាំបាច់ — ជិតពេក។",
+      b: "មិនចាំបាច់ — ជិតពេក។" },
+    "1-4": { h: "🚆 ~25–30 នាទី · ~¥300", best: "t",
+      w: "ឆ្ងាយពេក (~១១ គ.ម) — មិនអាចដើរបាន។",
+      t: "ដើរ ~3 នាទីទៅស្ថានីយ៍ Shibuya → JR Yamanote Line ទិស Shinjuku ១ ស្ថានីយ៍ (~7 នាទី, ~¥170) ចុះ Shinjuku → ប្តូរទៅ Keio Line (ចេញពី Shinjuku) ទិស Hashimoto/Takaosanguchi ជិះទៅចុះ Chitose-Karasuyama (~12–15 នាទី, ~¥170) → ដើរ ~5 នាទីទៅ Ozeki Supermarket។ ជ្រើស Local ឬ Semi-Express (Express/Rapid អាចរំលង Chitose-Karasuyama)។",
+      b: "មិនសូវសម — ត្រូវប្តូរច្រើន និងយឺតជាងរថភ្លើង។ បើហត់ Taxi ~¥3,000–3,500 (~25 នាទី)។" },
+    "1-5": { h: "🚆 ~45–50 នាទី · ~¥400", best: "t",
+      w: "ឆ្ងាយពេក (~២០ គ.ម) — មិនអាចដើរបាន។",
+      t: "ដើរ ~5 នាទីទៅស្ថានីយ៍ Chitose-Karasuyama → Keio Line ទិស Shinjuku ជិះទៅចុះ Shinjuku (~12–15 នាទី, ~¥170) → ប្តូរទៅ Toei Shinjuku Line (តាមផ្លូវ Keio New Line) ទិស Motoyawata ជិះទៅចុះ Kikukawa (~15–20 នាទី, ~¥220) → ដើរ ~3 នាទីទៅ MARUETSU។ ប្រើ Suica/PASMO ងាយ។",
+      b: "មិនសូវសម — ត្រូវប្តូរច្រើន។ បើហត់ Taxi ~¥6,000–8,000 (~35 នាទី)។" },
+    "1-6": { h: "🚶 ~3–4 នាទី", best: "w",
+      w: "ដើរត្រង់ ~250 ម៉ែត្រ ពី MARUETSU ទៅសណ្ឋាគារ។",
+      t: "មិនចាំបាច់ — ជិតពេក។",
+      b: "មិនចាំបាច់ — ជិតពេក។" },
+
+    "2-1": { h: "🚆 ~25–30 នាទី · ~¥400", best: "t",
+      w: "Tokyo Station ឆ្ងាយពេក (~៦ គ.ម) — ដើរបានតែ ~5 នាទីទៅ Kikukawa។",
+      t: "ដើរទៅ Kikukawa → Toei Shinjuku Line ទិស Shinjuku ៣ ស្ថានីយ៍ ចុះ Bakuro-yokoyama (~7 នាទី) → ដើរភ្ជាប់ទៅ JR Bakurocho → JR Sobu Line (Rapid) ទិស Tokyo ចុះ Tokyo Station (~5 នាទី)។ ចេញ 07:00 ទាន់ជួបជុំ 08:00 ហើយមានពេលរកកន្លែងជួបជុំ។",
+      b: "ឡានក្រុងក្នុងក្រុងអាចទៅបាន តែយឺត និងត្រូវប្តូរ — រថភ្លើងល្អជាង។" },
+    "2-8": { h: "🚆 ~25–30 នាទី · ~¥400", best: "t",
+      w: "ឆ្ងាយពេក (~៦ គ.ម) — មិនណែនាំ។",
+      t: "JR Sobu Line (Rapid) ទិស Chiba ពី Tokyo ចុះ Bakurocho (~5 នាទី) → ដើរភ្ជាប់ទៅ Bakuro-yokoyama → Toei Shinjuku Line ទិស Motoyawata ៣ ស្ថានីយ៍ ចុះ Kikukawa → ដើរ ~5 នាទី។ (ប្រយ័ត្នទិស៖ ជិះទៅ Chiba ខាងកើត)",
+      b: "មិនសូវមានឡានក្រុងស្រួល — បើហត់ជិះ Taxi ~¥2,500–3,500 (~20 នាទី)។" },
+
+    "3-1": { h: "🚆 ~60–70 នាទី · ~¥800", best: "t",
+      w: "មិនអាចដើរបាន — ឆ្ងាយពេក។",
+      t: "ដើរ ~5 នាទីទៅ Kikukawa → Toei Shinjuku Line ទិស Shinjuku ៣ ស្ថានីយ៍ ចុះ Bakuro-yokoyama → ដើរទៅ Higashi-nihombashi (~5–10 នាទី) → Toei Asakusa Line (ត្រង់ចូល Keikyu) ទៅ Haneda (~35 នាទី) ចុះ Terminal 1·2 (Domestic) — ពិនិត្យ Terminal លើសំបុត្រជើងហោះ។ ចេញ 08:00 មានពេលគ្រប់គ្រាន់សម្រាប់ជើង 11:15។",
+      b: "Airport Limousine មានពី Kinshicho តែត្រូវទៅដល់ Kinshicho ជាមុន — មិនសម។ Taxi ~¥9,000–12,000 (~35 នាទី)។" },
+    "3-3": { h: "🚆 ~55–65 នាទី · ~¥1,450", best: "t",
+      w: "មិនអាចដើរបាន — ព្រលានឆ្ងាយពី Sapporo ~៤៥ គ.ម។",
+      t: "JR Rapid Airport ពី New Chitose ទៅ Sapporo (~37 នាទី, ¥1,230) → ប្តូរ Subway ពី Sapporo ២ ស្ថានីយ៍ ទៅ Susukino (Namboku Line) ឬ Hosui-Susukino (Toho Line) ~¥210 → ដើរ ~2 នាទីពី Hosui-Susukino Exit 6 (ឬ ~8 នាទីពី Susukino Exit 3)។",
+      b: "Airport Bus (Chuo Bus / Hokuto Kotsu) ~70–75 នាទី ~¥1,500 ចុះ \"Susukino\" → ដើរ ~8 នាទី។ មិនចាំប្តូរ ល្អបើមានវ៉ាលីធំ។" },
+    "3-4": { h: "🚶 ~7–10 នាទី", best: "w",
+      w: "ដើរ ~600–700 ម៉ែត្រ ទៅផ្លូវបំបែក Susukino (Minami 4–5 Nishi 4)។",
+      t: "មិនចាំបាច់ — ដើរលឿនជាង។",
+      b: "មិនចាំបាច់។" },
+    "3-7": { h: "🚶 ~5–10 នាទី", best: "w",
+      w: "ដើរតំបន់ Susukino ដូចគ្នា ~5–10 នាទី (ពិនិត្យទីតាំងហាងលើ Google Maps)។",
+      t: "មិនចាំបាច់។",
+      b: "មិនចាំបាច់។" },
+
+    "4-1": { h: "🚆 ~15–20 នាទី · ~¥210", best: "t",
+      w: "ដើរ ~20–25 នាទី (~១.៧ គ.ម) ទៅ JR Sapporo North Exit — ព្រឹកព្រិល/ទឹកកករអិល យឺតជាង។",
+      t: "ដើរ ~2 នាទីទៅ Hosui-Susukino (Exit 6) → Toho Line ទៅ Sapporo ២ ស្ថានីយ៍ (~5 នាទី, ~¥210) → ដើរក្រោមដី/ផ្លូវទៅ North Exit (~5–8 នាទី)។ ចេញ 07:00 ទាន់ជួបជុំ 07:40។",
+      b: "មិនសូវមានឡានក្រុងសមរម្យ — Subway លឿន និងមិនរងឥទ្ធិពលព្រិល។" },
+    "4-8": { h: "🚶 ~5–10 នាទី", best: "w",
+      w: "ដើរតំបន់ Susukino ដូចគ្នា ~5–10 នាទី ត្រឡប់សណ្ឋាគារ (យប់ព្រិល ដើរយឺតៗ)។",
+      t: "មិនចាំបាច់។",
+      b: "មិនចាំបាច់។" },
+
+    "5-1": { h: "🚆 ~60–75 នាទី · ~¥900", best: "t",
+      w: "មិនអាចដើរបាន (~២៦ គ.ម)។",
+      t: "ដើរ ~2 នាទីទៅ Hosui-Susukino → Toho Line ទៅ Sapporo (~5 នាទី, ~¥210) → JR Hakodate Line ទិស Otaru ចុះ Asari 朝里 (~50 នាទី, ~¥700)។ រថភ្លើងមិនញឹក ពិនិត្យម៉ោងជាមុន។",
+      b: "ឡានក្រុង Sapporo–Otaru មាន តែ Asari ជាស្ថានីយ៍រថភ្លើងសម្រាប់ថតរូប — រថភ្លើងសាមញ្ញជាង។" },
+    "5-2": { h: "🚆 ~10–15 នាទី · ~¥240", best: "t",
+      w: "ឆ្ងាយពេក (~៦ គ.ម) — មិនណែនាំ ជាពិសេសពេលមានព្រិល។",
+      t: "ឡើងរថភ្លើង JR Hakodate Line ពី Asari ទិស Otaru ជិះទៅចុះ Otaru (~8–10 នាទី, ~¥240) → ដើរចេញពី Otaru Station តាមផ្លូវ Chuo-dori ត្រង់ទៅ Otaru Canal (~10 នាទី, ~១ គ.ម)។ រថភ្លើងមិនញឹក (~១ ជើង/ម៉ោង) ពិនិត្យម៉ោងជាមុន។",
+      b: "Taxi ពី Asari ទៅ Otaru Canal ~¥2,000–2,500 (~15 នាទី) បើរថភ្លើងមិនទាន់ម៉ោង។" },
+    "5-3": { h: "🚶 ~8–10 នាទី", best: "w",
+      w: "ដើរ ~៦០០–៧០០ ម៉ែត្រ ពី Otaru Canal ទៅ Sakaimachi Street (ហាង Donburi Chaya) — ដើរតាមមាត់ព្រែក រួចបត់ចូលផ្លូវ Sakaimachi។ ដើរយឺតៗ ព្រោះព្រិលរអិល។",
+      t: "មិនចាំបាច់ — ដើរលឿនជាង។",
+      b: "មិនចាំបាច់។" },
+    "5-4": { h: "🚶 ~1–3 នាទី", best: "w",
+      w: "ហាង Donburi Chaya នៅលើផ្លូវ Sakaimachi ដូចគ្នា — ដើរលេងតាមហាងកញ្ចក់ និងហាងនំបន្តទៀតបាន។",
+      t: "មិនចាំបាច់។",
+      b: "មិនចាំបាច់។" },
+    "5-5": { h: "🚌 ~25–30 នាទី · ~¥250", best: "b",
+      w: "ឆ្ងាយ និងឡើងភ្នំ (~៣ គ.ម) — មិនណែនាំពេលមានព្រិល។",
+      t: "ជម្រើសបម្រុង៖ ដើរ ~15 នាទីទៅ Otaru Station រួចជិះឡានក្រុងដូចខាងឆ្វេង។",
+      b: "ដើរទៅចំណតឡានក្រុង ឬ Otaru Station → ជិះឡានក្រុង Hokkaido Chuo Bus ទិស Tenguyama Ropeway (ជួនកាលមាន Shuttle តាមរដូវ) ~10–12 នាទី ~¥250 → ដើរទៅស្ថានីយ៍ខ្សែកាប។ Taxi ពី Sakaimachi ~¥1,500–2,000 (~10 នាទី) ងាយបំផុតពេលព្រិល។" },
+    "5-6": { h: "🚆 ~55–65 នាទី · ~¥850", best: "t",
+      w: "មិនអាចដើរបាន (~៣៥ គ.ម)។",
+      t: "ចុះពី Tenguyama ជិះឡានក្រុង ឬ Taxi ត្រឡប់ទៅ Otaru Station (~10–12 នាទី) → JR Rapid Airport / Hakodate Line ទិស Sapporo ជិះទៅចុះ Sapporo (~32–40 នាទី, ~¥750) → ដើរ ~5 នាទីទៅ Sitatte Sapporo (ភ្ជាប់នឹងស្ថានីយ៍)។ ពិនិត្យម៉ោងរថភ្លើងចុងក្រោយ។",
+      b: "ឡានក្រុង Otaru → Sapporo មាន តែរថភ្លើងលឿន និងទាន់ម៉ោងជាង។" },
+    "5-7": { h: "🚆 ~15 នាទី · ~¥210", best: "t",
+      w: "ដើរ ~20 នាទី (~១.៥ គ.ម) ពី Sitatte Sapporo — យប់ព្រិលរអិល ប្រយ័ត្ន។",
+      t: "Subway ពី Sapporo ២ ស្ថានីយ៍ ទៅ Hosui-Susukino (Toho Line, ជិតសណ្ឋាគារ ~2 នាទី) ឬ Susukino (Namboku Line, ~8 នាទីដើរ) · ~¥210។",
+      b: "មិនសូវសម — Subway លឿនជាង។" },
+
+    "6-1": { h: "🚶 ~10–15 នាទី ឬ Taxi ~¥800", best: "w",
+      w: "ដើរ ~១ គ.ម (~10–15 នាទី) ទៅ Holiday Inn Express ដើម្បីផ្ញើវ៉ាលី — ពិបាកបន្តិចក្នុងព្រិលជាមួយវ៉ាលី។",
+      t: "Subway មិនចាំបាច់ — ទាំងពីរសណ្ឋាគារនៅជិត Susukino។",
+      b: "ជាមួយវ៉ាលី ជិះ Taxi ~¥800–1,000 (~5 នាទី) ងាយបំផុត។" },
+    "6-2": { h: "🚶 ~10 នាទី", best: "w",
+      w: "ដើរ ~៨០០ ម៉ែត្រ (~9–12 នាទី) ត្រង់ទៅ Odori Park → Sapporo TV Tower។",
+      t: "Subway Susukino → Odori ១ ស្ថានីយ៍ (~3 នាទី, ¥210) ក៏បាន តែដើរស្ទើរតែស្មើគ្នា។",
+      b: "មិនចាំបាច់។" },
+    "6-3": { h: "🚶 ~15 នាទី", best: "w",
+      w: "ដើរ ~១.១ គ.ម ពី Sapporo TV Tower ទៅ Nijo Market — ដើរចុះតាម Odori Park ទៅទិសខាងកើត រួចបត់ចូល Minami 2–3 Higashi 1។",
+      t: "ជម្រើស៖ Subway ពី Odori ទៅ Bus Center-mae (Toho Line, ~3 នាទី, ~¥210) → ដើរ ~៥ នាទី — តែដើរស្ទើរតែស្មើគ្នា។",
+      b: "មិនចាំបាច់។" },
+    "6-4": { h: "🚶 ~10 នាទី", best: "w",
+      w: "ដើរ ~៧០០ ម៉ែត្រ ពី Nijo Market ទៅ Tanukikoji Shopping Street (ទិសខាងលិច តាម Minami 2–3 ផ្លូវ)។",
+      t: "មិនចាំបាច់។",
+      b: "មិនចាំបាច់។" },
+    "6-5": { h: "🚶 ~8 នាទី", best: "w",
+      w: "ដើរ ~៥០០–៦០០ ម៉ែត្រ ពី Tanukikoji ទៅ Sapporo Clock Tower (ទិសខាងជើង តាមផ្លូវ Nishi 2–3)។",
+      t: "មិនចាំបាច់។",
+      b: "មិនចាំបាច់។" },
+    "6-6": { h: "🚶 ~8–10 នាទី", best: "w",
+      w: "ដើរ ~៦០០ ម៉ែត្រ ពី Clock Tower ទៅ Former Hokkaido Government Office (អគារឥដ្ឋក្រហម) — ត្រង់ទៅទិសខាងលិច។",
+      t: "មិនចាំបាច់។",
+      b: "មិនចាំបាច់។" },
+    "6-7": { h: "🚶 ~15 នាទី (ឬ Subway)", best: "w",
+      w: "ដើរចុះតាម Odori Park ~១ គ.ម (~15 នាទី) ទៅ Holiday Inn Express។",
+      t: "ដើរ ~5 នាទីទៅ Odori Station → Namboku Line ទៅ Susukino ១ ស្ថានីយ៍ → ដើរ ~5 នាទី (ល្អបើត្រជាក់/ព្រិលខ្លាំង)។",
+      b: "មិនចាំបាច់។" },
+    "6-8": { h: "🚶 ~5–10 នាទី", best: "w",
+      w: "ដើរ ~5–10 នាទី — NANDA នៅ Cyber City Bldg ជាន់ B2 (Minami 5 Nishi 2) ជិត Susukino Station។",
+      t: "មិនចាំបាច់។",
+      b: "មិនចាំបាច់។" },
+    "6-9": { h: "🚶 ~5–10 នាទី", best: "w",
+      w: "ដើរត្រឡប់សណ្ឋាគារ ~5–10 នាទី តាម Susukino។",
+      t: "មិនចាំបាច់។",
+      b: "មិនចាំបាច់។" },
+
+    "7-1": { h: "🚆 ~15 នាទី · ~¥210", best: "t",
+      w: "ដើរ ~20–25 នាទី (~១.៧ គ.ម) — ព្រឹកព្រិលរអិល យឺតជាង។",
+      t: "ដើរ ~5 នាទីទៅ Susukino Station → Namboku Line ទិស Asabu ទៅ Sapporo (~7 នាទី, ~¥210) → ដើរទៅ North Exit (~5–8 នាទី)។ ចេញ 07:10 ទាន់ជួបជុំ 08:10។",
+      b: "មិនសូវមានឡានក្រុងសម — Subway លឿន និងទាន់ម៉ោងជាង។" },
+    "7-7": { h: "🚶 ~5–10 នាទី", best: "w",
+      w: "ដើរតំបន់ Susukino ដូចគ្នា ~5–10 នាទី ត្រឡប់សណ្ឋាគារ។",
+      t: "មិនចាំបាច់។",
+      b: "មិនចាំបាច់។" },
+
+    "8-1": { h: "🚌 ~70–80 នាទី · ~¥1,500", best: "b",
+      w: "ដើរ ~500 ម៉ែត្រ (~7 នាទី) ទៅចំណតឡានក្រុងព្រលាន Susukino (Minami 4 Nishi 3) ដូចក្នុងកាលវិភាគ។",
+      t: "ជម្រើសបម្រុង៖ ដើរ ~5 នាទីទៅ Susukino Station → Namboku Line ទៅ Sapporo (~7 នាទី) → JR Rapid Airport ទៅ New Chitose (~37 នាទី, ¥1,230)។ សរុប ~60 នាទី ~¥1,450។",
+      b: "Airport Bus (Chuo Bus / Hokuto Kotsu) ត្រង់ទៅ New Chitose ~70–80 នាទី ~¥1,500 — មិនចាំប្តូរ ល្អជាមួយវ៉ាលី (ចេញ 08:18 តាមកាលវិភាគ)។" },
+    "8-3": { h: "🚆 ~35–45 នាទី · ~¥560", best: "t",
+      w: "មិនអាចដើរបាន — ឆ្ងាយពេក (~១៥ គ.ម)។",
+      t: "Keikyu Airport Line ត្រង់ចូល Toei Asakusa Line ទៅចុះ Ningyocho (~30–35 នាទី, ~¥550) ចេញ Exit A6 → ដើរ ~7 នាទី។ មិនចាំប្តូររថភ្លើង។",
+      b: "Airport Limousine ទៅ Tokyo City Air Terminal (T-CAT) ~30 នាទី ~¥700–800 → ដើរ ~10–12 នាទី ឬ Taxi ~¥700។ ចេញ Taxi ត្រង់ ~¥7,000–9,000 (~25 នាទី)។" },
+    "8-4": { h: "🚶 ~5–7 នាទី", best: "w",
+      w: "ដើរ ~៤០០ ម៉ែត្រ (~5–7 នាទី) ទៅ Suitengumae Station ដែលមានហាង Matsumoto Kiyoshi នៅមុខស្ថានីយ៍។",
+      t: "មិនចាំបាច់។",
+      b: "មិនចាំបាច់។" },
+    "8-5": { h: "🚶 ~4–5 នាទី", best: "w",
+      w: "ដើរ ~៣០០ ម៉ែត្រ ពី Matsumoto Kiyoshi ទៅ OK Store Nihonbashi-Hisamatsucho។",
+      t: "មិនចាំបាច់។",
+      b: "មិនចាំបាច់។" },
+    "8-6": { h: "🚆 ~30 នាទី · ~¥210", best: "t",
+      w: "ឆ្ងាយពេក (~៤.៥ គ.ម, ~៦០ នាទី) — ដើរបានតែទៅស្ថានីយ៍។",
+      t: "ដើរ ~5–7 នាទីពី OK Store ទៅ Ningyocho Station → Tokyo Metro Hibiya Line ទិស Naka-meguro ជិះត្រង់ទៅចុះ Kamiyacho (~១៥–២០ នាទី, ~¥210) → ចេញ Exit 1 ដើរ ~7 នាទីទៅ Tokyo Tower។ មិនចាំប្តូររថភ្លើង។",
+      b: "ជម្រើសបម្រុង៖ Toei Asakusa Line ពី Ningyocho ទៅ Daimon (~15 នាទី, ~¥220) → ដើរ ~10 នាទី។ Taxi ~¥2,000–2,500 (~20 នាទី)។" },
+    "8-7": { h: "🚆 ~30–35 នាទី · ~¥260", best: "t",
+      w: "ឆ្ងាយពេក (~៧ គ.ម) — មិនអាចដើរបាន។",
+      t: "ដើរ ~10 នាទីពី Tokyo Tower ទៅ Daimon Station → Toei Asakusa Line ទិស Oshiage/Narita Airport ជិះត្រង់ទៅចុះ Asakusa (~២០–២៥ នាទី, ~¥260) → ដើរ ~5 នាទីទៅ Senso-ji។ មិនចាំប្តូររថភ្លើង។",
+      b: "ជម្រើសបម្រុង៖ ដើរ ~៧ នាទីទៅ Akabanebashi (Oedo Line) ប្តូរទៅ Asakusa Line នៅ Daimon ក៏បាន។ Taxi ~¥3,500–4,500 (~30 នាទី)។" },
+    "8-8": { h: "🚆 ~15–20 នាទី · ~¥220", best: "t",
+      w: "ឆ្ងាយពេក (~៥ គ.ម) — មិនណែនាំ។",
+      t: "Toei Asakusa Line ពី Asakusa ទិស Haneda/Nishi-magome ៤ ស្ថានីយ៍ ចុះ Ningyocho (~10 នាទី, ~¥220) → ដើរ ~7 នាទី (Exit A6)។ ពិនិត្យរថភ្លើងចុងក្រោយ។",
+      b: "ឡានក្រុងត្រូវប្តូរ មិនណែនាំ។ បើយប់ជ្រៅ Taxi ~¥1,800–2,500 (~15 នាទី)។" },
+
+    "9-1": { h: "🚌 ~50 នាទី (Minibus) ឬ 🚆 ~40 នាទី", best: "b",
+      w: "មិនអាចដើរបាន។",
+      t: "ជម្រើសបម្រុង៖ ដើរ ~7 នាទីទៅ Ningyocho (Toei Asakusa A6) → Toei Asakusa Line/Keikyu ត្រង់ទៅ Haneda Airport Terminal 3 (~35 នាទី, ~¥560–640)។",
+      b: "Minibus ត្រង់ពីសណ្ឋាគារទៅ Haneda ចេញ 08:30 ដល់ ~09:20 តាមកាលវិភាគ — ពិនិត្យម៉ោងចេញ/ការកក់ជាមួយសណ្ឋាគារ។" }
+  };
+  var RT_ICO = { w: "🚶", t: "🚆", b: "🚌" }, RT_LBL = { w: "ដើរ", t: "រថភ្លើង", b: "ឡានក្រុង" };
+  function gmDir(a, b, mode) {
+    var f = function (s) { return s.q ? encodeURIComponent(s.q) : s.ll[0] + "," + s.ll[1]; };
+    return "https://www.google.com/maps/dir/?api=1&origin=" + f(a) + "&destination=" + f(b) + "&travelmode=" + mode;
+  }
+  function routeHtml(day, idx, a, b) {
+    var r = ROUTES[day + "-" + idx]; if (!r || !b) return "";
+    function fmt(txt) {
+      var segs = String(txt).split(/\s*→\s*/);
+      if (segs.length < 2) {
+        var ps = String(txt).split("។").map(function (x) { return x.trim(); }).filter(Boolean);
+        return esc(ps[0] || "") + ps.slice(1).map(function (n) { return '<span class="rt-n">' + esc(n) + '។</span>'; }).join("");
+      }
+      var out = '<ol class="rt-steps">';
+      segs.forEach(function (sg) {
+        var ps = sg.split("។").map(function (x) { return x.trim(); }).filter(Boolean);
+        out += '<li>' + esc(ps[0] || "") + ps.slice(1).map(function (n) { return '<span class="rt-n">' + esc(n) + '។</span>'; }).join("") + '</li>';
+      });
+      return out + '</ol>';
+    }
+    var rows = ["w", "t", "b"].map(function (k) {
+      return '<div class="rt-row' + (r.best === k ? " best" : "") + '"><span class="rt-i">' + RT_ICO[k] + '</span><div class="rt-body"><b>' + RT_LBL[k] + (r.best === k ? " ⭐" : "") + '</b>' + fmt(r[k]) + '</div></div>';
+    }).join("");
+    return '<details class="mp-route"><summary><span>🧭 របៀបធ្វើដំណើរ៖ <b>' + esc(r.h) + '</b></span></summary>' + rows +
+      '<div class="rt-links"><a target="_blank" rel="noopener" href="' + gmDir(a, b, "walking") + '">🚶 ដើរ · Maps ↗</a><a target="_blank" rel="noopener" href="' + gmDir(a, b, "transit") + '">🚆 ផ្លូវសាធារណៈ · Maps ↗</a></div></details>';
+  }
+
   function draw() {
     chips(); layer.clearLayers(); markers = [];
     var days = sel ? [sel] : allDays(), bounds = [], list = "";
@@ -6082,10 +6548,10 @@ psRender("all");
         var m = L.marker(x.ll, { icon: L.divIcon({ className: "", html: '<div class="mp-pin" style="background:' + c + '">' + (sel ? i + 1 : day) + '</div>', iconSize: [28, 28], iconAnchor: [14, 14], popupAnchor: [0, -14] }) }).addTo(layer);
         m.bindPopup('<div class="mp-pop"><b>' + esc(x.title) + '</b><br>ថ្ងៃទី ' + day + ' · ' + esc(x.time) + '<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + x.ll[0] + "," + x.ll[1] + '">📍 Google Maps ↗</a></div>');
         markers.push(m); bounds.push(x.ll);
-        if (sel) list += '<button class="mp-item" data-i="' + (markers.length - 1) + '"><span class="n" style="background:' + c + '">' + (i + 1) + '</span><span><span class="t">' + esc(x.time) + '</span><span class="x">' + esc(x.title) + '</span></span>' + (i < st.length - 1 ? '<span class="d">↓ ' + fmtKm(kmBetween(x.ll, st[i + 1].ll)) + '</span>' : "") + '</button>';
+        if (sel) list += '<button class="mp-item" data-i="' + (markers.length - 1) + '"><span class="n" style="background:' + c + '">' + (i + 1) + '</span><span><span class="t">' + esc(x.time) + '</span><span class="x">' + esc(x.title) + '</span></span>' + (i < st.length - 1 ? '<span class="d">↓ ' + fmtKm(kmBetween(x.ll, st[i + 1].ll)) + '</span>' : "") + '</button>' + routeHtml(day, i + 1, x, st[i + 1]);
       });
     });
-    if (sel) { var all = dayStops(sel), sum = 0; for (var q = 1; q < all.length; q++) sum += kmBetween(all[q - 1].ll, all[q].ll); if (all.length > 1) list = '<div class="mp-sum">📏 សរុប ≈ ' + fmtKm(sum) + ' (ចម្ងាយបន្ទាត់ត្រង់)</div>' + list; }
+    if (sel) { var all = dayStops(sel), sum = 0; for (var q = 1; q < all.length; q++) sum += kmBetween(all[q - 1].ll, all[q].ll); if (all.length > 1) list = '<div class="mp-sum">📏 សរុប ≈ ' + fmtKm(sum) + ' (ចម្ងាយបន្ទាត់ត្រង់)</div>' + list; if (list.indexOf("mp-route") > -1) list += '<div class="rt-note">🧭 ចុចលើ «របៀបធ្វើដំណើរ» រវាងចំណុចនីមួយៗ ដើម្បីមើល ដើរ / រថភ្លើង / ឡានក្រុង។<br>ពេលវេលា និងតម្លៃជាការប៉ាន់ស្មាន — ពិនិត្យ Google Maps ឬ Navitime មុនចេញដំណើរ។ កាត IC (Suica/PASMO) ប្រើបានទាំង Tokyo និង Sapporo។</div>'; }
     if (!sel) ITINERARY.forEach(function (d) { var st = dayStops(d.day); if (st.length) list += '<button class="mp-item" data-day="' + d.day + '"><span class="n" style="background:' + COL[(d.day - 1) % COL.length] + '">' + d.day + '</span><span><span class="t">' + esc(d.shortDate || "") + '</span><span class="x">' + esc(d.title) + '</span></span><span class="d">' + st.length + ' ចំណុច</span></button>'; });
     document.getElementById("mpList").innerHTML = list;
     if (bounds.length) map.fitBounds(bounds, { padding: [34, 34], maxZoom: 15 });
