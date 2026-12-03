@@ -4373,7 +4373,7 @@
       if (!ok) fxLive = false;
       fxBusy = false; btn.disabled = false; btn.textContent = "🔄 ទាញអត្រា";
       renderFx();
-      if (manual && fxMode === "live") toast(ok ? `✓ 1 USD = ${fmt(fxRate, 3)} JPY • ${fxSrc}` : "⚠️ ទាញមិនបាន — បង្ហាញអត្រាចុងក្រោយដែលបានរក្សាទុក");
+      if (manual && fxMode === "live") toast(ok ? `✓ 1 USD = ${fmt(fxRate, 3)} JPY` : "⚠️ ទាញមិនបាន — បង្ហាញអត្រាចុងក្រោយដែលបានរក្សាទុក");
     }
     function renderFx() {
       const big = document.getElementById("fxBig"), st = document.getElementById("fxStatus"), dot = document.getElementById("fxDot");
