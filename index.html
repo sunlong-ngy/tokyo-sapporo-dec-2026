@@ -1534,6 +1534,7 @@
 .wx-d:first-of-type{border-top:0}
 .wx-d.trip{background:rgba(255,255,255,.09)}.wx-d.on{background:rgba(255,255,255,.22);border-radius:12px}
 .wx-d .n{font-size:.9rem;font-weight:600;line-height:1.4}.wx-d .n small{display:block;font-size:.68rem;font-weight:400;opacity:.85}
+@media(max-width:640px){.wx-d .n em{display:table;margin-top:.2rem}}
 .wx-d .n em{font-style:normal;font-size:.62rem;font-weight:700;background:rgba(255,255,255,.25);padding:0 .4rem;border-radius:99px}
 .wx-d .ic{text-align:center;font-size:1.25rem;line-height:1.2}.wx-d .ic small{display:block;font-size:.64rem;font-weight:700;color:#a5f3fc;height:1em}
 .wx-d .lo{text-align:right;opacity:.72}.wx-d .lo,.wx-d .hi{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.95rem}
@@ -1542,6 +1543,10 @@
 .wx-fold>summary{list-style:none;cursor:pointer;-webkit-tap-highlight-color:transparent}.wx-fold>summary::-webkit-details-marker{display:none}
 .wx-chev{transition:transform .25s;opacity:.85}.wx-fold[open] .wx-chev{transform:rotate(180deg)}
 .wx-ch2{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin:.45rem 0 .55rem}.wx-ch2 .wx-sub{margin:0}
+.wxi{width:1.1em;height:1.1em;vertical-align:-.2em;filter:drop-shadow(0 1px 2px rgba(0,0,0,.2))}
+.wx-bigico .wxi{width:1.8em;height:1.8em;vertical-align:-.5em}
+.wx-h .i{display:flex;align-items:center;height:2.1rem}.wx-h .i .wxi{width:2rem;height:2rem}
+.wx-d .ic .wxi{width:1.7rem;height:1.7rem}
 .wx-tiles{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:.8rem}
 @media(min-width:640px){.wx-tiles{grid-template-columns:repeat(3,1fr)}}
 .wx-tiles .wx-card{margin:0;padding:.8rem}
@@ -5690,10 +5695,23 @@ psRender("all");
     if (c >= 95) return [c === 95 ? "ផ្គរលាន់" : "ផ្គរលាន់ និងព្រឹលគ្រាប់", "storm"];
     return ["—", "cloudy"];
   }
+  /* iOS-style flat SVG weather icons (easier to read than emoji) */
+  document.body.insertAdjacentHTML("beforeend", '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="wxW" gradientUnits="userSpaceOnUse" x1="0" y1="9" x2="0" y2="37"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d6e2f0"/></linearGradient><linearGradient id="wxG" gradientUnits="userSpaceOnUse" x1="0" y1="9" x2="0" y2="37"><stop offset="0" stop-color="#e4eaf2"/><stop offset="1" stop-color="#a3b1c4"/></linearGradient><linearGradient id="wxD" gradientUnits="userSpaceOnUse" x1="0" y1="9" x2="0" y2="37"><stop offset="0" stop-color="#a9b4c6"/><stop offset="1" stop-color="#6c798e"/></linearGradient><linearGradient id="wxS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE066"/><stop offset="1" stop-color="#FFB224"/></linearGradient></defs></svg>');
+  var cloud = function (g, t) { return '<g transform="' + (t || "") + '" fill="url(#' + g + ')"><rect x="6" y="23" width="36" height="14" rx="7"/><circle cx="18" cy="24" r="8.5"/><circle cx="29.5" cy="20" r="11.5"/></g>'; };
+  var SUN = '<circle cx="24" cy="24" r="9" fill="url(#wxS)"/><path d="M24 5.5v4.5M24 38v4.5M5.5 24H10M38 24h4.5M10.9 10.9l3.2 3.2M33.9 33.9l3.2 3.2M37.1 10.9l-3.2 3.2M14.1 33.9l-3.2 3.2" stroke="#FFC83D" stroke-width="3.2" stroke-linecap="round"/>';
+  var MOON = '<path transform="scale(2)" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="#FDE68A"/>';
+  var FLAKE = [0, 60, 120].map(function (r) { return '<g transform="rotate(' + r + ' 24 24)" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M24 5V43M24 12l-4.5-4M24 12l4.5-4M24 36l-4.5 4M24 36l4.5 4"/></g>'; }).join("");
+  var SNOWCLOUD = '<g transform="translate(0 -5)" fill="#fff"><rect x="7" y="21" width="34" height="14" rx="7"/><circle cx="17" cy="23" r="7"/><circle cx="26.5" cy="18.5" r="9.5"/><circle cx="34" cy="24" r="6.5"/></g><path d="M14.00 35.90L14.00 41.10M11.75 37.20L16.25 39.80M11.75 39.80L16.25 37.20M24.00 35.90L24.00 41.10M21.75 37.20L26.25 39.80M21.75 39.80L26.25 37.20M34.00 35.90L34.00 41.10M31.75 37.20L36.25 39.80M31.75 39.80L36.25 37.20M19.00 41.90L19.00 47.10M16.75 43.20L21.25 45.80M16.75 45.80L21.25 43.20M29.00 41.90L29.00 47.10M26.75 43.20L31.25 45.80M26.75 45.80L31.25 43.20" stroke="#e2eaf3" stroke-width="1.5" stroke-linecap="round" fill="none"/>';
+  var svg = function (b) { return '<svg class="wxi" viewBox="0 0 48 48" aria-hidden="true">' + b + '</svg>'; };
   function icon(c, d) {
-    var k = info(c)[1];
-    return k === "clear" ? (d ? (c ? "🌤️" : "☀️") : "🌙") : k === "partly" ? (d ? "⛅" : "☁️") : k === "cloudy" ? "☁️" : k === "fog" ? "🌫️" :
-      k === "rain" ? (d && (c < 56 || (c >= 80 && c <= 82)) ? "🌦️" : "🌧️") : k === "snow" ? (c === 75 || c === 86 ? "☃️" : "❄️") : "⛈️";
+    var k = info(c)[1], up = "translate(0 -6)";
+    if (k === "clear") return svg(d ? SUN : MOON);
+    if (k === "partly") return svg(d ? '<g transform="translate(-3 -5) scale(.86)">' + SUN + '</g>' + cloud("wxW", "translate(6 9) scale(.86)") : '<g transform="translate(-2 -3) scale(.8)">' + MOON + '</g>' + cloud("wxG", "translate(6 9) scale(.86)"));
+    if (k === "cloudy") return svg(cloud("wxG", "translate(-2 -3) scale(.78)") + cloud(d ? "wxW" : "wxG", "translate(7 7) scale(.86)"));
+    if (k === "fog") return svg(cloud("wxG", "translate(3 -7) scale(.9)") + '<path d="M8 36h32M13 42h22" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>');
+    if (k === "rain") return svg(cloud("wxG", up) + '<path d="M16 34l-2.6 8M25 34l-2.6 8M34 34l-2.6 8" stroke="#4FB4F5" stroke-width="3.4" stroke-linecap="round"/>');
+    if (k === "snow") return svg(c === 73 || c === 75 || c === 86 ? FLAKE : SNOWCLOUD);
+    return svg(cloud("wxD", up) + '<path d="M27 27l-8.5 12.5h6L21.5 47 33 32.5h-6.2L30 27z" fill="#FFC83D"/>');
   }
   var wet = function (c) { return (c >= 51 && c <= 67) || (c >= 71 && c <= 77) || (c >= 80 && c <= 86) || c >= 95; };
   var SKY = {
@@ -5812,30 +5830,31 @@ psRender("all");
     return { ni: ni, ti: ti < 0 ? 0 : ti, off: off };
   }
   /* "HH:MM" -> 12-hour clock with Khmer period of day, e.g. 8:00 ព្រឹក */
-  function kp(t) { var h = +t.slice(11, 13), m = t.slice(14, 16); return (h % 12 || 12) + ":" + m + " " + (h < 5 ? "យប់" : h < 12 ? "ព្រឹក" : h < 18 ? "ថ្ងៃ" : h < 20 ? "ល្ងាច" : "យប់"); }
+  /* hourly label: 12រសៀល, 5ល្ងាច, 9យប់ */
+  function hl(t) { var h = +t.slice(11, 13); return (h % 12 || 12) + (h < 5 ? "យប់" : h < 12 ? "ព្រឹក" : h < 17 ? "រសៀល" : h < 19 ? "ល្ងាច" : "យប់"); }
+  function kp(t) { var h = +t.slice(11, 13), m = t.slice(14, 16); return km((h % 12 || 12) + ":" + m) + " " + (h < 5 ? "យប់" : h < 12 ? "ព្រឹក" : h < 17 ? "រសៀល" : h < 19 ? "ល្ងាច" : "យប់"); }
   function summary(d, x) {
     var H = d.hourly, cur = d.current, out = [], N = { snow: "ព្រិលធ្លាក់", rain: "ភ្លៀង", storm: "ផ្គរលាន់" }, I = { snow: "❄️", rain: "🌧️", storm: "⛈️" }, j, w = wet(cur.weather_code), fl = cur.apparent_temperature;
     var kd = function (c) { return info(c)[1] === "clear" || info(c)[1] === "partly" || info(c)[1] === "cloudy" || info(c)[1] === "fog" ? "rain" : info(c)[1]; };
     if (w) { for (j = x.ni + 1; j < x.ni + 25 && j < H.time.length && wet(H.weather_code[j]); j++); var k = kd(cur.weather_code); out.push(I[k] + " កំពុងមាន" + N[k] + (j < x.ni + 25 ? " · ឈប់ប្រហែលម៉ោង " + kp(H.time[j]) : " · បន្តរហូត ២៤ម៉ោងទៅមុខ")); }
-    else { for (j = x.ni + 1; j < x.ni + 25 && j < H.time.length; j++) if (wet(H.weather_code[j]) || (H.precipitation_probability[j] || 0) >= 60) break;
+    else { for (j = x.ni + 1; j < x.ni + 25 && j < H.time.length; j++) if (wet(H.weather_code[j])) break;
       if (j < x.ni + 25 && j < H.time.length) { var k2 = kd(H.weather_code[j]); w = true; out.push(I[k2] + " នឹងមាន" + N[k2] + "ប្រហែលម៉ោង " + kp(H.time[j])); } else out.push("✅ គ្មានភ្លៀង ឬព្រិលក្នុង ២៤ម៉ោងទៅមុខ"); }
     out.push(fl <= 0 ? "🧥 ត្រជាក់ខ្លាំង! អាវរងាក្រាស់ ស្រោមដៃ មួក និងកន្សែងក" : fl <= 7 ? "🧥 ត្រជាក់ — អាវរងាក្រាស់ និងអាវក្នុងកក់ក្តៅ" : fl <= 14 ? "🧣 ត្រជាក់បន្តិច — ពាក់អាវក្រៅ" : fl <= 22 ? "👕 សមរម្យ — អាវដៃវែងស្តើង" : "😎 កក់ក្តៅ — ស្លៀកស្រាលៗ");
     if (w) out.push(info(cur.weather_code)[1] === "snow" || fl < 5 ? "🥾 ស្បែកជើងកាន់ទឹក មិនរអិល" : "☂️ កុំភ្លេចយកឆ័ត្រ");
     return out;
   }
   /* chance of rain/snow: hidden when no precipitation is expected, rounded, and never shown above 90% (a forecast is never certain) */
-  function pctH(H, i) { var pp = H.precipitation_probability[i] || 0; if ((H.snowfall[i] || 0) < 0.04 && (H.precipitation[i] || 0) < 0.1) return ""; return pp >= 20 ? Math.min(90, Math.round(pp / 10) * 10) + "%" : ""; }
+  function pctH(H, i) { var pp = H.precipitation_probability[i] || 0; if ((H.snowfall[i] || 0) < 0.04 && (H.precipitation[i] || 0) < 0.1) return ""; return pp >= 20 ? Math.round(pp) + "%" : ""; }
   function pctD(d, r) {
-    var D = d.daily, H = d.hourly, s = 0, n = 0, i; if ((D.precipitation_sum[r] || 0) < 0.1 && (D.snowfall_sum[r] || 0) < 0.1) return "";
-    for (i = r * 24; i < r * 24 + 24 && i < H.time.length; i++) { s += H.precipitation_probability[i] || 0; n++; }
-    var m = n ? s / n : 0; return m >= 20 ? Math.min(90, Math.round(m / 5) * 5) + "%" : "";
+    var D = d.daily; if ((D.precipitation_sum[r] || 0) < 0.1 && (D.snowfall_sum[r] || 0) < 0.1) return "";
+    var m = D.precipitation_probability_max[r] || 0; return m >= 20 ? Math.round(m) + "%" : "";
   }
   function hourCard(d, x) {
     var H = d.hourly, D = d.daily, ti = x.ti, cur = d.current, a, b, i, items = "", ex = "";
     if (mode === "now") { a = x.ni; b = Math.min(a + 25, H.time.length); } else { a = mode * 24; b = a + 24; }
     for (i = a; i < b; i++) {
       var first = mode === "now" && i === a, c = first ? cur.weather_code : H.weather_code[i], dy = first ? cur.is_day : H.is_day[i], pp = H.precipitation_probability[i] || 0;
-      items += '<div class="wx-h' + (first ? " now" : "") + '" style="--i:' + (i - a) + '"><span class="t">' + (first ? "ឥឡូវ" : H.time[i].slice(11, 13) + ":00") + '</span><span class="i">' + icon(c, dy) + '</span><span class="p">' + pctH(H, i) + '</span><span class="v">' + fmt(first ? cur.temperature_2m : H.temperature_2m[i]) + '°</span></div>';
+      items += '<div class="wx-h' + (first ? " now" : "") + '" style="--i:' + (i - a) + '"><span class="t">' + (first ? "ឥឡូវ" : hl(H.time[i])) + '</span><span class="i">' + icon(c, dy) + '</span><span class="p">' + pctH(H, i) + '</span><span class="v">' + fmt(first ? cur.temperature_2m : H.temperature_2m[i]) + '°</span></div>';
     }
     var r = mode === "now" ? ti : mode, dl = function (r) { return r === ti ? "ថ្ងៃនេះ" : r === ti + 1 ? "ស្អែក" : dshort(D.time[r]); };
     if (mode !== "now" && mode !== ti + 1) ex = '<button class="on" data-m="' + mode + '">' + dl(mode) + '</button>';
