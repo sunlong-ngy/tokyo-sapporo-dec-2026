@@ -501,7 +501,8 @@
       .food-list .sub { background: rgba(2,132,199,.05); border-radius: 12px; padding: .6rem .75rem; margin-top: .45rem; line-height: 1.65; }
       .meal { font-style: normal; font-weight: 700; font-size: .72rem; padding: .12rem .55rem; border-radius: 999px; display: inline-block; margin-right: .3rem; }
       .meal.lunch { background: #fef3c7; color: #b45309; }
-      .meal.dinner { background: #e0e7ff; color: #4338ca; }
+      .meal.breakfast { background: #dcfce7; color: #15803d; }
+.meal.dinner { background: #e0e7ff; color: #4338ca; }
       .food-list .sub b { display: block; margin: .3rem 0 .1rem; font-size: .9rem; color: var(--text-main); }
 
 
@@ -1492,6 +1493,12 @@
 .mp-note{margin-top:.7rem;text-align:center;font-size:.76rem;color:var(--text-muted)}
 .mp-pop a{color:#0284c7;font-weight:700}
 .mp-km{transform:translate(-50%,-50%);white-space:nowrap;padding:1px 7px;border-radius:999px;background:#fff;border:1.5px solid currentColor;font:700 11px/16px 'Space Grotesk',sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.25);pointer-events:none}
+.mp-klgrp{border-radius:22px;overflow:hidden;border:1.5px solid rgba(255,87,34,.45);background:linear-gradient(170deg,rgba(255,87,34,.12),rgba(255,171,64,.07) 60%,rgba(255,255,255,.35));box-shadow:0 10px 26px rgba(255,87,34,.16)}
+.mp-klhead{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;padding:.65rem .85rem;background:linear-gradient(90deg,#ff5722,#ff9800);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.2)}
+.mp-klhead b{font-size:.92rem;line-height:1.4}
+.mp-klhead .kb{display:inline-flex;align-items:center;gap:.2rem;padding:.12rem .55rem;border-radius:999px;background:rgba(255,255,255,.95);color:#e64a19;text-shadow:none;font-size:.72rem;font-weight:800;white-space:nowrap}
+.mp-klbody{display:flex;flex-direction:column;gap:.5rem;padding:.6rem}
+.mp-kb{display:inline-flex;align-items:center;gap:.2rem;margin-left:.35rem;padding:.1rem .5rem;border-radius:999px;background:#ff5722;color:#fff;font-size:.7rem;font-weight:700;white-space:nowrap;vertical-align:1px}
 .mp-sum{padding:.55rem .8rem;border-radius:var(--radius-md);background:rgba(2,132,199,.08);font-size:.82rem;font-weight:600;color:var(--text-main)}
 .mp-chip i{font-style:normal;font-size:.62rem;font-weight:700;background:rgba(2,132,199,.14);color:var(--cyan);padding:0 .35rem;border-radius:99px}
 .mp-chip.on i{background:rgba(255,255,255,.28);color:#fff}
@@ -1526,11 +1533,28 @@
 .wx-cty{display:inline-flex;flex:none;padding:3px;border-radius:999px;background:#fff;border:1px solid var(--border-glass);box-shadow:0 4px 14px rgba(15,23,42,.06)}
 .wx-cty button{display:flex;align-items:center;gap:.3rem;padding:.38rem .75rem;border:0;border-radius:999px;background:transparent;color:var(--text-main);font-family:inherit;font-size:.82rem;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
 .wx-cty button.on{background:linear-gradient(135deg,var(--cyan),var(--violet));color:#fff;box-shadow:0 6px 16px rgba(2,132,199,.3)}
-.wx-chips{display:flex;gap:.5rem;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.wx-chips{display:flex;gap:.5rem;overflow-x:auto;padding:6px 6px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .wx-chips::-webkit-scrollbar{display:none}
 .wx-chip{flex:none;display:flex;align-items:center;gap:.4rem;padding:.5rem .85rem;border-radius:999px;border:1px solid var(--border-glass);background:#fff;color:var(--text-main);font-family:inherit;font-size:.86rem;font-weight:600;cursor:pointer;box-shadow:0 4px 14px rgba(15,23,42,.06);transition:background .25s,color .25s,box-shadow .25s;-webkit-tap-highlight-color:transparent}
 .wx-chip small{font-family:'Space Grotesk',sans-serif;font-weight:700;opacity:.75}
 .wx-chip.on{background:linear-gradient(135deg,var(--cyan),var(--violet));color:#fff;border-color:transparent;box-shadow:0 8px 20px rgba(2,132,199,.3)}
+
+/* live weather background inside each city chip: soft pastel sky + the same effects as the full view */
+.wx-chip{position:relative;isolation:isolate;overflow:hidden}
+.wx-chip.s{min-width:118px;padding:.62rem 1rem;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.4);border-color:rgba(255,255,255,.5);background:#5b8fc9}
+.wx-chip.s small{opacity:.8}
+.wx-chip.s.on{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--cyan),0 10px 22px rgba(2,132,199,.25);transform:translateY(-1px)}
+.wx-cbg{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.wx-cbg canvas{position:absolute;inset:0;width:100%;height:100%}
+.wx-chip .wx-cloud{filter:blur(6px);top:0}
+.wx-csun{position:absolute;top:-30px;right:-26px;width:96px;height:96px;border-radius:50%;background:radial-gradient(circle,#fffbe6 0,rgba(255,232,140,.85) 20%,rgba(255,210,100,0) 64%);animation:wxPulse 6s ease-in-out infinite}
+.wx-csun.moon{background:radial-gradient(circle,#fffdf2 0,#fffdf2 13%,rgba(225,232,255,.6) 17%,rgba(190,205,255,.25) 38%,rgba(190,205,255,0) 64%);animation:none}
+.wx-cfog{position:absolute;inset:0}
+.wx-cfog i{position:absolute;left:-30%;width:160%;height:26px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,.7),transparent 70%);filter:blur(6px);animation:wxFog 14s ease-in-out infinite alternate}
+.wx-cfog i:nth-child(1){top:2px}.wx-cfog i:nth-child(2){top:20px;animation-duration:19s;animation-delay:-6s}
+.wx-cbolt{position:absolute;inset:0;background:#fff;opacity:0;animation:wxcBolt 7s linear infinite}
+@keyframes wxcBolt{0%,86%,100%{opacity:0}88%{opacity:.7}90%{opacity:.1}92%{opacity:.55}96%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.wx-csun,.wx-cfog i,.wx-cbolt,.wx-chip .wx-cloud{animation:none!important}}
 .wx-stage{position:relative;isolation:isolate;overflow:hidden;border-radius:30px;color:#fff;min-height:620px;background:#3b6ea8;box-shadow:0 20px 50px rgba(15,23,42,.22)}
 .wx-sky{position:absolute;inset:0;z-index:-4;opacity:0;transition:opacity 1.1s ease}
 .wx-sky.on{opacity:1}
@@ -2492,7 +2516,7 @@
       </details>
 
       <details class="glass-card fold fold-food">
-        <summary><h3>🍜 ម្ហូបល្បីៗដែលត្រូវសាកល្បង</h3><span class="fold-count">១៤</span><span class="chev" aria-hidden="true"></span></summary>
+        <summary><h3>🍜 ម្ហូបល្បីៗដែលត្រូវសាកល្បង</h3><span class="fold-count">១៦</span><span class="chev" aria-hidden="true"></span></summary>
         <div class="fold-body">
         <div class="day-tabs" id="foodTabs" role="tablist"></div>
           <ul class="info-list food-list" id="foodList">
@@ -2507,6 +2531,7 @@
           </li>
           <li>
             <strong>១៣ ធ្នូ (សាប៉ូរ៉ូ)</strong>
+            <span class="sub"><em class="meal breakfast">🌅 ព្រឹក</em> <b>Yoshinoya Kikukawa (吉野家 菊川)</b>បាយសាច់គោ Gyudon ក្តៅៗ 06:30 AM មុនចេញទៅព្រលាន <a class="map-link" href="https://maps.google.com/?q=Yoshinoya+Kikukawa+Tokyo" target="_blank">📍 Maps ↗</a></span>
             <span class="sub"><em class="meal dinner">🌙 ល្ងាច</em> <b>Yakiniku Gyu-Kaku (牛角)</b>សាច់អាំងជប៉ុនក្តៅៗ <a class="map-link" href="https://maps.google.com/?q=Gyu-Kaku+Susukino+Sapporo" target="_blank">📍 Maps ↗</a></span>
           </li>
           <li>
@@ -2516,6 +2541,7 @@
           </li>
           <li>
             <strong>១៥ ធ្នូ (Otaru)</strong>
+            <span class="sub"><em class="meal breakfast">🌅 ព្រឹក</em> <b>Matsuya Susukino (松屋 すすきの)</b>បាយសាច់គោ/ឈុតអាហារពេលព្រឹក 06:30 AM <a class="map-link" href="https://maps.google.com/?q=Matsuya+Susukino+Sapporo" target="_blank">📍 Maps ↗</a></span>
             <span class="sub"><em class="meal lunch">☀️ ថ្ងៃត្រង់</em> <b>Donburi Chaya Otaru</b>បាយ Donburi គ្រឿងសមុទ្រស្រស់ៗ <a class="map-link" href="https://maps.google.com/?q=Donburi+Chaya+Otaru+Sakaimachi+Street" target="_blank">📍 Maps ↗</a></span>
             <span class="sub"><em class="meal dinner">🌙 ល្ងាច</em> <b>Soup Curry GARAKU</b>ការីស៊ុបល្បីរបស់ហុកកៃដូ <a class="map-link" href="https://maps.google.com/?q=Soup+Curry+GARAKU+Sitatte+Sapporo" target="_blank">📍 Maps ↗</a></span>
           </li>
@@ -3183,6 +3209,7 @@
         banner: IMG.sapporoNight,
         tip: "🧳 ជើងហោះក្នុងស្រុក AIRDO មានលក្ខខណ្ឌវ៉ាលីផ្សេងពីជើងអន្តរជាតិ សូមពិនិត្យទម្ងន់ជាមុន។ កាត Suica ដែលមានស្រាប់ប្រើបានដូចគ្នានៅហុកកៃដូ (រថភ្លើង JR និងរថក្រោមដី) ហើយពាក់ស្បែកជើងការពាររអិលតាំងពីចុះយន្តហោះ។",
         events: [
+          { time: "06:30 AM", tz: "ម៉ោងតូក្យូ", cat: "food", tag: "អាហារពេលព្រឹក", title: "អាហារពេលព្រឹកនៅ Yoshinoya Kikukawa (吉野家 菊川)", desc: "បាយសាច់គោ Gyudon ក្តៅៗ មុនចេញទៅព្រលានយន្តហោះ Haneda — ស្ថិតនៅជិតសណ្ឋាគារ 9STAY។", img: IMG.breakfast, map: "Yoshinoya Kikukawa Tokyo" },
           { time: "08:00 AM", tz: "ម៉ោងតូក្យូ", cat: "hotel", tag: "Check-out", title: "ចាកចេញពីសណ្ឋាគារ 9STAY 菊川", desc: "ធ្វើដំណើរទៅកាន់ព្រលានយន្តហោះ Haneda (Domestic Terminal)។", img: IMG.luggagePack },
           { time: "11:15 AM", tz: "ម៉ោងតូក្យូ", cat: "flight", tag: "ជើងហោះហើរ", title: "Hokkaido Int'l Airlines 021 (HND → CTS)", desc: "ហោះហើរក្នុងស្រុក (AIRDO) រយៈពេលប្រហែល ១ ម៉ោង ៣០ នាទី ឆ្ពោះទៅកោះហុកកៃដូ។", img: IMG.flightClouds },
           { time: "12:45 PM", tz: "ម៉ោងជប៉ុន", cat: "flight", tag: "មកដល់", title: "មកដល់ព្រលានយន្តហោះ New Chitose (CTS)", wiki: "New_Chitose_Airport", desc: "ជិះរថភ្លើង JR Rapid Airport (~37 នាទី) ឬឡានក្រុងចូលទៅកណ្តាលក្រុងសាប៉ូរ៉ូ។", img: IMG.chitoseSnow, map: "New Chitose Airport" },
@@ -3223,6 +3250,7 @@
         banner: IMG.otaruCanal,
         tip: "ពេលជិះរថភ្លើងពី Sapporo ទៅ Otaru សូមជ្រើសរើសអង្គុយខាងស្តាំដើម្បីគយគន់ទេសភាពសមុទ្រជប៉ុនជាប់ផ្លូវដែក!",
         events: [
+          { time: "06:30 AM", cat: "food", tag: "អាហារពេលព្រឹក", title: "អាហារពេលព្រឹកនៅ Matsuya Susukino (松屋 すすきの)", desc: "ឈុតអាហារពេលព្រឹក ឬបាយសាច់គោក្តៅៗ មុនចេញដំណើរទៅ Otaru។", img: IMG.breakfast, map: "Matsuya Susukino Sapporo" },
           { time: "07:30 AM", cat: "move", tag: "ចេញដំណើរ", title: "ចាកចេញពីសណ្ឋាគារ", img: IMG.snowRoad },
           { time: "08:30 AM", cat: "move", tag: "រថភ្លើង", title: "ជិះរថភ្លើងទៅ Otaru (JR Hakodate Line)", desc: "ធ្វើដំណើរតាមរថភ្លើងឆ្ពោះទៅទីក្រុងកំពង់ផែប្រវត្តិសាស្ត្រ Otaru។", img: IMG.winterTrain },
           { time: "09:10 AM", cat: "spot", tag: "ថតរូប", title: "ស្ថានីយ៍រថភ្លើងមាត់សមុទ្រ Asari Station (朝里駅)", wiki: "Otaru", desc: "ស្ថានីយ៍រថភ្លើងតូចដ៏ស្រស់ស្អាតជាប់ឆ្នេរសមុទ្រ ដែលមានព្រិលធ្លាក់គ្របដណ្តប់យ៉ាងទាក់ទាញ។", img: IMG.asariCoast, map: "Asari Station Otaru" },
@@ -3736,7 +3764,7 @@
     const BAD_IMG = /(^|[^a-z])(map|maps|logo|flag|locator|icon|symbol|emblem|seal|diagram|plan|poster|stamp|ticket|timetable|crest|chart|route)([^a-z]|$)|\.svg|\.gif|\.pdf|\.tiff?|coat[_ ]of[_ ]arms/i;
     const imgCache = {};
     try { Object.assign(imgCache, JSON.parse(localStorage.getItem("imgV3") || "{}")); } catch (e) {}
-    delete imgCache["1-5"]; delete imgCache["1-6"]; delete imgCache["4-10"]; delete imgCache["5-4"]; delete imgCache["5-8"]; // events changed: Kadoya Unagi Susukino / Donburi Chaya Otaru
+    delete imgCache["1-5"]; delete imgCache["1-6"]; delete imgCache["4-10"]; delete imgCache["5-4"]; delete imgCache["5-8"]; for (let _i = 0; _i < 14; _i++) { delete imgCache["3-" + _i]; delete imgCache["5-" + _i]; } // events changed: Kadoya Unagi Susukino / Donburi Chaya Otaru / breakfast added on days 3 & 5
     function saveImgCache() { try { localStorage.setItem("imgV3", JSON.stringify(imgCache)); } catch (e) {} }
 
     function svgCard(emoji, c1, c2) {
@@ -3764,6 +3792,8 @@
       [/androoms/i, () => HOTEL_SPEC["androoms"]],
       [/Holiday Inn/, () => HOTEL_SPEC["Holiday Inn"]],
       [/Toyoko/, () => HOTEL_SPEC["Toyoko"]],
+      [/Yoshinoya|吉野家/, () => ({ c: ["Yoshinoya gyudon beef bowl", "Gyudon"], w: ["Yoshinoya", "Gyūdon"], u: ["breakfast"] })],
+      [/Matsuya|松屋/, () => ({ c: ["Matsuya gyudon set meal", "Gyudon"], w: ["Matsuya_Foods", "Gyūdon"], u: ["breakfast"] })],
       [(ev) => /^ចាកចេញពីសណ្ឋាគារ$/.test(ev.title.trim()) || /អាហារពេលព្រឹក/.test(ev.title) || /ត្រឡប់ទៅសណ្ឋាគារ/.test(ev.title), (ev, d) => HOTEL_SPEC[HOTEL_OF_DAY[d.day]]],
       // --- food (specific places first) ---
       [/GARAKU|Garaku/, () => ({ c: ["Soup curry Sapporo", "Soup curry Hokkaido"], w: ["Soup_curry"], u: ["japaneseDining"] })],
@@ -5998,10 +6028,11 @@ psRender("all");
     { km: "ប៊ីអេ • ហ្វូរ៉ាណូ", en: "Biei • Furano", ico: "🌲", lat: 43.5886, lon: 142.4658, days: [4] },
     { km: "អូតារុ", en: "Otaru", ico: "🌊", lat: 43.1907, lon: 140.9947, days: [5] },
     { km: "បឹងតូយ៉ា", en: "Lake Toya • Noboribetsu", ico: "♨️", lat: 42.5667, lon: 140.8167, days: [7] },
-    { km: "ភ្នំពេញ", en: "Phnom Penh • Cambodia", ico: "🏛️", lat: 11.5564, lon: 104.9282, days: [], c: "kh" }
+    { km: "ភ្នំពេញ", en: "Phnom Penh • Cambodia", ico: "🏛️", lat: 11.5564, lon: 104.9282, days: [], c: "kh" },
+    { km: "កណ្តាល", en: "Kandal • Ta Khmau", ico: "🌾", lat: 11.4833, lon: 104.95, days: [], c: "kh" }
   ];
   PLACES.forEach(function (p) { p.c = p.c || "jp"; });
-  var ctyEl = $("wxCty"), country = "jp", KH = PLACES.length - 1;
+  var ctyEl = $("wxCty"), country = "jp", KH = PLACES.map(function (p) { return p.c; }).indexOf("kh");
   try { if (localStorage.getItem("wxCountry") === "kh") country = "kh"; } catch (e) {}
   var TRIP = {}; for (var n = 1; n <= 9; n++) TRIP["2026-12-" + (10 + n)] = n;
 
@@ -6131,7 +6162,7 @@ psRender("all");
     if (fx.stars) { cx.fillStyle = "#fff"; for (i = 0; i < stars.length; i++) { var s = stars[i]; cx.globalAlpha = .35 + .65 * Math.abs(Math.sin(t * s.sp + s.ph)); cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 6.283); cx.fill(); } cx.globalAlpha = 1; }
     if (!REDUCE && (fx.type !== "none" || fx.stars)) raf = requestAnimationFrame(frame);
   }
-  function syncLoop() { if (raf) cancelAnimationFrame(raf); raf = 0; cx.clearRect(0, 0, W, Hh); if (active && !document.hidden && (fx.type !== "none" || fx.stars)) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+  function syncLoop() { if (raf) cancelAnimationFrame(raf); raf = 0; cx.clearRect(0, 0, W, Hh); if (active && !document.hidden && (fx.type !== "none" || fx.stars)) { last = performance.now(); raf = requestAnimationFrame(frame); } chipSync(); }
 
   /* ---------- fetch ---------- */
   function getJ(u) {
@@ -6234,14 +6265,86 @@ psRender("all");
       T("👁️ ចក្ខុវិស័យ", vis == null ? "—" : (vis >= 24000 ? "24+" : (vis / 1000).toFixed(1)) + " <small style='font-size:.5em'>km</small>", vis != null && vis < 2000 ? (country === "kh" ? "មានអ័ព្ទ" : "ព្រិលៗ / អ័ព្ទ") : "មើលឃើញច្បាស់") +
       T("🌅 ថ្ងៃរះ / លិច", sunBig(D.sunrise[ti]), "🌇 " + sunP(D.sunset[ti]).join(" ")) + '</div>';
   }
+  /* ---------- live mini-scene inside each city chip (pastel sky + clouds + rain/snow/stars, same look as the full view) ---------- */
+  var CHIPSKY = {
+    clearD: ["#3f93e3", "#80c3f4"], clearN: ["#3f4f9e", "#6f7dc0"], partlyD: ["#5088c4", "#88b2dc"], partlyN: ["#434f8a", "#6773a8"],
+    cloudyD: ["#6b809a", "#9aacbf"], cloudyN: ["#535f7b", "#77839e"], rainD: ["#52698a", "#7b95b0"], rainN: ["#454f74", "#6a7699"],
+    snowD: ["#4a6585", "#7790ae"], snowN: ["#3d4b72", "#5f709a"], stormD: ["#4a4e7a", "#767ca4"], stormN: ["#4a4e7a", "#767ca4"],
+    fogD: ["#82919f", "#abb6c1"], fogN: ["#626c7c", "#858f9f"]
+  };
+  var CHIPCLOUD = { clear: 0, partly: 2, cloudy: 3, rain: 3, snow: 3, storm: 3, fog: 0 };
+  var chipFx = [], chipRaf = 0, chipLast = 0;
+  function chipFxBuild() {
+    chipFx = []; if (chipRaf) { cancelAnimationFrame(chipRaf); chipRaf = 0; } if (!data) return;
+    var cdpr = Math.min(2, window.devicePixelRatio || 1);
+    chipsEl.querySelectorAll(".wx-chip.s").forEach(function (b) {
+      var i = +b.dataset.i, d = data[i], c = d.current, kind = info(c.weather_code)[1], day = c.is_day === 1, w = b.offsetWidth || 120, h = b.offsetHeight || 44,
+          bg = b.firstChild, g = CHIPSKY[kind + (day ? "D" : "N")], clearish = kind === "clear" || kind === "partly", k, el;
+      bg.style.background = "linear-gradient(180deg," + g[0] + "," + g[1] + ")"; b.style.setProperty("--sw", w + "px");
+      if (clearish) { el = document.createElement("div"); el.className = "wx-csun" + (day ? "" : " moon"); bg.appendChild(el); }
+      if (kind === "fog") { el = document.createElement("div"); el.className = "wx-cfog"; el.innerHTML = "<i></i><i></i>"; bg.appendChild(el); }
+      var cnt = CHIPCLOUD[kind]; if (!day && kind === "partly") cnt = 1;
+      for (k = 0; k < cnt; k++) {
+        var cw = rnd(46, 86), col = kind === "rain" || kind === "storm" ? "#7d90a6" : kind === "snow" ? "#9fb0c4" : kind === "cloudy" ? "#e6ecf2" : "#fff", op = kind === "storm" ? .6 : kind === "rain" ? .55 : kind === "snow" ? .4 : .75;
+        if (!day && kind !== "storm") op *= .7;
+        el = document.createElement("div"); el.className = "wx-cloud";
+        el.style.cssText = "--cw:" + cw + "px;--ch:" + (cw * .36) + "px;--cc:" + col + ";--co:" + op + ";--dur:" + rnd(22, 40).toFixed(0) + "s;--dl:-" + rnd(0, 30).toFixed(0) + "s;top:" + rnd(-4, h * .45).toFixed(0) + "px";
+        if (REDUCE) el.style.left = rnd(0, w * .6).toFixed(0) + "px";
+        bg.appendChild(el);
+      }
+      if (kind === "storm" && !REDUCE) { el = document.createElement("b"); el.className = "wx-cbolt"; el.style.animationDelay = "-" + rnd(0, 6).toFixed(1) + "s"; bg.appendChild(el); }
+      var type = kind === "rain" || kind === "storm" ? "rain" : kind === "snow" ? "snow" : "none", stars = !day && clearish;
+      if (type === "none" && !stars) return;
+      var cv2 = document.createElement("canvas"); cv2.width = w * cdpr; cv2.height = h * cdpr; var cx2 = cv2.getContext("2d"); cx2.setTransform(cdpr, 0, 0, cdpr, 0, 0); bg.appendChild(cv2);
+      var sl = Math.sin((c.wind_direction_10m + 180) * Math.PI / 180) * clamp(c.wind_speed_10m / 45, 0, .7), n = type === "rain" ? (kind === "storm" ? 34 : 24) : type === "snow" ? 26 : 0, ps = [], st = [];
+      for (k = 0; k < n; k++) ps.push(type === "rain" ? { x: rnd(-h, w + h), y: rnd(0, h), z: Math.random() < .5 ? 0 : 1, v: rnd(170, 280), l: rnd(6, 12) }
+        : { x: rnd(0, w), y: rnd(0, h), r: rnd(.8, 1.7), v: rnd(10, 26), ph: rnd(0, 6.3), sw: rnd(.6, 1.6), a: rnd(.5, .85) });
+      if (stars) for (k = 0; k < 14; k++) st.push({ x: rnd(0, w * .8), y: rnd(0, h), r: rnd(.6, 1.4), ph: rnd(0, 6.3), sp: rnd(.8, 2.4) });
+      chipFx.push({ cx: cx2, w: w, h: h, type: type, ps: ps, st: st, sl: clamp(sl, -.35, .35) });
+    });
+    chipSync();
+  }
+  function chipDraw(f, dt, t) {
+    var cx2 = f.cx, i, p, sl = f.sl, w = f.w, h = f.h; cx2.clearRect(0, 0, w, h);
+    if (f.type === "rain") {
+      for (var z = 0; z < 2; z++) {
+        cx2.beginPath(); cx2.strokeStyle = z ? "rgba(225,238,255,.6)" : "rgba(225,238,255,.32)"; cx2.lineWidth = z ? 1.1 : .8;
+        for (i = 0; i < f.ps.length; i++) {
+          p = f.ps[i]; if (p.z !== z) continue; var k = z ? 1 : .7; p.y += p.v * k * dt; p.x += p.v * k * dt * sl;
+          if (p.y > h + 12) { p.y = -12; p.x = rnd(-h * sl, w + 10); }
+          cx2.moveTo(p.x, p.y); cx2.lineTo(p.x - sl * p.l * k, p.y - p.l * k);
+        }
+        cx2.stroke();
+      }
+    } else if (f.type === "snow") {
+      cx2.fillStyle = "#fff";
+      for (i = 0; i < f.ps.length; i++) {
+        p = f.ps[i]; p.y += p.v * dt; p.x += (sl * 30 + Math.sin(p.ph + t * p.sw) * 7) * dt;
+        if (p.y > h + 4) { p.y = -4; p.x = rnd(0, w); } if (p.x > w + 4) p.x = -4; if (p.x < -4) p.x = w + 4;
+        cx2.globalAlpha = p.a; cx2.beginPath(); cx2.arc(p.x, p.y, p.r, 0, 6.283); cx2.fill();
+      }
+      cx2.globalAlpha = 1;
+    }
+    if (f.st.length) { cx2.fillStyle = "#fff"; for (i = 0; i < f.st.length; i++) { var s2 = f.st[i]; cx2.globalAlpha = .35 + .65 * Math.abs(Math.sin(t * s2.sp + s2.ph)); cx2.beginPath(); cx2.arc(s2.x, s2.y, s2.r, 0, 6.283); cx2.fill(); } cx2.globalAlpha = 1; }
+  }
+  function chipFrame(ts) {
+    chipRaf = 0; if (!active || document.hidden || !chipFx.length) return;
+    var dt = Math.min(.05, (ts - chipLast) / 1000 || 0), t = ts / 1000; chipLast = ts;
+    for (var i = 0; i < chipFx.length; i++) chipDraw(chipFx[i], dt, t);
+    if (!REDUCE) chipRaf = requestAnimationFrame(chipFrame);
+  }
+  function chipSync() {
+    if (chipRaf) cancelAnimationFrame(chipRaf); chipRaf = 0;
+    if (active && !document.hidden && chipFx.length) { chipLast = performance.now(); chipRaf = requestAnimationFrame(chipFrame); }
+  }
   function buildChips() {
     var sl = chipsEl.scrollLeft;
-    chipsEl.style.display = country === "kh" ? "none" : "";
     chipsEl.innerHTML = PLACES.map(function (p, i) {
       if (p.c !== country) return "";
-      var t = data ? ' <small>' + fmt(data[i].current.temperature_2m) + '°</small>' : "";
-      return '<button class="wx-chip' + (i === sel ? " on" : "") + '" data-i="' + i + '">' + p.ico + ' ' + p.km + t + '</button>';
-    }).join(""); chipsEl.scrollLeft = sl;
+      var t = data ? ' <small>' + fmt(data[i].current.temperature_2m) + '°</small>' : "", cl = "wx-chip", k = "";
+      if (data) { cl += " s" + (data[i].current.is_day === 1 ? "" : " nt"); k = ' data-k="' + info(data[i].current.weather_code)[1] + '"'; }
+      return '<button class="' + cl + (i === sel ? " on" : "") + '"' + k + ' data-i="' + i + '"><i class="wx-cbg"></i>' + p.km + t + '</button>';
+    }).join(""); chipsEl.scrollLeft = sl; chipFxBuild();
   }
   var prevT = null, dailyOpen = true, hourOpen = true;
   function render() {
@@ -6335,7 +6438,7 @@ psRender("all");
 <script>
 (function () {
   "use strict";
-  var PTS = {"1": [["02:25 PM", 35.5494, 139.7798], ["04:00 PM", 35.6898, 139.816], ["05:00 PM", 35.6595, 139.7005], ["06:00 PM", 35.66, 139.701], ["07:30 PM", 35.674, 139.6005], ["08:00 PM", 35.6899, 139.8138]], "2": [["08:00 AM", 35.6812, 139.7671], ["10:30 AM", 35.5011, 138.8017], ["11:45 AM", 35.488, 138.803], ["01:00 PM", 35.46, 138.8365], ["02:30 PM", 35.497, 138.769], ["03:20 PM", 35.5183, 138.7679], ["07:45 PM", 35.6806, 139.768], ["07:00 AM", 35.6898, 139.816]], "3": [["12:45 PM", 42.7752, 141.6923], ["03:00 PM", 43.0553, 141.3537], ["04:00 PM", 43.0551, 141.3535], ["05:30 PM", 43.0555, 141.3525], ["07:00 PM", 43.0527, 141.353], ["08:00 AM", 35.6898, 139.816], ["11:15 AM", 35.5494, 139.7798]], "4": [["07:40 AM", 43.0687, 141.3508], ["10:30 AM", 43.7681, 142.4811], ["01:00 PM", 43.587, 142.4625], ["01:50 PM", 43.4947, 142.6108], ["02:20 PM", 43.338, 142.384], ["03:10 PM", 43.3376, 142.3779], ["06:30 PM", 43.0545, 141.354], ["07:00 AM", 43.0553, 141.3537]], "5": [["09:10 AM", 43.146, 141.0948], ["09:40 AM", 43.1989, 140.9946], ["11:30 AM", 43.1912, 140.9937], ["01:00 PM", 43.1905, 140.994], ["02:30 PM", 43.1626, 140.9815], ["06:30 PM", 43.068, 141.352], ["07:30 AM", 43.0553, 141.3537]], "6": [["09:40 AM", 43.0611, 141.3564], ["10:30 AM", 43.057, 141.3608], ["12:05 PM", 43.0575, 141.352], ["01:20 PM", 43.0625, 141.3537], ["01:50 PM", 43.0642, 141.3469], ["03:00 PM", 43.0525, 141.3532], ["06:00 PM", 43.0545, 141.3538], ["09:00 AM", 43.0553, 141.3537], ["09:30 AM", 43.0525, 141.3532]], "7": [["08:10 AM", 43.0687, 141.3508], ["10:10 AM", 42.5883, 140.8517], ["12:10 PM", 42.564, 140.873], ["01:00 PM", 42.5458, 140.8688], ["03:00 PM", 42.4934, 141.146], ["07:00 PM", 43.0545, 141.353], ["07:10 AM", 43.0525, 141.3532]], "8": [["12:20 PM", 42.7752, 141.6923], ["02:00 PM", 35.5494, 139.7798], ["03:00 PM", 35.685, 139.783], ["04:30 PM", 35.683, 139.785], ["05:30 PM", 35.6853, 139.7836], ["07:30 PM", 35.6586, 139.7454], ["08:30 PM", 35.7148, 139.7967], ["07:20 AM", 43.0525, 141.3532], ["10:00 PM", 35.685, 139.783]], "9": [["09:20 AM", 35.5494, 139.7798], ["08:20 AM", 35.685, 139.783]]};
+  var PTS = {"1": [["02:25 PM", 35.5494, 139.7798], ["04:00 PM", 35.6898, 139.816], ["05:00 PM", 35.6595, 139.7005], ["06:00 PM", 35.66, 139.701], ["07:30 PM", 35.674, 139.6005], ["08:00 PM", 35.6899, 139.8138]], "2": [["08:00 AM", 35.6812, 139.7671], ["10:30 AM", 35.5011, 138.8017], ["11:45 AM", 35.488, 138.803], ["01:00 PM", 35.46, 138.8365], ["02:30 PM", 35.497, 138.769], ["03:20 PM", 35.5183, 138.7679], ["07:45 PM", 35.6806, 139.768], ["07:00 AM", 35.6898, 139.816], ["07:30 PM", 35.6812, 139.7671]], "3": [["06:30 AM", 35.6893, 139.8162], ["12:45 PM", 42.7752, 141.6923], ["03:00 PM", 43.0553, 141.3537], ["04:00 PM", 43.0551, 141.3535], ["05:30 PM", 43.0555, 141.3525], ["07:00 PM", 43.0527, 141.353], ["08:00 AM", 35.6898, 139.816], ["11:15 AM", 35.5494, 139.7798]], "4": [["07:40 AM", 43.0687, 141.3508], ["10:30 AM", 43.7681, 142.4811], ["01:00 PM", 43.587, 142.4625], ["01:50 PM", 43.4947, 142.6108], ["02:20 PM", 43.338, 142.384], ["03:10 PM", 43.3376, 142.3779], ["06:30 PM", 43.0545, 141.354], ["07:00 AM", 43.0553, 141.3537], ["06:10 PM", 43.0687, 141.3508]], "5": [["06:30 AM", 43.0549, 141.3533], ["09:10 AM", 43.146, 141.0948], ["09:40 AM", 43.1989, 140.9946], ["11:30 AM", 43.1912, 140.9937], ["01:00 PM", 43.1905, 140.994], ["02:30 PM", 43.1626, 140.9815], ["06:30 PM", 43.068, 141.352], ["07:30 AM", 43.0553, 141.3537]], "6": [["09:40 AM", 43.0611, 141.3564], ["10:30 AM", 43.057, 141.3608], ["12:05 PM", 43.0575, 141.352], ["01:20 PM", 43.0625, 141.3537], ["01:50 PM", 43.0642, 141.3469], ["03:00 PM", 43.0525, 141.3532], ["06:00 PM", 43.0545, 141.3538], ["09:00 AM", 43.0553, 141.3537], ["09:30 AM", 43.0525, 141.3532]], "7": [["08:10 AM", 43.0687, 141.3508], ["10:10 AM", 42.5883, 140.8517], ["12:10 PM", 42.564, 140.873], ["01:00 PM", 42.5458, 140.8688], ["03:00 PM", 42.4934, 141.146], ["07:00 PM", 43.0545, 141.353], ["07:10 AM", 43.0525, 141.3532], ["06:00 PM", 43.0687, 141.3508]], "8": [["12:20 PM", 42.7752, 141.6923], ["02:00 PM", 35.5494, 139.7798], ["03:00 PM", 35.685, 139.783], ["04:30 PM", 35.683, 139.785], ["05:30 PM", 35.6853, 139.7836], ["07:30 PM", 35.6586, 139.7454], ["08:30 PM", 35.7148, 139.7967], ["07:20 AM", 43.0525, 141.3532], ["10:00 PM", 35.685, 139.783]], "9": [["09:20 AM", 35.5494, 139.7798], ["08:20 AM", 35.685, 139.783]]};
   var HOTEL = { 1: ["9STAY Kikukawa", 35.6898, 139.8160], 2: ["9STAY Kikukawa", 35.6898, 139.8160], 3: ["hotel androoms Sapporo Susukino", 43.0553, 141.3537], 4: ["hotel androoms Sapporo Susukino", 43.0553, 141.3537], 5: ["hotel androoms Sapporo Susukino", 43.0553, 141.3537], 6: ["Holiday Inn Express Sapporo Susukino", 43.0525, 141.3532], 7: ["Holiday Inn Express Sapporo Susukino", 43.0525, 141.3532] };
   var COL = ["#0284c7", "#7c3aed", "#db2777", "#059669", "#d97706", "#e11d48", "#0891b2", "#4f46e5", "#65a30d"];
   var map = null, layer = null, sel = 0, built = false, loading = false, markers = [];
@@ -6373,7 +6476,7 @@ psRender("all");
   }
   function chips() {
     var el = document.getElementById("mpChips"), h = '<button class="mp-chip' + (sel === 0 ? " on" : "") + '" data-d="0">🗺️ ទាំងអស់</button>';
-    ITINERARY.forEach(function (d) { h += '<button class="mp-chip' + (sel === d.day ? " on" : "") + '" data-d="' + d.day + '">ថ្ងៃទី ' + d.day + ' <small>' + esc(d.shortDate || "") + '</small>' + (d.day === todayDay() ? " <i>ថ្ងៃនេះ</i>" : "") + '</button>'; });
+    ITINERARY.forEach(function (d) { h += '<button class="mp-chip' + (sel === d.day ? " on" : "") + '" data-d="' + d.day + '">ថ្ងៃទី ' + d.day + ' <small>' + esc(d.shortDate || "") + '</small>' + (KLOOK[d.day] ? " 🎟️" : "") + (d.day === todayDay() ? " <i>ថ្ងៃនេះ</i>" : "") + '</button>'; });
     var prev = el.scrollLeft;
     el.innerHTML = h;
     el.scrollLeft = prev;
@@ -6416,32 +6519,41 @@ psRender("all");
       w: "Tokyo Station ឆ្ងាយពេក (~៦ គ.ម) — ដើរបានតែ ~5 នាទីទៅ Kikukawa។",
       t: "ដើរទៅ Kikukawa → Toei Shinjuku Line ទិស Shinjuku ៣ ស្ថានីយ៍ ចុះ Bakuro-yokoyama (~7 នាទី) → ដើរភ្ជាប់ទៅ JR Bakurocho → JR Sobu Line (Rapid) ទិស Tokyo ចុះ Tokyo Station (~5 នាទី)។ ចេញ 07:00 ទាន់ជួបជុំ 08:00 ហើយមានពេលរកកន្លែងជួបជុំ។",
       b: "ឡានក្រុងក្នុងក្រុងអាចទៅបាន តែយឺត និងត្រូវប្តូរ — រថភ្លើងល្អជាង។" },
-    "2-8": { h: "🚆 ~25–30 នាទី · ~¥400", best: "t",
+    "2-8": { h: "🚶 ~5–10 នាទី", best: "w",
+      w: "ដើរក្នុងស្ថានីយ៍ Tokyo ទៅ Tokyo Ramen Street (ជាន់ក្រោមដី First Avenue ខាង Yaesu) ~5–10 នាទី — ចំណតទម្លាក់ឡានក្រុងអាចខុសគ្នាបន្តិច ពិនិត្យលើ Google Maps។",
+      t: "មិនចាំបាច់ — ដើរក្នុងស្ថានីយ៍តែមួយ។",
+      b: "មិនចាំបាច់។" },
+    "2-9": { h: "🚆 ~25–30 នាទី · ~¥400", best: "t",
       w: "ឆ្ងាយពេក (~៦ គ.ម) — មិនណែនាំ។",
       t: "JR Sobu Line (Rapid) ទិស Chiba ពី Tokyo ចុះ Bakurocho (~5 នាទី) → ដើរភ្ជាប់ទៅ Bakuro-yokoyama → Toei Shinjuku Line ទិស Motoyawata ៣ ស្ថានីយ៍ ចុះ Kikukawa → ដើរ ~5 នាទី។ (ប្រយ័ត្នទិស៖ ជិះទៅ Chiba ខាងកើត)",
       b: "មិនសូវមានឡានក្រុងស្រួល — បើហត់ជិះ Taxi ~¥2,500–3,500 (~20 នាទី)។" },
 
-    "3-1": { h: "🚆 ~60–70 នាទី · ~¥800", best: "t",
+    "3-1": { h: "🚶 ~ជិតៗ · ដើរបាន", best: "w",
+      w: "ដើរត្រឡប់ពី Yoshinoya Kikukawa ទៅសណ្ឋាគារ 9STAY 菊川 — នៅក្នុងតំបន់ Kikukawa ដូចគ្នា ប្រហែល ៣–៨ នាទី (ពិនិត្យទីតាំងលើ Google Maps)។ ចាប់ផ្តើម 06:30 មានពេលគ្រប់គ្រាន់មុន Check-out 08:00។",
+      t: "មិនចាំបាច់ — ជិតពេក។",
+      b: "មិនចាំបាច់ — ជិតពេក។" },
+
+    "3-2": { h: "🚆 ~60–70 នាទី · ~¥800", best: "t",
       w: "មិនអាចដើរបាន — ឆ្ងាយពេក។",
       t: "ដើរ ~5 នាទីទៅ Kikukawa → Toei Shinjuku Line ទិស Shinjuku ៣ ស្ថានីយ៍ ចុះ Bakuro-yokoyama → ដើរទៅ Higashi-nihombashi (~5–10 នាទី) → Toei Asakusa Line (ត្រង់ចូល Keikyu) ទៅ Haneda (~35 នាទី) ចុះ Terminal 1·2 (Domestic) — ពិនិត្យ Terminal លើសំបុត្រជើងហោះ។ ចេញ 08:00 មានពេលគ្រប់គ្រាន់សម្រាប់ជើង 11:15។",
       b: "Airport Limousine មានពី Kinshicho តែត្រូវទៅដល់ Kinshicho ជាមុន — មិនសម។ Taxi ~¥9,000–12,000 (~35 នាទី)។" },
-    "3-3": { h: "🚆 ~55–65 នាទី · ~¥1,450", best: "t",
+    "3-4": { h: "🚆 ~55–65 នាទី · ~¥1,450", best: "t",
       w: "មិនអាចដើរបាន — ព្រលានឆ្ងាយពី Sapporo ~៤៥ គ.ម។",
       t: "JR Rapid Airport ពី New Chitose ទៅ Sapporo (~37 នាទី, ¥1,230) → ប្តូរ Subway ពី Sapporo ២ ស្ថានីយ៍ ទៅ Susukino (Namboku Line) ឬ Hosui-Susukino (Toho Line) ~¥210 → ដើរ ~2 នាទីពី Hosui-Susukino Exit 6 (ឬ ~8 នាទីពី Susukino Exit 3)។",
       b: "Airport Bus (Chuo Bus / Hokuto Kotsu) ~70–75 នាទី ~¥1,500 ចុះ \"Susukino\" → ដើរ ~8 នាទី។ មិនចាំប្តូរ ល្អបើមានវ៉ាលីធំ។" },
-    "3-4": { h: "🚶 ~7–10 នាទី", best: "w",
+    "3-5": { h: "🚶 ~7–10 នាទី", best: "w",
       w: "ដើរ ~600–700 ម៉ែត្រ ទៅផ្លូវបំបែក Susukino (Minami 4–5 Nishi 4)។",
       t: "មិនចាំបាច់ — ដើរលឿនជាង។",
       b: "មិនចាំបាច់។" },
-    "3-5": { h: "🚶 ~1–2 នាទី", best: "w",
+    "3-6": { h: "🚶 ~1–2 នាទី", best: "w",
       w: "ដើរ ~៨០–១០០ ម៉ែត្រ ពីផ្លូវបំបែក Susukino ទៅហាង Yakiniku Gyu-Kaku (牛角) Susukino — នៅក្នុងតំបន់ដូចគ្នា។ ពិនិត្យទីតាំងហាងលើ Google Maps។",
       t: "មិនចាំបាច់ — ជិតពេក។",
       b: "មិនចាំបាច់ — ជិតពេក។" },
-    "3-6": { h: "🚶 ~4–6 នាទី", best: "w",
+    "3-7": { h: "🚶 ~4–6 នាទី", best: "w",
       w: "ដើរ ~៣០០ ម៉ែត្រ ពី Gyu-Kaku ទៅ Daiichi Supermarket (Furuma Store) — ដើរយឺតៗ ព្រោះយប់ព្រិលរអិល។",
       t: "មិនចាំបាច់ — ដើរលឿនជាង។",
       b: "មិនចាំបាច់។" },
-    "3-7": { h: "🚶 ~5–10 នាទី", best: "w",
+    "3-8": { h: "🚶 ~5–10 នាទី", best: "w",
       w: "ដើរតំបន់ Susukino ដូចគ្នា ~5–10 នាទី (ពិនិត្យទីតាំងហាងលើ Google Maps)។",
       t: "មិនចាំបាច់។",
       b: "មិនចាំបាច់។" },
@@ -6450,36 +6562,45 @@ psRender("all");
       w: "ដើរ ~20–25 នាទី (~១.៧ គ.ម) ទៅ JR Sapporo North Exit — ព្រឹកព្រិល/ទឹកកករអិល យឺតជាង។",
       t: "ដើរ ~2 នាទីទៅ Hosui-Susukino (Exit 6) → Toho Line ទៅ Sapporo ២ ស្ថានីយ៍ (~5 នាទី, ~¥210) → ដើរក្រោមដី/ផ្លូវទៅ North Exit (~5–8 នាទី)។ ចេញ 07:00 ទាន់ជួបជុំ 07:40។",
       b: "មិនសូវមានឡានក្រុងសមរម្យ — Subway លឿន និងមិនរងឥទ្ធិពលព្រិល។" },
-    "4-8": { h: "🚶 ~5–10 នាទី", best: "w",
+    "4-8": { h: "🚆 ~15 នាទី · ~¥210", best: "t",
+      w: "ដើរ ~២០–២៥ នាទី (~១.៧ គ.ម) ទៅ Susukino — យប់ព្រិលរអិល យឺតជាង។",
+      t: "ដើរចូលស្ថានីយ៍ Sapporo → Subway Namboku Line ទៅ Susukino (ឬ Toho Line ទៅ Hosui-Susukino) ២ ស្ថានីយ៍ (~5–7 នាទី, ~¥210) → ដើរ ~3–5 នាទីទៅហាង Kadoya Unagi (ពិនិត្យទីតាំងលើ Google Maps)។",
+      b: "មិនសូវសម — Subway លឿន និងមិនរងឥទ្ធិពលព្រិល។" },
+    "4-9": { h: "🚶 ~5–10 នាទី", best: "w",
       w: "ដើរតំបន់ Susukino ដូចគ្នា ~5–10 នាទី ត្រឡប់សណ្ឋាគារ (យប់ព្រិល ដើរយឺតៗ)។",
       t: "មិនចាំបាច់។",
       b: "មិនចាំបាច់។" },
 
-    "5-1": { h: "🚆 ~60–75 នាទី · ~¥900", best: "t",
+    "5-1": { h: "🚶 ~៥–១០ នាទី", best: "w",
+      w: "ដើរត្រឡប់ពី Matsuya Susukino ទៅសណ្ឋាគារ hotel androoms — នៅក្នុងតំបន់ Susukino ដូចគ្នា ប្រហែល ៥–១០ នាទី (ព្រឹកព្រិលរអិល ដើរយឺតៗ)។ ពិនិត្យទីតាំងលើ Google Maps។",
+      t: "មិនចាំបាច់។",
+      b: "មិនចាំបាច់។" },
+
+    "5-2": { h: "🚆 ~60–75 នាទី · ~¥900", best: "t",
       w: "មិនអាចដើរបាន (~២៦ គ.ម)។",
       t: "ដើរ ~2 នាទីទៅ Hosui-Susukino → Toho Line ទៅ Sapporo (~5 នាទី, ~¥210) → JR Hakodate Line ទិស Otaru ចុះ Asari 朝里 (~50 នាទី, ~¥700)។ រថភ្លើងមិនញឹក ពិនិត្យម៉ោងជាមុន។",
       b: "ឡានក្រុង Sapporo–Otaru មាន តែ Asari ជាស្ថានីយ៍រថភ្លើងសម្រាប់ថតរូប — រថភ្លើងសាមញ្ញជាង។" },
-    "5-2": { h: "🚆 ~10–15 នាទី · ~¥240", best: "t",
+    "5-3": { h: "🚆 ~10–15 នាទី · ~¥240", best: "t",
       w: "ឆ្ងាយពេក (~៦ គ.ម) — មិនណែនាំ ជាពិសេសពេលមានព្រិល។",
       t: "ឡើងរថភ្លើង JR Hakodate Line ពី Asari ទិស Otaru ជិះទៅចុះ Otaru (~8–10 នាទី, ~¥240) → ដើរចេញពី Otaru Station តាមផ្លូវ Chuo-dori ត្រង់ទៅ Otaru Canal (~10 នាទី, ~១ គ.ម)។ រថភ្លើងមិនញឹក (~១ ជើង/ម៉ោង) ពិនិត្យម៉ោងជាមុន។",
       b: "Taxi ពី Asari ទៅ Otaru Canal ~¥2,000–2,500 (~15 នាទី) បើរថភ្លើងមិនទាន់ម៉ោង។" },
-    "5-3": { h: "🚶 ~8–10 នាទី", best: "w",
+    "5-4": { h: "🚶 ~8–10 នាទី", best: "w",
       w: "ដើរ ~៦០០–៧០០ ម៉ែត្រ ពី Otaru Canal ទៅ Sakaimachi Street (ហាង Donburi Chaya) — ដើរតាមមាត់ព្រែក រួចបត់ចូលផ្លូវ Sakaimachi។ ដើរយឺតៗ ព្រោះព្រិលរអិល។",
       t: "មិនចាំបាច់ — ដើរលឿនជាង។",
       b: "មិនចាំបាច់។" },
-    "5-4": { h: "🚶 ~1–3 នាទី", best: "w",
+    "5-5": { h: "🚶 ~1–3 នាទី", best: "w",
       w: "ហាង Donburi Chaya នៅលើផ្លូវ Sakaimachi ដូចគ្នា — ដើរលេងតាមហាងកញ្ចក់ និងហាងនំបន្តទៀតបាន។",
       t: "មិនចាំបាច់។",
       b: "មិនចាំបាច់។" },
-    "5-5": { h: "🚌 ~25–30 នាទី · ~¥250", best: "b",
+    "5-6": { h: "🚌 ~25–30 នាទី · ~¥250", best: "b",
       w: "ឆ្ងាយ និងឡើងភ្នំ (~៣ គ.ម) — មិនណែនាំពេលមានព្រិល។",
       t: "ជម្រើសបម្រុង៖ ដើរ ~15 នាទីទៅ Otaru Station រួចជិះឡានក្រុងដូចខាងឆ្វេង។",
       b: "ដើរទៅចំណតឡានក្រុង ឬ Otaru Station → ជិះឡានក្រុង Hokkaido Chuo Bus ទិស Tenguyama Ropeway (ជួនកាលមាន Shuttle តាមរដូវ) ~10–12 នាទី ~¥250 → ដើរទៅស្ថានីយ៍ខ្សែកាប។ Taxi ពី Sakaimachi ~¥1,500–2,000 (~10 នាទី) ងាយបំផុតពេលព្រិល។" },
-    "5-6": { h: "🚆 ~55–65 នាទី · ~¥850", best: "t",
+    "5-7": { h: "🚆 ~55–65 នាទី · ~¥850", best: "t",
       w: "មិនអាចដើរបាន (~៣៥ គ.ម)។",
       t: "ចុះពី Tenguyama ជិះឡានក្រុង ឬ Taxi ត្រឡប់ទៅ Otaru Station (~10–12 នាទី) → JR Rapid Airport / Hakodate Line ទិស Sapporo ជិះទៅចុះ Sapporo (~32–40 នាទី, ~¥750) → ដើរ ~5 នាទីទៅ Sitatte Sapporo (ភ្ជាប់នឹងស្ថានីយ៍)។ ពិនិត្យម៉ោងរថភ្លើងចុងក្រោយ។",
       b: "ឡានក្រុង Otaru → Sapporo មាន តែរថភ្លើងលឿន និងទាន់ម៉ោងជាង។" },
-    "5-7": { h: "🚆 ~15 នាទី · ~¥210", best: "t",
+    "5-8": { h: "🚆 ~15 នាទី · ~¥210", best: "t",
       w: "ដើរ ~20 នាទី (~១.៥ គ.ម) ពី Sitatte Sapporo — យប់ព្រិលរអិល ប្រយ័ត្ន។",
       t: "Subway ពី Sapporo ២ ស្ថានីយ៍ ទៅ Hosui-Susukino (Toho Line, ជិតសណ្ឋាគារ ~2 នាទី) ឬ Susukino (Namboku Line, ~8 នាទីដើរ) · ~¥210។",
       b: "មិនសូវសម — Subway លឿនជាង។" },
@@ -6525,7 +6646,11 @@ psRender("all");
       w: "ដើរ ~20–25 នាទី (~១.៧ គ.ម) — ព្រឹកព្រិលរអិល យឺតជាង។",
       t: "ដើរ ~5 នាទីទៅ Susukino Station → Namboku Line ទិស Asabu ទៅ Sapporo (~7 នាទី, ~¥210) → ដើរទៅ North Exit (~5–8 នាទី)។ ចេញ 07:10 ទាន់ជួបជុំ 08:10។",
       b: "មិនសូវមានឡានក្រុងសម — Subway លឿន និងទាន់ម៉ោងជាង។" },
-    "7-7": { h: "🚶 ~5–10 នាទី", best: "w",
+    "7-7": { h: "🚆 ~15 នាទី · ~¥210", best: "t",
+      w: "ដើរ ~២០–២៥ នាទី (~១.៧ គ.ម) ទៅ Susukino — យប់ព្រិលរអិល យឺតជាង។",
+      t: "ដើរចូលស្ថានីយ៍ Sapporo → Subway Namboku Line ទៅ Susukino ២ ស្ថានីយ៍ (~5–7 នាទី, ~¥210) → ដើរ ~5 នាទីទៅ Daiichi Susukino (ពិនិត្យទីតាំងលើ Google Maps)។",
+      b: "មិនសូវសម — Subway លឿនជាង។" },
+    "7-8": { h: "🚶 ~5–10 នាទី", best: "w",
       w: "ដើរតំបន់ Susukino ដូចគ្នា ~5–10 នាទី ត្រឡប់សណ្ឋាគារ។",
       t: "មិនចាំបាច់។",
       b: "មិនចាំបាច់។" },
@@ -6564,6 +6689,15 @@ psRender("all");
       t: "ជម្រើសបម្រុង៖ ដើរ ~7 នាទីទៅ Ningyocho (Toei Asakusa A6) → Toei Asakusa Line/Keikyu ត្រង់ទៅ Haneda Airport Terminal 3 (~35 នាទី, ~¥560–640)។",
       b: "Minibus ត្រង់ពីសណ្ឋាគារទៅ Haneda ចេញ 08:30 ដល់ ~09:20 តាមកាលវិភាគ — ពិនិត្យម៉ោងចេញ/ការកក់ជាមួយសណ្ឋាគារ។" }
   };
+  /* ===== Klook tour days: stops from..to are wrapped in one "Klook" container (the tour bus carries you between them, so no walk/train/bus guide).
+     The legs to the meeting point and back to the hotel keep their normal guide. ===== */
+  var KLOOK = {
+    2: { name: "ដំណើរកម្សាន្តភ្នំហ្វូជី (Mount Fuji Day Tour)", from: 2, to: 8 },
+    4: { name: "ដំណើរកម្សាន្ត Asahiyama Zoo • Biei • Furano", from: 2, to: 8 },
+    7: { name: "ដំណើរកម្សាន្តបឹង Toya • Noboribetsu", from: 2, to: 7 }
+  };
+  function isTourLeg(day, idx) { var k = KLOOK[day]; return !!k && idx >= k.from && idx < k.to; }
+  function klookOpen(day) { return '<div class="mp-klgrp"><div class="mp-klhead"><span class="kb">🎟️ Klook</span><b>' + esc(KLOOK[day].name) + '</b></div><div class="mp-klbody">'; }
   var RT_ICO = { w: "🚶", t: "🚆", b: "🚌" }, RT_LBL = { w: "ដើរ", t: "រថភ្លើង", b: "ឡានក្រុង" };
   function gmDir(a, b, mode) {
     var f = function (s) { return s.q ? encodeURIComponent(s.q) : s.ll[0] + "," + s.ll[1]; };
@@ -6588,7 +6722,7 @@ psRender("all");
       return '<div class="rt-row' + (r.best === k ? " best" : "") + '"><span class="rt-i">' + RT_ICO[k] + '</span><div class="rt-body"><b>' + RT_LBL[k] + (r.best === k ? " ⭐" : "") + '</b>' + fmt(r[k]) + '</div></div>';
     }).join("");
     return '<details class="mp-route"><summary><span>🧭 របៀបធ្វើដំណើរ៖ <b>' + esc(r.h) + '</b></span></summary>' + rows +
-      '<div class="rt-links"><a target="_blank" rel="noopener" href="' + gmDir(a, b, "walking") + '">🚶 ដើរ · Maps ↗</a><a target="_blank" rel="noopener" href="' + gmDir(a, b, "transit") + '">🚆 ផ្លូវសាធារណៈ · Maps ↗</a></div></details>';
+      '<div class="rt-links">' + (r.best === "w" ? '<a target="_blank" rel="noopener" href="' + gmDir(a, b, "walking") + '">🚶 ដើរ · Maps ↗</a>' : '<a target="_blank" rel="noopener" href="' + gmDir(a, b, "transit") + '">' + (r.best === "b" ? "🚌 ឡានក្រុង" : "🚆 រថភ្លើង") + ' · Maps ↗</a>') + '</div></details>';
   }
 
   function draw() {
@@ -6596,16 +6730,19 @@ psRender("all");
     var days = sel ? [sel] : allDays(), bounds = [], list = "";
     days.forEach(function (day) {
       var st = dayStops(day), c = COL[(day - 1) % COL.length];
-      if (st.length > 1) L.polyline(st.map(function (x) { return x.ll; }), { color: c, weight: 3, opacity: .75, dashArray: "6 6" }).addTo(layer);
+      for (var li = 0; li < st.length - 1; li++) {
+        var tl = isTourLeg(day, li + 1);
+        L.polyline([st[li].ll, st[li + 1].ll], tl ? { color: c, weight: 4.5, opacity: .9 } : { color: c, weight: 3, opacity: .75, dashArray: "6 6" }).addTo(layer);
+      }
       st.forEach(function (x, i) {
         var m = L.marker(x.ll, { icon: L.divIcon({ className: "", html: '<div class="mp-pin" style="background:' + c + '">' + (sel ? i + 1 : day) + '</div>', iconSize: [28, 28], iconAnchor: [14, 14], popupAnchor: [0, -14] }) }).addTo(layer);
         m.bindPopup('<div class="mp-pop"><b>' + esc(x.title) + '</b><br>ថ្ងៃទី ' + day + ' · ' + esc(x.time) + '<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + x.ll[0] + "," + x.ll[1] + '">📍 Google Maps ↗</a></div>');
         markers.push(m); bounds.push(x.ll);
-        if (sel) list += '<button class="mp-item" data-i="' + (markers.length - 1) + '"><span class="n" style="background:' + c + '">' + (i + 1) + '</span><span><span class="t">' + esc(x.time) + '</span><span class="x">' + esc(x.title) + '</span></span>' + (i < st.length - 1 ? '<span class="d">↓ ' + fmtKm(kmBetween(x.ll, st[i + 1].ll)) + '</span>' : "") + '</button>' + routeHtml(day, i + 1, x, st[i + 1]);
+        if (sel) list += (KLOOK[day] && i + 1 === KLOOK[day].from ? klookOpen(day) : "") + '<button class="mp-item" data-i="' + (markers.length - 1) + '"><span class="n" style="background:' + c + '">' + (i + 1) + '</span><span><span class="t">' + esc(x.time) + '</span><span class="x">' + esc(x.title) + '</span></span>' + (i < st.length - 1 ? '<span class="d">↓ ' + fmtKm(kmBetween(x.ll, st[i + 1].ll)) + '</span>' : "") + '</button>' + (KLOOK[day] && i + 1 === KLOOK[day].to ? "</div></div>" : "") + (isTourLeg(day, i + 1) ? "" : routeHtml(day, i + 1, x, st[i + 1]));
       });
     });
     if (sel) { var all = dayStops(sel), sum = 0; for (var q = 1; q < all.length; q++) sum += kmBetween(all[q - 1].ll, all[q].ll); if (all.length > 1) list = '<div class="mp-sum">📏 សរុប ≈ ' + fmtKm(sum) + ' (ចម្ងាយបន្ទាត់ត្រង់)</div>' + list; }
-    if (!sel) ITINERARY.forEach(function (d) { var st = dayStops(d.day); if (st.length) list += '<button class="mp-item" data-day="' + d.day + '"><span class="n" style="background:' + COL[(d.day - 1) % COL.length] + '">' + d.day + '</span><span><span class="t">' + esc(d.shortDate || "") + '</span><span class="x">' + esc(d.title) + '</span></span><span class="d">' + st.length + ' ចំណុច</span></button>'; });
+    if (!sel) ITINERARY.forEach(function (d) { var st = dayStops(d.day); if (st.length) list += '<button class="mp-item" data-day="' + d.day + '"><span class="n" style="background:' + COL[(d.day - 1) % COL.length] + '">' + d.day + '</span><span><span class="t">' + esc(d.shortDate || "") + (KLOOK[d.day] ? '<span class="mp-kb">🎟️ Klook</span>' : "") + '</span><span class="x">' + esc(d.title) + '</span></span><span class="d">' + st.length + ' ចំណុច</span></button>'; });
     document.getElementById("mpList").innerHTML = list;
     if (bounds.length) map.fitBounds(bounds, { padding: [34, 34], maxZoom: 15 });
   }
