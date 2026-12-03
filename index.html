@@ -1469,6 +1469,31 @@
           .tab-ind { transition: none; }
       }
 
+
+/* ===== MAP TAB ===== */
+#tab-map .app-title{margin-bottom:14px}
+.mp-chips{display:flex;gap:.5rem;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.mp-chips::-webkit-scrollbar{display:none}
+.mp-chip{flex:none;display:flex;align-items:center;gap:.35rem;padding:.45rem .8rem;border-radius:999px;border:1px solid var(--border-glass);background:#fff;color:var(--text-main);font-family:inherit;font-size:.84rem;font-weight:600;cursor:pointer;box-shadow:0 4px 14px rgba(15,23,42,.06);-webkit-tap-highlight-color:transparent}
+.mp-chip small{font-weight:500;opacity:.75}
+.mp-chip.on{background:linear-gradient(135deg,var(--cyan),var(--violet));color:#fff;border-color:transparent;box-shadow:0 8px 20px rgba(2,132,199,.3)}
+.mp-box{position:relative;height:clamp(320px,56vh,620px);border-radius:var(--radius-lg);overflow:hidden;border:1px solid var(--border-glass);box-shadow:0 10px 30px rgba(15,23,42,.12);background:#e2e8f0}
+#mpMap{position:absolute;inset:0}
+.mp-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:1rem;color:var(--text-muted);z-index:500;background:#e2e8f0}
+.mp-pin{width:28px;height:28px;border-radius:50%;color:#fff;font:700 13px/28px 'Space Grotesk',sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.mp-list{margin-top:14px;display:flex;flex-direction:column;gap:.5rem}
+.mp-item{display:flex;align-items:center;gap:.7rem;width:100%;padding:.6rem .8rem;border-radius:var(--radius-md);border:1px solid var(--border-glass);background:var(--bg-card);color:var(--text-main);font-family:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mp-item .n{flex:none;width:26px;height:26px;border-radius:50%;color:#fff;font:700 12px/26px 'Space Grotesk',sans-serif;text-align:center}
+.mp-item .t{display:block;font-size:.72rem;color:var(--text-muted)}
+.mp-item .x{display:block;font-size:.9rem;font-weight:600;line-height:1.4}
+.mp-item .d{flex:none;margin-left:auto;font-size:.74rem;font-weight:700;color:var(--cyan);white-space:nowrap}
+.mp-note{margin-top:.7rem;text-align:center;font-size:.76rem;color:var(--text-muted)}
+.mp-pop a{color:#0284c7;font-weight:700}
+.mp-km{transform:translate(-50%,-50%);white-space:nowrap;padding:1px 7px;border-radius:999px;background:#fff;border:1.5px solid currentColor;font:700 11px/16px 'Space Grotesk',sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.25);pointer-events:none}
+.mp-sum{padding:.55rem .8rem;border-radius:var(--radius-md);background:rgba(2,132,199,.08);font-size:.82rem;font-weight:600;color:var(--text-main)}
+.mp-chip i{font-style:normal;font-size:.62rem;font-weight:700;background:rgba(2,132,199,.14);color:var(--cyan);padding:0 .35rem;border-radius:99px}
+.mp-chip.on i{background:rgba(255,255,255,.28);color:#fff}
+
 /* ===== LIVE WEATHER TAB ===== */
 #tab-weather .app-title{margin-bottom:14px}
 .wx-chips{display:flex;gap:.5rem;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -2578,6 +2603,15 @@
     </div>
   </div>
 
+
+  <div class="tab-panel" id="tab-map">
+    <div class="app-wrap">
+      <div class="mp-chips" id="mpChips"></div>
+      <div class="mp-box"><div id="mpMap"></div><div class="mp-msg" id="mpMsg">កំពុងផ្ទុកផែនទី…</div></div>
+      <div class="mp-list" id="mpList"></div>
+    </div>
+  </div>
+
   <div class="tab-panel" id="tab-outfit">
     <div class="app-wrap wide">
       <h2 class="app-title">🧥 ឈុតសម្លៀកបំពាក់ប្រចាំថ្ងៃ</h2>
@@ -2747,6 +2781,7 @@
       <button class="tab-btn" data-tab="flights" aria-label="ជើងហោះ" title="ជើងហោះ"><span class="ti" aria-hidden="true">✈️</span><span class="tk">ជើងហោះ</span></button>
       <button class="tab-btn" data-tab="itinerary" aria-label="កម្មវិធី" title="កម្មវិធី"><span class="ti" aria-hidden="true">🗓️</span><span class="tk">កម្មវិធី</span></button>
       <button class="tab-btn" data-tab="weather" aria-label="អាកាសធាតុ" title="អាកាសធាតុ"><span class="ti" aria-hidden="true">🌦️</span><span class="tk">អាកាសធាតុ</span></button>
+      <button class="tab-btn" data-tab="map" aria-label="ផែនទី" title="ផែនទី"><span class="ti" aria-hidden="true">🗺️</span><span class="tk">ផែនទី</span></button>
       <button class="tab-btn" data-tab="outfit" aria-label="ឈុត" title="ឈុត"><span class="ti" aria-hidden="true">🧥</span><span class="tk">ឈុត</span></button>
       <button class="tab-btn" data-tab="pose" aria-label="ស្ទីល" title="ស្ទីល"><span class="ti" aria-hidden="true">📸</span><span class="tk">ស្ទីល</span></button>
       <button class="tab-btn" data-tab="exchange" aria-label="ប្តូរប្រាក់" title="ប្តូរប្រាក់"><span class="ti" aria-hidden="true">💱</span><span class="tk">ប្តូរប្រាក់</span></button>
@@ -3686,6 +3721,7 @@
       curTab = name;
       jumpTo(isDetail(prevTab) && name === "home" ? homeY : 0);                 // back from detail -> same spot on Home
       if (name === "itinerary") { syncControlsHeight(); observeSections(); }
+      if (name === "map" && window.mapActivate) window.mapActivate();
       if (name === "outfit") outfitActivate(); else outfitPause();
     }
     const tabbarEl = document.getElementById("tabbar");
@@ -5679,7 +5715,7 @@ psRender("all");
   var TRIP = {}; for (var n = 1; n <= 9; n++) TRIP["2026-12-" + (10 + n)] = n;
 
   var data = null, fetchedAt = 0, err = false, busy = false, sel = 0, mode = "now", active = false, loadedOnce = false;
-  try { var c = JSON.parse(localStorage.getItem(KEY) || "null"); if (c && c.d && c.d.length === PLACES.length) { data = c.d; fetchedAt = c.t; } } catch (e) {}
+  try { var c = JSON.parse(localStorage.getItem(KEY) || "null"); if (c && c.d && c.d.length === PLACES.length) { data = (typeof normalize === "function" ? normalize(c.d) : c.d); fetchedAt = c.t; } } catch (e) {}
   (function () { var t = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10), d = TRIP[t]; if (d) for (var i = 0; i < PLACES.length; i++) if (PLACES[i].days.indexOf(d) > -1) { sel = i; break; } })();
 
   /* ---------- weather codes ---------- */
@@ -5808,6 +5844,22 @@ psRender("all");
     var once = function (x) { var a = new AbortController(), t = setTimeout(function () { a.abort(); }, 12000); return fetch(x, { signal: a.signal }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) { clearTimeout(t); return j; }, function (e) { clearTimeout(t); throw e; }); };
     return once(u + "&_=" + Date.now()).catch(function () { return once(u); });
   }
+  /* Model often labels cold precipitation as rain even though its own snowfall value is > 0.
+     If the forecast carries snowfall and the air is near freezing, show it as snow. */
+  var RAINC = [51, 53, 55, 61, 63, 65, 80, 81, 82];
+  function snowCode(sf) { return sf >= 1 ? 75 : sf >= 0.5 ? 73 : 71; }
+  function normalize(arr) {
+    (arr || []).forEach(function (d) {
+      if (!d || !d.hourly) return; var H = d.hourly, i, hmap = {};
+      for (i = 0; i < H.time.length; i++) {
+        if (RAINC.indexOf(H.weather_code[i]) > -1 && (H.snowfall[i] || 0) > 0.04 && H.temperature_2m[i] <= 2) H.weather_code[i] = snowCode(H.snowfall[i]);
+        hmap[H.time[i]] = i;
+      }
+      if (d.current && RAINC.indexOf(d.current.weather_code) > -1) { var k = hmap[(d.current.time || "").slice(0, 13) + ":00"]; if (k != null && (H.snowfall[k] || 0) > 0.04 && d.current.temperature_2m <= 2) d.current.weather_code = snowCode(H.snowfall[k]); }
+      var D = d.daily; if (D) for (i = 0; i < D.time.length; i++) if (RAINC.indexOf(D.weather_code[i]) > -1 && (D.snowfall_sum[i] || 0) > 0.1 && D.temperature_2m_max[i] <= 3) D.weather_code[i] = snowCode(D.snowfall_sum[i] / 4);
+    });
+    return arr;
+  }
   function load() {
     if (busy) return Promise.resolve(); busy = true; rbtn.classList.add("spin"); if (!data) render();
     var url = "https://api.open-meteo.com/v1/forecast?latitude=" + PLACES.map(function (p) { return p.lat; }).join(",") + "&longitude=" + PLACES.map(function (p) { return p.lon; }).join(",") +
@@ -5817,7 +5869,7 @@ psRender("all");
       "&timezone=Asia%2FTokyo&forecast_days=16&wind_speed_unit=kmh";
     return getJ(url).then(function (j) {
       j = Array.isArray(j) ? j : [j]; if (j.length !== PLACES.length || !j[0].hourly) throw new Error("bad");
-      data = j; fetchedAt = Date.now(); err = false; try { localStorage.setItem(KEY, JSON.stringify({ t: fetchedAt, d: data })); } catch (e) {}
+      data = normalize(j); fetchedAt = Date.now(); err = false; try { localStorage.setItem(KEY, JSON.stringify({ t: fetchedAt, d: data })); } catch (e) {}
     }).catch(function () { err = true; }).then(function () { busy = false; rbtn.classList.remove("spin"); render(); });
   }
 
@@ -5973,6 +6025,89 @@ psRender("all");
     document.addEventListener("touchcancel", function () { if (!busyP && track) reset(); }, { passive: true });
   })();
   if (panel.classList.contains("active")) setActive(true);
+})();
+</script>
+
+<script>
+(function () {
+  "use strict";
+  var PTS = {"1": [["02:25 PM", 35.5494, 139.7798], ["04:00 PM", 35.6898, 139.816], ["05:00 PM", 35.6595, 139.7005], ["06:00 PM", 35.66, 139.701], ["07:30 PM", 35.674, 139.6005], ["08:00 PM", 35.6899, 139.8138]], "2": [["08:00 AM", 35.6812, 139.7671], ["10:30 AM", 35.5011, 138.8017], ["11:45 AM", 35.488, 138.803], ["01:00 PM", 35.46, 138.8365], ["02:30 PM", 35.497, 138.769], ["03:20 PM", 35.5183, 138.7679], ["07:45 PM", 35.6806, 139.768]], "3": [["12:45 PM", 42.7752, 141.6923], ["03:00 PM", 43.0553, 141.3537], ["04:00 PM", 43.0551, 141.3535], ["05:30 PM", 43.0555, 141.3525], ["07:00 PM", 43.0527, 141.353]], "4": [["07:40 AM", 43.0687, 141.3508], ["10:30 AM", 43.7681, 142.4811], ["01:00 PM", 43.587, 142.4625], ["01:50 PM", 43.4947, 142.6108], ["02:20 PM", 43.338, 142.384], ["03:10 PM", 43.3376, 142.3779], ["06:30 PM", 43.0545, 141.354]], "5": [["09:10 AM", 43.146, 141.0948], ["09:40 AM", 43.1989, 140.9946], ["11:30 AM", 43.1912, 140.9937], ["01:00 PM", 43.1905, 140.994], ["02:30 PM", 43.1626, 140.9815], ["06:30 PM", 43.068, 141.352]], "6": [["09:40 AM", 43.0611, 141.3564], ["10:30 AM", 43.057, 141.3608], ["12:05 PM", 43.0575, 141.352], ["01:20 PM", 43.0625, 141.3537], ["01:50 PM", 43.0642, 141.3469], ["03:00 PM", 43.0525, 141.3532], ["06:00 PM", 43.0545, 141.3538]], "7": [["08:10 AM", 43.0687, 141.3508], ["10:10 AM", 42.5883, 140.8517], ["12:10 PM", 42.564, 140.873], ["01:00 PM", 42.5458, 140.8688], ["03:00 PM", 42.4934, 141.146], ["07:00 PM", 43.0545, 141.353]], "8": [["12:20 PM", 42.7752, 141.6923], ["02:00 PM", 35.5494, 139.7798], ["03:00 PM", 35.685, 139.783], ["04:30 PM", 35.683, 139.785], ["05:30 PM", 35.6853, 139.7836], ["07:30 PM", 35.6586, 139.7454], ["08:30 PM", 35.7148, 139.7967]], "9": [["09:20 AM", 35.5494, 139.7798]]};
+  var COL = ["#0284c7", "#7c3aed", "#db2777", "#059669", "#d97706", "#e11d48", "#0891b2", "#4f46e5", "#65a30d"];
+  var map = null, layer = null, sel = 0, built = false, loading = false, markers = [];
+  var esc = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  function dayStops(day) {
+    var d = ITINERARY.filter(function (x) { return x.day === day; })[0], out = [];
+    if (!d) return out;
+    (PTS[day] || []).forEach(function (p) {
+      var ev = (d.events || d.items || d.timeline || []).filter(function (e) { return e.time === p[0]; })[0];
+      if (ev) out.push({ day: day, time: p[0], title: ev.title, ll: [p[1], p[2]] });
+    });
+    return out;
+  }
+  function kmBetween(a, b) {
+    var R = 6371, r = Math.PI / 180, dLa = (b[0] - a[0]) * r, dLo = (b[1] - a[1]) * r;
+    var h = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLo / 2) * Math.sin(dLo / 2);
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+  var fmtKm = function (k) { return (k < 10 ? k.toFixed(1) : Math.round(k)) + " km"; };
+  /* trip day for "today" in Japan time: 11 Dec 2026 = day 1 ... 19 Dec = day 9; 0 when outside the trip */
+  function todayDay() {
+    var t = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10), n = +t.slice(8) - 10;
+    return t.slice(0, 7) === "2026-12" && n >= 1 && n <= 9 ? n : 0;
+  }
+  var picked = false;
+  function allDays() { return ITINERARY.map(function (d) { return d.day; }); }
+  function loadLeaflet(cb, fail) {
+    if (window.L) return cb();
+    if (loading) return; loading = true;
+    var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"; document.head.appendChild(l);
+    var s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";
+    s.onload = function () { loading = false; cb(); }; s.onerror = function () { loading = false; fail(); }; document.head.appendChild(s);
+  }
+  function chips() {
+    var el = document.getElementById("mpChips"), h = '<button class="mp-chip' + (sel === 0 ? " on" : "") + '" data-d="0">🗺️ ទាំងអស់</button>';
+    ITINERARY.forEach(function (d) { h += '<button class="mp-chip' + (sel === d.day ? " on" : "") + '" data-d="' + d.day + '">ថ្ងៃទី ' + d.day + ' <small>' + esc(d.shortDate || "") + '</small>' + (d.day === todayDay() ? " <i>ថ្ងៃនេះ</i>" : "") + '</button>'; });
+    el.innerHTML = h;
+  }
+  function draw() {
+    chips(); layer.clearLayers(); markers = [];
+    var days = sel ? [sel] : allDays(), bounds = [], list = "";
+    days.forEach(function (day) {
+      var st = dayStops(day), c = COL[(day - 1) % COL.length];
+      if (st.length > 1) L.polyline(st.map(function (x) { return x.ll; }), { color: c, weight: 3, opacity: .75, dashArray: "6 6" }).addTo(layer);
+      st.forEach(function (x, i) {
+        var m = L.marker(x.ll, { icon: L.divIcon({ className: "", html: '<div class="mp-pin" style="background:' + c + '">' + (sel ? i + 1 : day) + '</div>', iconSize: [28, 28], iconAnchor: [14, 14], popupAnchor: [0, -14] }) }).addTo(layer);
+        m.bindPopup('<div class="mp-pop"><b>' + esc(x.title) + '</b><br>ថ្ងៃទី ' + day + ' · ' + esc(x.time) + '<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + x.ll[0] + "," + x.ll[1] + '">📍 Google Maps ↗</a></div>');
+        markers.push(m); bounds.push(x.ll);
+        if (sel) list += '<button class="mp-item" data-i="' + (markers.length - 1) + '"><span class="n" style="background:' + c + '">' + (i + 1) + '</span><span><span class="t">' + esc(x.time) + '</span><span class="x">' + esc(x.title) + '</span></span>' + (i < st.length - 1 ? '<span class="d">↓ ' + fmtKm(kmBetween(x.ll, st[i + 1].ll)) + '</span>' : "") + '</button>';
+      });
+    });
+    if (sel) { var all = dayStops(sel), sum = 0; for (var q = 1; q < all.length; q++) sum += kmBetween(all[q - 1].ll, all[q].ll); if (all.length > 1) list = '<div class="mp-sum">📏 សរុប ≈ ' + fmtKm(sum) + ' (ចម្ងាយបន្ទាត់ត្រង់)</div>' + list; }
+    if (!sel) ITINERARY.forEach(function (d) { var st = dayStops(d.day); if (st.length) list += '<button class="mp-item" data-day="' + d.day + '"><span class="n" style="background:' + COL[(d.day - 1) % COL.length] + '">' + d.day + '</span><span><span class="t">' + esc(d.shortDate || "") + '</span><span class="x">' + esc(d.title) + '</span></span><span class="d">' + st.length + ' ចំណុច</span></button>'; });
+    document.getElementById("mpList").innerHTML = list;
+    if (bounds.length) map.fitBounds(bounds, { padding: [34, 34], maxZoom: 15 });
+  }
+  function build() {
+    if (built) { map.invalidateSize(); return; }
+    var msg = document.getElementById("mpMsg");
+    loadLeaflet(function () {
+      built = true; msg.style.display = "none";
+      map = L.map("mpMap", { zoomControl: true, attributionControl: true });
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", { maxZoom: 18, attribution: "Tiles © Esri — Esri, DeLorme, NAVTEQ, USGS, OpenStreetMap contributors" }).addTo(map);
+      layer = L.layerGroup().addTo(map); draw();
+      setTimeout(function () { map.invalidateSize(); draw(); }, 150);
+    }, function () { msg.textContent = "មិនអាចផ្ទុកផែនទីបានទេ — សូមពិនិត្យអ៊ីនធឺណិត រួចព្យាយាមម្តងទៀត។"; });
+  }
+  document.getElementById("mpChips").addEventListener("click", function (e) { var b = e.target.closest(".mp-chip"); if (!b || !map) return; sel = +b.dataset.d; picked = true; draw(); });
+  document.getElementById("mpList").addEventListener("click", function (e) {
+    var b = e.target.closest(".mp-item"); if (!b || !map) return;
+    if (b.dataset.day) { sel = +b.dataset.day; picked = true; draw(); document.getElementById("tab-map").scrollIntoView({ block: "start" }); return; }
+    var m = markers[+b.dataset.i]; if (m) { map.flyTo(m.getLatLng(), Math.max(map.getZoom(), 15), { duration: .6 }); m.openPopup(); document.querySelector(".mp-box").scrollIntoView({ block: "center", behavior: "smooth" }); }
+  });
+  sel = todayDay();
+  chips();
+  window.mapActivate = function () { if (!picked) { var td = todayDay(); if (td !== sel) { sel = td; if (map) draw(); else chips(); } } build(); setTimeout(function () { if (map) map.invalidateSize(); }, 60); };
+  if ((location.hash || "") === "#map") window.mapActivate();
 })();
 </script>
 </body>
