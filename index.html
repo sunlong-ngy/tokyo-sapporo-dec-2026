@@ -1498,6 +1498,25 @@
 .rt-links{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem}
 .rt-links a{display:inline-flex;align-items:center;gap:.3rem;padding:.3rem .7rem;border-radius:999px;background:#fff;border:1px solid rgba(2,132,199,.35);color:#0369a1;font-weight:700;font-size:.76rem;text-decoration:none}
 
+
+/* ===== LIVE VIDEO TAB ===== */
+.lv-sub{margin:.2rem 0 1rem;font-size:.85rem;opacity:.7}
+.lv-grid{display:grid;grid-template-columns:1fr;gap:1rem}
+@media(min-width:700px){.lv-grid{grid-template-columns:repeat(2,1fr)}}
+.lv-card{position:relative;border-radius:18px;overflow:hidden;background:#0b1220;aspect-ratio:16/9;box-shadow:0 10px 28px rgba(15,23,42,.22);cursor:pointer;border:0;padding:0;display:block;width:100%;-webkit-tap-highlight-color:transparent}
+.lv-card iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+.lv-card .lv-hit{position:absolute;inset:0;z-index:2;background:linear-gradient(to top,rgba(0,0,0,.55),transparent 45%)}
+.lv-badge{position:absolute;top:10px;left:10px;z-index:3;display:flex;align-items:center;gap:6px;background:rgba(220,38,38,.92);color:#fff;font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:999px;letter-spacing:.04em}
+.lv-badge i{width:7px;height:7px;border-radius:50%;background:#fff;animation:lvBlink 1.2s infinite}
+@keyframes lvBlink{50%{opacity:.25}}
+.lv-title{position:absolute;left:12px;bottom:10px;z-index:3;color:#fff;font-weight:600;font-size:.92rem;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.lv-fs{position:absolute;right:10px;bottom:8px;z-index:3;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.2);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.05rem}
+.lv-load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:.85rem}
+#lvModal{position:fixed;inset:0;z-index:100000;background:#000;display:none;flex-direction:column}
+#lvModal.on{display:flex}
+#lvModal .lv-frame{flex:1;position:relative}
+#lvModal iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#lvClose{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;z-index:5;width:42px;height:42px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:1.3rem;cursor:pointer}
 /* ===== LIVE WEATHER TAB ===== */
 #tab-weather .app-title{margin-bottom:0}
 .wx-head{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin-bottom:14px}
@@ -2838,6 +2857,20 @@
     </div>
   </div>
 
+  <div class="tab-panel" id="tab-live">
+    <div class="app-wrap">
+      <h2 class="app-title">📺 វីដេអូផ្ទាល់</h2>
+      <p class="lv-sub">ចុចលើវីដេអូដើម្បីមើលពេញអេក្រង់</p>
+      <p class="lv-sub" id="lvFile" style="display:none;color:#b45309">⚠️ បើក​ឯកសារ​តាម​ file:// ធ្វើ​ឱ្យ YouTube ចេញ error 153 — សូម​ដាក់​ទៅ​លើ​គេហទំព័រ (https) ឬ​ប្រើ​ប៊ូតុង ▶ YouTube។</p>
+      <div class="lv-grid" id="lvGrid"></div>
+    </div>
+  </div>
+  <div id="lvModal" role="dialog" aria-modal="true" aria-label="Live video">
+    <button id="lvClose" type="button" aria-label="បិទ">✕</button>
+    <a id="lvYt" target="_blank" rel="noopener noreferrer" style="position:absolute;left:12px;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:5;background:rgba(0,0,0,.6);color:#fff;padding:8px 14px;border-radius:999px;font-size:.85rem;text-decoration:none">▶ YouTube</a>
+    <div class="lv-frame" id="lvFrame"></div>
+  </div>
+
   <div class="tab-panel" id="tab-outfit">
     <div class="app-wrap wide">
       <h2 class="app-title">🧥 ឈុតសម្លៀកបំពាក់ប្រចាំថ្ងៃ</h2>
@@ -3009,6 +3042,7 @@
       <button class="tab-btn" data-tab="itinerary" aria-label="កម្មវិធី" title="កម្មវិធី"><span class="ti" aria-hidden="true">🗓️</span><span class="tk">កម្មវិធី</span></button>
       <button class="tab-btn" data-tab="map" aria-label="ផែនទី" title="ផែនទី"><span class="ti" aria-hidden="true">🗺️</span><span class="tk">ផែនទី</span></button>
       <button class="tab-btn" data-tab="weather" aria-label="អាកាសធាតុ" title="អាកាសធាតុ"><span class="ti" aria-hidden="true">🌦️</span><span class="tk">អាកាសធាតុ</span></button>
+      <button class="tab-btn" data-tab="live" aria-label="Live" title="Live"><span class="ti" aria-hidden="true">📺</span><span class="tk">Live</span></button>
       <button class="tab-btn" data-tab="outfit" aria-label="ឈុត" title="ឈុត"><span class="ti" aria-hidden="true">🧥</span><span class="tk">ឈុត</span></button>
       <button class="tab-btn" data-tab="pose" aria-label="ស្ទីល" title="ស្ទីល"><span class="ti" aria-hidden="true">📸</span><span class="tk">ស្ទីល</span></button>
       <button class="tab-btn" data-tab="exchange" aria-label="ប្តូរប្រាក់" title="ប្តូរប្រាក់"><span class="ti" aria-hidden="true">💱</span><span class="tk">ប្តូរប្រាក់</span></button>
@@ -3950,6 +3984,7 @@
       if (name === "itinerary") { syncControlsHeight(); observeSections(); syncBarOrb(); requestAnimationFrame(syncBarOrb); }
       if (name === "map" && window.mapActivate) window.mapActivate();
       if (name === "outfit") outfitActivate(); else outfitPause();
+      if (window.liveTab) window.liveTab(name === "live");
     }
     /* keep the tab bar's copy of the orb moving in lock-step with the page's orb */
     (function () {
@@ -6665,6 +6700,74 @@ psRender("all");
   chips();
   window.mapActivate = function () { if (!picked) { var td = todayDay(); if (td !== sel) { sel = td; if (map) draw(); else chips(); } } build(); setTimeout(function () { if (map) map.invalidateSize(); }, 60); };
   if ((location.hash || "") === "#map") window.mapActivate();
+})();
+</script>
+
+<script>
+/* ===== LIVE VIDEO TAB ===== */
+(function () {
+  var VIDEOS = [
+    { id: "TPIzbMwlrOI", title: "Live 1" },
+    { id: "f25Mib6JY98", title: "Live 2" },
+    { id: "z3OUPSoABJk", title: "Live 3" }
+  ];
+  var grid = document.getElementById("lvGrid"), modal = document.getElementById("lvModal"),
+      frame = document.getElementById("lvFrame"), closeBtn = document.getElementById("lvClose");
+  if (!grid || !modal) return;
+  var loaded = false;
+  var src = function (id, thumb) {
+    return "https://www.youtube.com/embed/" + id + "?autoplay=1&playsinline=1&rel=0&modestbranding=1&mute=" + (thumb ? 1 : 0) + (thumb ? "&controls=0&disablekb=1" : "&controls=1") + (/^https?:/.test(location.protocol) ? "&origin=" + encodeURIComponent(location.origin) : "");
+  };
+  VIDEOS.forEach(function (v, i) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "lv-card"; b.setAttribute("aria-label", v.title + " - fullscreen"); b.dataset.i = i;
+    b.innerHTML = '<div class="lv-load">កំពុងផ្ទុក…</div><span class="lv-hit"></span>' +
+      '<span class="lv-badge"><i></i>LIVE</span><span class="lv-title">' + v.title + '</span><span class="lv-fs">⛶</span>';
+    grid.appendChild(b);
+  });
+  function setThumbs(on) {
+    grid.querySelectorAll(".lv-card").forEach(function (c) {
+      var f = c.querySelector("iframe");
+      if (on && !f) {
+        f = document.createElement("iframe");
+        f.src = src(VIDEOS[c.dataset.i].id, true);
+        f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+        f.referrerPolicy = "strict-origin-when-cross-origin";
+        f.setAttribute("loading", "lazy"); f.title = VIDEOS[c.dataset.i].title;
+        c.insertBefore(f, c.firstChild);
+      } else if (!on && f) f.remove();
+    });
+  }
+  function openFull(i) {
+    frame.innerHTML = "";
+    document.getElementById("lvYt").href = "https://www.youtube.com/watch?v=" + VIDEOS[i].id;
+    var f = document.createElement("iframe");
+    f.src = src(VIDEOS[i].id, false);
+    f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    f.allowFullscreen = true;
+    f.referrerPolicy = "strict-origin-when-cross-origin";
+    frame.appendChild(f);
+    modal.classList.add("on"); document.body.style.overflow = "hidden";
+    setThumbs(false);
+    var rq = modal.requestFullscreen || modal.webkitRequestFullscreen;
+    if (rq) { try { var p = rq.call(modal); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+  }
+  function closeFull() {
+    if (!modal.classList.contains("on")) return;
+    modal.classList.remove("on"); frame.innerHTML = ""; document.body.style.overflow = "";
+    var ex = document.exitFullscreen || document.webkitExitFullscreen;
+    if ((document.fullscreenElement || document.webkitFullscreenElement) && ex) { try { var p = ex.call(document); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+    if (document.getElementById("tab-live").classList.contains("active")) setThumbs(true);
+  }
+  grid.addEventListener("click", function (e) { var c = e.target.closest(".lv-card"); if (c) openFull(+c.dataset.i); });
+  closeBtn.addEventListener("click", closeFull);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeFull(); });
+  document.addEventListener("fullscreenchange", function () { if (!document.fullscreenElement) closeFull(); });
+  document.addEventListener("webkitfullscreenchange", function () { if (!document.webkitFullscreenElement) closeFull(); });
+  /* thumbnails only play while the Live tab is open (saves data & battery) */
+  window.liveTab = function (on) { if (on) { if (!modal.classList.contains("on")) setThumbs(true); } else { closeFull(); setThumbs(false); } };
+  if (location.protocol === "file:") document.getElementById("lvFile").style.display = "block";
+  if ((location.hash || "") === "#live") window.liveTab(true);
 })();
 </script>
 </body>
