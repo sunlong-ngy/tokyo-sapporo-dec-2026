@@ -1517,6 +1517,14 @@
 .lv-card.lv-full{--lvbar:calc(env(safe-area-inset-top,0px) + 60px);background:#000!important;box-shadow:none}
 .lv-card.lv-full::backdrop{background:#000}
 .lv-card.lv-full iframe{position:absolute;left:0;top:var(--lvbar);width:100%;height:calc(100% - 2 * var(--lvbar));background:#000;pointer-events:auto} /* taps reach the YouTube player in fullscreen: its fullscreen button, settings, "Skip ad" etc. all work */
+/* fullscreen: cover the top strip (title / Watch later / Share) and the bottom strip (time row, settings, YouTube logo, "More videos") of the YouTube player.
+   The player lives in a cross-origin iframe, so it cannot be restyled; these black strips sit on top of it and swallow the taps.
+   Tune the heights with --lvtop / --lvbot. In landscape they become see-through (still tap-blocking) so they never cut into the picture. */
+.lv-card.lv-full{--lvtop:60px;--lvbot:64px}
+.lv-card.lv-full::before,.lv-card.lv-full::after{content:"";position:absolute;left:0;right:0;z-index:2;background:#000}
+.lv-card.lv-full::before{top:var(--lvbar);height:var(--lvtop)}
+.lv-card.lv-full::after{bottom:var(--lvbar);height:var(--lvbot)}
+@media (orientation:landscape) and (max-height:600px){.lv-card.lv-full::before,.lv-card.lv-full::after{background:transparent}}
 .lv-card.lv-full .lv-hit,.lv-card.lv-full .lv-fs{display:none}
 .lv-hd{display:contents}
 .lv-card.lv-full .lv-hd{display:flex;align-items:center;gap:10px;position:absolute;z-index:3;top:calc(env(safe-area-inset-top,0px) + 10px);left:calc(env(safe-area-inset-left,0px) + 12px);right:calc(env(safe-area-inset-right,0px) + 62px);height:40px;pointer-events:none}
