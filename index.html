@@ -1519,8 +1519,9 @@
 .lv-card.lv-full iframe{position:absolute;left:0;top:var(--lvbar);width:100%;height:calc(100% - 2 * var(--lvbar));background:#000;pointer-events:auto} /* taps reach the YouTube player in fullscreen: its fullscreen button, settings, "Skip ad" etc. all work */
 .lv-card.lv-full .lv-hit,.lv-card.lv-full .lv-fs{display:none}
 .lv-hd{display:contents}
-.lv-card.lv-full .lv-hd{display:flex;align-items:center;gap:10px;position:absolute;z-index:3;top:calc(env(safe-area-inset-top,0px) + 10px);left:calc(env(safe-area-inset-left,0px) + 12px);right:calc(env(safe-area-inset-right,0px) + 162px);height:40px;pointer-events:none}
+.lv-card.lv-full .lv-hd{display:flex;align-items:center;gap:10px;position:absolute;z-index:3;top:calc(env(safe-area-inset-top,0px) + 10px);left:calc(env(safe-area-inset-left,0px) + 12px);right:calc(env(safe-area-inset-right,0px) + 62px);height:40px;pointer-events:none}
 .lv-card.lv-full .lv-hd .lv-badge{position:static;flex:none}
+.lv-card.lv-full .lv-ctl [data-a="snd"],.lv-card.lv-full .lv-ctl [data-a="yt"]{display:none} /* fullscreen top bar: only the close button */
 .lv-card.lv-full .lv-hd .lv-title{display:-webkit-box;position:static;flex:1 1 auto;min-width:0;font-size:.85rem;line-height:1.2;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} /* title sits right after the LIVE tag, up to 2 lines */
 .lv-card.lv-full .lv-ctl{display:flex}
 .lv-card.lv-full .lv-badge{top:calc(env(safe-area-inset-top,0px) + 10px);left:calc(env(safe-area-inset-left,0px) + 12px);height:40px;padding:0 14px;font-size:.78rem;box-sizing:border-box;align-items:center}
@@ -6738,8 +6739,8 @@ psRender("all");
   var VIDEOS = [
     { id: "wRYonRnKsKw", title: "Sapporo · Susukino Crossing" },
     { id: "TPIzbMwlrOI", title: "Sapporo · Tanukikoji" },
-    { id: "f25Mib6JY98", title: "Hokkaido · Lake Toya" },
-    { id: "z3OUPSoABJk", title: "Sapporo TV Tower" }
+    { id: "z3OUPSoABJk", title: "Sapporo TV Tower" },
+    { id: "f25Mib6JY98", title: "Hokkaido · Lake Toya" }
   ];
   var grid = document.getElementById("lvGrid");
   if (!grid) return;
@@ -6842,6 +6843,8 @@ psRender("all");
     var f = document.createElement("iframe");
     f.src = src(VIDEOS[c.dataset.i].id);
     f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    /* sandbox without allow-popups / allow-top-navigation: links inside the player ("More videos", YouTube logo) can no longer open the YouTube app or leave the page */
+    f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-presentation");
     f.referrerPolicy = "strict-origin-when-cross-origin";
     f.setAttribute("loading", "lazy"); f.title = VIDEOS[c.dataset.i].title;
     f.addEventListener("load", function () {
