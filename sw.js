@@ -1,10 +1,11 @@
 /* Offline support: the page opens from a saved copy; images/fonts/scripts are saved as you browse.
    Weather & Exchange keep their own last data in localStorage. Live keeps only a thumbnail. */
-var VER = "v2", PAGES = "trip-pages-" + VER, ASSETS = "trip-assets-" + VER, THUMBS = "trip-live-thumbs-" + VER;
-var KEEP = [PAGES, ASSETS, THUMBS];
+var VER = "v3", PAGES = "trip-pages-" + VER, ASSETS = "trip-assets-" + VER, THUMBS = "trip-live-thumbs-" + VER;
+var TILES = "trip-tiles-" + VER;
+var KEEP = [PAGES, ASSETS, THUMBS, TILES];
 var LIVE_THUMB = /^https:\/\/i\.ytimg\.com\//;
 var API_HOSTS = /(open-meteo\.com|yahoo\.com|coinbase\.com|currency-api|er-api\.com|frankfurter\.dev|youtube\.com|translate\.googleapis|api\.github\.com|data\.jsdelivr\.com|wikipedia\.org)/;
-var MAX_ASSETS = 400;
+var MAX_ASSETS = 2000, MAX_TILES = 300;   /* map tiles have their own small cache so they can never push photos out */
 
 var FONT_CSS = "https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap";
 /* save the Google Fonts stylesheet AND every font file in it, so the Khmer font still shows offline */
@@ -32,8 +33,8 @@ self.addEventListener("activate", function (e) {
   }).then(function () { return self.clients.claim(); }));
 });
 
-function trim(cache) {
-  cache.keys().then(function (ks) { if (ks.length > MAX_ASSETS) cache.delete(ks[0]); });
+function trim(cache, max) {
+  cache.keys().then(function (ks) { for (var i = 0; i < ks.length - max; i++) cache.delete(ks[i]); });
 }
 
 self.addEventListener("fetch", function (e) {
@@ -70,12 +71,13 @@ self.addEventListener("fetch", function (e) {
   if (API_HOSTS.test(url.hostname)) return;
 
   /* images, fonts, scripts, styles, map tiles: saved copy first, then refreshed in the background */
-  var kind = req.destination;
-  if (kind === "image" || kind === "font" || kind === "script" || kind === "style" || url.hostname.indexOf("tile") > -1 || url.hostname.indexOf("arcgisonline") > -1) {
-    e.respondWith(caches.open(ASSETS).then(function (c) {
+  var kind = req.destination, isTile = url.hostname.indexOf("tile") > -1 || url.hostname.indexOf("arcgisonline") > -1;
+  if (isTile || kind === "image" || kind === "font" || kind === "script" || kind === "style") {
+    e.respondWith(caches.open(isTile ? TILES : ASSETS).then(function (c) {
       return c.match(req, { ignoreVary: true }).then(function (hit) {
+        if (hit && !isTile) return hit;      /* photos: use the saved copy, no re-download on every launch */
         var net = fetch(req).then(function (res) {
-          if (res && (res.ok || res.type === "opaque")) { c.put(req, res.clone()); trim(c); }
+          if (res && (res.ok || res.type === "opaque")) { c.put(req, res.clone()); trim(c, isTile ? MAX_TILES : MAX_ASSETS); }
           return res;
         }).catch(function () { return hit || Response.error(); });
         return hit || net;
