@@ -4812,6 +4812,7 @@ html:has(body.lv-lock){background:#000}
       const { who, day } = ofState, d = ITINERARY.find(x => x.day === day), note = OF_NOTES[day];
       document.querySelectorAll("#ofWho .btn").forEach(b => b.classList.toggle("on", b.dataset.who === who));
       document.querySelectorAll("#ofDays .day-chip").forEach(b => b.classList.toggle("on", Number(b.dataset.day) === day));
+      { const ac = document.querySelector("#ofDays .day-chip.on"), bx = ofEl("ofDays"); if (ac && bx) bx.scrollTo({ left: ac.offsetLeft - (bx.clientWidth - ac.offsetWidth) / 2, behavior: "smooth" }); }
       const two = who === "both";
       ofEl("ofStage").classList.toggle("two", two); ofEl("ofManual").classList.toggle("two", two);
       ofEl("ofViewB").style.display = two ? "" : "none";
@@ -5829,6 +5830,35 @@ psRender("all");
   .ptr.ready .ptr-arrow{transform:rotate(180deg)}
   .ptr.loading .ptr-arrow{animation:ptrSpin .7s linear infinite;transform:none}
   @keyframes ptrSpin{to{transform:rotate(360deg)}}
+
+/* ===== Suit / Style / Exchange: pill UI matching Weather & Map tabs (not sticky) ===== */
+#ofWho,#psSeg,#fxMode{display:flex;flex-wrap:nowrap;gap:2px;padding:3px;margin:0 0 14px;border-radius:999px;background:#fff;border:1px solid var(--border-glass);box-shadow:0 4px 14px rgba(15,23,42,.06)}
+#ofWho .btn,#psSeg .btn,#fxMode .btn{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:.3rem;padding:.5rem .4rem;border:0;border-radius:999px;background:transparent;color:var(--text-main);font-size:.82rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s,box-shadow .2s}
+#ofWho .btn:hover,#psSeg .btn:hover,#fxMode .btn:hover{color:var(--cyan);border:0}
+#ofWho .btn.on,#psSeg .btn.on,#fxMode .btn.on{background:linear-gradient(135deg,var(--cyan),var(--violet));color:#fff;box-shadow:0 6px 16px rgba(2,132,199,.3)}
+#ofDays{display:flex;gap:.5rem;overflow-x:auto;padding:6px 6px 16px;margin:0 -6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#ofDays::-webkit-scrollbar{display:none}
+#ofDays .day-chip{flex:none;display:flex;align-items:center;gap:.35rem;padding:.45rem .8rem;border-radius:999px;border:1px solid var(--border-glass);background:#fff;color:var(--text-main);font-size:.84rem;font-weight:600;box-shadow:0 4px 14px rgba(15,23,42,.06);-webkit-tap-highlight-color:transparent;transition:background .25s,color .25s,box-shadow .25s}
+#ofDays .day-chip b{display:inline;font-size:.84rem}
+#ofDays .day-chip small{font-size:.74rem;font-weight:500;opacity:.75;color:inherit}
+#ofDays .day-chip.on{background:linear-gradient(135deg,var(--cyan),var(--violet));color:#fff;border-color:transparent;box-shadow:0 8px 20px rgba(2,132,199,.3)}
+#ofDays .day-chip.on small{color:#fff;opacity:.85}
+#tab-exchange .chip-row,#tab-exchange .fx-manual-chips{gap:.5rem;padding:4px 2px}
+#tab-exchange .chip{padding:.45rem .85rem;border-radius:999px;border:1px solid var(--border-glass);background:#fff;color:var(--text-main);font-size:.84rem;font-weight:600;box-shadow:0 4px 14px rgba(15,23,42,.06);-webkit-tap-highlight-color:transparent;transition:background .25s,color .25s,box-shadow .25s}
+#tab-exchange .chip:hover{color:var(--cyan);border-color:var(--border-glass)}
+#tab-exchange .chip.on,#tab-exchange .fx-manual-chips .chip.on{background:linear-gradient(135deg,var(--cyan),var(--violet));color:#fff;border-color:transparent;box-shadow:0 8px 20px rgba(2,132,199,.3)}
+#tab-exchange .fx-meta .btn{border-radius:999px;box-shadow:0 4px 14px rgba(15,23,42,.06)}
+
+/* desktop / wide screens: compact pills instead of stretched bars; day chips wrap (no scrolling) */
+@media (min-width:700px){
+#ofWho,#psSeg,#fxMode{display:inline-flex;width:auto;max-width:100%;margin-bottom:16px}
+#ofWho .btn,#psSeg .btn,#fxMode .btn{flex:none;padding:.5rem 1.15rem;font-size:.88rem}
+#ofDays{flex-wrap:wrap;overflow:visible;margin:0;padding:2px 2px 14px;gap:.55rem}
+#ofDays .day-chip{cursor:pointer}
+#ofDays .day-chip:hover:not(.on){color:var(--cyan)}
+#ofWho .btn,#psSeg .btn,#fxMode .btn{cursor:pointer}
+}
+
 </style>
 <div class="ptr" id="ptr" aria-hidden="true"><span class="ptr-arrow">↓</span></div>
 <script>
@@ -6012,12 +6042,18 @@ psRender("all");
     snowD: ["#60778f", "#8199b1", "#a6b8ca"], snowN: ["#1c2738", "#33445b", "#51647e"], stormD: ["#1d1f33", "#34385a", "#4d5278"], stormN: ["#1d1f33", "#34385a", "#4d5278"],
     fogD: ["#76828f", "#97a1ac", "#b4bcc5"], fogN: ["#262c36", "#3a424e", "#515b69"]
   };
+  /* intensity variants for the big view (same idea as the city chips): light = pale & airy, heavy = dark & dense */
+  SKY.rainLD = ["#5a728c", "#7a8fa6", "#a0b2c4"]; SKY.rainLN = ["#1a2233", "#2c3850", "#42526d"]; SKY.rainHD = ["#2c3a4f", "#415166", "#566a80"]; SKY.rainHN = ["#0d121c", "#182131", "#26334a"];
+  SKY.snowLD = ["#7c93ab", "#9db2c8", "#c3d1de"]; SKY.snowLN = ["#222f45", "#3a4d68", "#5a6f8b"]; SKY.snowHD = ["#4a5d74", "#667c93", "#8499af"]; SKY.snowHN = ["#151d2c", "#27354b", "#3d4f68"];
+  var BDENS = { rain: [70, 200, 480], snow: [60, 160, 420] };
+  var BRAIN = [{ v: [520, 820], l: [8, 14], lw: .75, a: .34, sp: 0, sl: .7 }, { v: [800, 1300], l: [10, 22], lw: 1, a: .5, sp: 0, sl: 1 }, { v: [1300, 1900], l: [18, 34], lw: 1.25, a: .8, sp: 1, sl: 1.5 }];
+  var BSNOW = [{ r: [.9, 2.2], v: [18, 38], sw: 10, a: [.45, .8], haze: 0, dr: .7 }, { r: [1.2, 3.8], v: [25, 65], sw: 18, a: [.55, .95], haze: 0, dr: 1 }, { r: [1.6, 5], v: [80, 150], sw: 34, a: [.65, 1], haze: 1, dr: 1.9 }];
   var CLOUD = { clear: [1, "#fff", .35], partly: [4, "#fff", .7], cloudy: [7, "#cdd6e0", .75], rain: [7, "#6b7d93", .8], snow: [6, "#d5dde7", .7], storm: [8, "#3d4259", .85], fog: [2, "#e5e9ee", .5] };
 
   /* ---------- scene: sky, sun/moon, clouds, particles ---------- */
-  var sceneKey = "", cloudSig = "", fx = { type: "none", dens: 0, stars: false, slant: 0, storm: false }, fxSig = "";
+  var sceneKey = "", cloudSig = "", fx = { type: "none", dens: 0, lv: 1, stars: false, slant: 0, storm: false, sp: [] }, fxSig = "";
   function setScene(kind, day, code, wspd, wdir) {
-    var key = kind + (day ? "D" : "N"), g = SKY[key];
+    var lv = kind === "storm" ? 2 : (kind === "rain" || kind === "snow") ? chipLvl(code) : 1, key = kind + ((kind === "rain" || kind === "snow") ? ["L", "", "H"][lv] : "") + (day ? "D" : "N"), g = SKY[key];
     if (sceneKey !== key) {
       var nx = skyA.classList.contains("on") ? skyB : skyA, pv = nx === skyA ? skyB : skyA;
       nx.style.background = "linear-gradient(180deg," + g.join(",") + ")"; nx.classList.add("on"); pv.classList.remove("on"); sceneKey = key;
@@ -6025,7 +6061,8 @@ psRender("all");
     var clearish = kind === "clear" || kind === "partly";
     sunEl.className = "wx-sun" + (clearish ? (day ? " show" : " show moon") : "");
     fogEl.classList.toggle("show", kind === "fog");
-    var cs = CLOUD[kind], sig = key + Math.round(wspd / 10);
+    var cs = CLOUD[kind].slice(), sig = key + Math.round(wspd / 10), pr = kind === "rain" || kind === "snow";
+    if (pr) { cs[0] = Math.max(2, cs[0] + [-3, 0, 3][lv]); cs[2] = Math.min(.95, cs[2] * [.8, 1, 1.15][lv]); if (lv === 2) cs[1] = kind === "rain" ? "#4d5d72" : "#aab8c9"; else if (lv === 0) cs[1] = kind === "rain" ? "#8fa0b4" : "#e6ecf3"; }
     if (sig !== cloudSig) {
       cloudSig = sig; cloudsEl.innerHTML = "";
       var cnt = day || kind === "storm" || kind === "rain" || kind === "snow" || kind === "cloudy" ? cs[0] : Math.max(0, cs[0] - 3), sw = stage.clientWidth || 600;
@@ -6039,11 +6076,10 @@ psRender("all");
       }
     }
     var type = kind === "rain" || kind === "storm" ? "rain" : kind === "snow" ? "snow" : "none", dens = 0;
-    if (type === "rain") dens = kind === "storm" ? 170 : ({ 51: 50, 53: 60, 55: 90, 56: 60, 57: 80, 61: 80, 80: 80, 63: 120, 81: 120, 65: 180, 82: 180 }[code] || 100);
-    if (type === "snow") dens = { 71: 70, 85: 80, 73: 130, 75: 220, 86: 220, 77: 90 }[code] || 120;
-    dens = Math.round(dens * 2.3);   /* denser rain / snow */
+    if (type === "rain") dens = BDENS.rain[lv];
+    if (type === "snow") dens = BDENS.snow[lv];
     var sl = Math.sin((wdir + 180) * Math.PI / 180) * clamp(wspd / 45, 0, .7);
-    var f = { type: type, dens: dens, stars: !day && clearish, slant: sl, storm: kind === "storm" }, s2 = [type, dens, f.stars, Math.round(sl * 5)].join();
+    var f = { type: type, dens: dens, lv: lv, stars: !day && clearish, slant: sl * (type === "rain" ? BRAIN[lv].sl : 1), storm: kind === "storm", sp: [] }, s2 = [type, dens, lv, f.stars, Math.round(sl * 5)].join();
     fx = f; if (s2 !== fxSig) { fxSig = s2; seed(); }
     clearTimeout(stormT); if (fx.storm && !REDUCE) bolt();
     syncLoop();
@@ -6062,8 +6098,8 @@ psRender("all");
   function seed() {
     seededH = Hh; parts = []; stars = [];
     var n = Math.min(900, Math.round(fx.dens * W * Hh / 1e6));
-    for (var i = 0; i < n; i++) parts.push(fx.type === "rain" ? { x: rnd(-Hh, W + Hh), y: rnd(0, Hh), z: Math.random() < .5 ? 0 : 1, v: rnd(800, 1300), l: rnd(10, 22) }
-      : { x: rnd(0, W), y: rnd(0, Hh), r: rnd(1.2, 3.8), v: rnd(25, 65), ph: rnd(0, 6.3), sw: rnd(.6, 1.6), a: rnd(.55, .95) });
+    for (var i = 0; i < n; i++) parts.push(fx.type === "rain" ? { x: rnd(-Hh, W + Hh), y: rnd(0, Hh), z: Math.random() < .5 ? 0 : 1, v: rnd(BRAIN[fx.lv].v[0], BRAIN[fx.lv].v[1]), l: rnd(BRAIN[fx.lv].l[0], BRAIN[fx.lv].l[1]) }
+      : { x: rnd(0, W), y: rnd(0, Hh), r: rnd(BSNOW[fx.lv].r[0], BSNOW[fx.lv].r[1]), v: rnd(BSNOW[fx.lv].v[0], BSNOW[fx.lv].v[1]), ph: rnd(0, 6.3), sw: rnd(.6, 1.6), a: rnd(BSNOW[fx.lv].a[0], BSNOW[fx.lv].a[1]) });
     if (fx.stars) for (var s = 0; s < 70; s++) stars.push({ x: rnd(0, W), y: rnd(0, Math.min(Hh * .6, 520)), r: rnd(.5, 1.5), ph: rnd(0, 6.3), sp: rnd(.8, 2.4) });
   }
   function frame(ts) {
@@ -6073,7 +6109,7 @@ psRender("all");
     var i, p, sl = fx.slant;
     if (fx.type === "rain") {
       for (var z = 0; z < 2; z++) {
-        cx.beginPath(); cx.strokeStyle = z ? "rgba(215,230,255,.5)" : "rgba(215,230,255,.26)"; cx.lineWidth = z ? 1.3 : .9;
+        cx.beginPath(); var BR = BRAIN[fx.lv]; cx.strokeStyle = "rgba(215,230,255," + (z ? BR.a : BR.a * .52).toFixed(2) + ")"; cx.lineWidth = (z ? 1.3 : .9) * BR.lw;
         for (i = 0; i < parts.length; i++) {
           p = parts[i]; if (p.z !== z) continue;
           var k = z ? 1 : .7; p.y += p.v * k * dt; p.x += p.v * k * dt * sl;
@@ -6082,13 +6118,21 @@ psRender("all");
         }
         cx.stroke();
       }
+      if (BRAIN[fx.lv].sp) {   /* heavy rain: splashes along the bottom edge */
+        if (Math.random() < dt * 90 && fx.sp.length < 30) fx.sp.push({ x: rnd(0, W), age: 0 });
+        cx.strokeStyle = "rgba(225,238,255,.5)"; cx.lineWidth = 1;
+        for (i = fx.sp.length - 1; i >= 0; i--) { var q = fx.sp[i]; q.age += dt * 3.5; if (q.age >= 1) { fx.sp.splice(i, 1); continue; } cx.globalAlpha = 1 - q.age; cx.beginPath(); cx.ellipse(q.x, Hh - 2, 3 + q.age * 9, 1 + q.age * 2.2, 0, 0, 6.283); cx.stroke(); }
+        cx.globalAlpha = 1;
+      }
     } else if (fx.type === "snow") {
+      var BS = BSNOW[fx.lv];
       for (i = 0; i < parts.length; i++) {
-        p = parts[i]; p.y += p.v * dt; p.x += (sl * 70 + Math.sin(p.ph + t * p.sw) * 18) * dt;
+        p = parts[i]; p.y += p.v * dt; p.x += (sl * 70 * BS.dr + Math.sin(p.ph + t * p.sw) * BS.sw) * dt;
         if (p.y > Hh + 6) { p.y = -6; p.x = rnd(0, W); } if (p.x > W + 6) p.x = -6; if (p.x < -6) p.x = W + 6;
         cx.globalAlpha = p.a; cx.fillStyle = "#fff"; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.283); cx.fill();
       }
       cx.globalAlpha = 1;
+      if (BS.haze) { var hg = cx.createLinearGradient(0, Hh * .4, 0, Hh); hg.addColorStop(0, "rgba(255,255,255,0)"); hg.addColorStop(1, "rgba(255,255,255,.28)"); cx.fillStyle = hg; cx.fillRect(0, Hh * .4, W, Hh * .6); }
     }
     if (fx.stars) { cx.fillStyle = "#fff"; for (i = 0; i < stars.length; i++) { var s = stars[i]; cx.globalAlpha = .35 + .65 * Math.abs(Math.sin(t * s.sp + s.ph)); cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 6.283); cx.fill(); } cx.globalAlpha = 1; }
     if (!REDUCE && (fx.type !== "none" || fx.stars)) raf = requestAnimationFrame(frame);
