@@ -5190,7 +5190,7 @@ psRender("all");
   .aic-sug{flex:none;width:42px;height:42px;border:1px solid rgba(2,132,199,.3);border-radius:50%;cursor:pointer;background:#fff;color:var(--cyan,#0284c7);font-size:1.15rem;display:flex;align-items:center;justify-content:center;transition:background .15s,transform .15s}
   .aic-sug:hover{background:#e0f2fe}
   .aic-sug.hide{display:none}
-  .aic-sug.on{background:var(--cyan,#0284c7);color:#fff;transform:rotate(15deg)}
+  .aic-sug.on{background:var(--cyan,#0284c7);color:#fff;transform:none}
   .aic-sugpop{position:absolute;left:0;right:0;bottom:calc(100% + .6rem);max-height:min(52dvh,420px);overflow-y:auto;overscroll-behavior:contain;padding:.7rem;background:#fff;border:1px solid rgba(15,23,42,.12);border-radius:16px;box-shadow:0 12px 32px rgba(15,23,42,.18);display:none;z-index:5}
   .aic-sugpop.open{display:block}
   @media (max-width:560px){.aic-sugpop{max-height:min(78dvh,640px);padding:.8rem}}
@@ -5578,7 +5578,7 @@ psRender("all");
     sendBtn.textContent = v ? "■" : "➤"; sendBtn.setAttribute("aria-label", v ? "ឈប់" : "ផ្ញើ");
   }
 
-  var ERR_TEXT = "⏱️ ការតភ្ជាប់អស់ពេល";   // "Connection timed out" — shown for every failure / no response
+  var ERR_TEXT = "មិនអាចទទួលចម្លើយបានទេ សូមពិនិត្យអ៊ីនធឺណិត រួចសាកម្តងទៀត";   // "Connection timed out" — shown for every failure / no response
   var TIMEOUT_MS = 45000;
 
   function httpErr(res){ var e = new Error("http"); e.status = res.status; e.retry = +res.headers.get("Retry-After") || 0; return e; }
