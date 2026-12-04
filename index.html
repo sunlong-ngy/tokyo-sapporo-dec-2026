@@ -21,7 +21,6 @@
           --pink: #db2777;
           --emerald: #059669;
           --amber: #d97706;
-          --rose: #e11d48;
           --radius-lg: 22px;
           --radius-md: 16px;
           --controls-h: 112px;
@@ -176,10 +175,6 @@
 
       @media (max-width: 640px) {
           .hero h1 .h1-en { display: block; font-size: 0.7em; line-height: 1.4; }
-      }
-
-      @keyframes shimmer {
-          to { background-position: 200% center; }
       }
 
       .hero-sub {
@@ -523,14 +518,38 @@
           position: sticky;
           top: var(--tabbar-h);
           z-index: 80;
-          background: rgba(248, 250, 252, 0.92);
-          backdrop-filter: blur(18px);
-          -webkit-backdrop-filter: blur(18px);
-          border: 1px solid var(--border-glass);
+          clip-path: inset(0);
           border-radius: 0;
-          margin: 0.5rem 0 1.5rem;
+          margin: 0.5rem 0 1rem;
           padding: 0.85rem 1.25rem;
-          box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+      }
+
+      /* Same page-background copy the tab bar strip uses, so the controls bar blends with it instead of showing white.
+         (No backdrop-filter/transform here: they would break the viewport-fixed pseudo-elements.) */
+      .controls-sticky::before,
+      .controls-sticky::after {
+          content: "";
+          position: fixed;
+          z-index: -1;
+          pointer-events: none;
+      }
+
+      .controls-sticky::before {
+          inset: 0;
+          background: radial-gradient(circle at 50% 0%, #e0f2fe 0%, #f8fafc 68%);
+      }
+
+      .controls-sticky::after {
+          width: 500px;
+          height: 500px;
+          top: -140px;
+          left: -100px;
+          border-radius: 50%;
+          background: radial-gradient(circle, #38bdf8, transparent 70%);
+          filter: blur(95px);
+          opacity: 0.24;
+          animation: floatOrb 18s ease-in-out infinite alternate;
+          will-change: transform;
       }
 
       .controls-inner {
@@ -539,20 +558,6 @@
           display: flex;
           flex-direction: column;
           gap: 0.55rem;
-      }
-
-      .scroll-row {
-          display: flex;
-          align-items: center;
-          gap: 0.45rem;
-          overflow-x: auto;
-          -webkit-overflow-scrolling: touch;
-          scrollbar-width: none;
-          padding-bottom: 2px;
-      }
-
-      .scroll-row::-webkit-scrollbar {
-          display: none;
       }
 
       .toolbar-row {
@@ -631,45 +636,6 @@
           border-color: var(--cyan);
       }
 
-      .pill-btn {
-          font-family: inherit;
-          flex: 0 0 auto;
-          border: 1px solid var(--border-glass);
-          background: rgba(255, 255, 255, 0.92);
-          color: #334155;
-          padding: 0.4rem 0.9rem;
-          border-radius: 999px;
-          font-size: 0.82rem;
-          font-weight: 600;
-          cursor: pointer;
-          transition: all 0.25s ease;
-          white-space: nowrap;
-      }
-
-      .pill-btn:hover {
-          border-color: var(--cyan);
-          color: var(--cyan);
-      }
-
-      .pill-btn.active {
-          background: linear-gradient(120deg, #0284c7, #7c3aed);
-          border-color: transparent;
-          color: #ffffff;
-          box-shadow: 0 6px 18px rgba(2, 132, 199, 0.28);
-      }
-
-      .cat-btn {
-          font-size: 0.77rem;
-          padding: 0.3rem 0.78rem;
-      }
-
-      .cat-btn.active {
-          background: #e0f2fe;
-          border-color: var(--cyan);
-          color: #0369a1;
-          box-shadow: none;
-      }
-
       /* Day Section Card — clip scrolling content to the rounded day card without creating a scroll container */
       .day-section {
           background: var(--bg-surface);
@@ -677,7 +643,7 @@
           backdrop-filter: blur(18px);
           -webkit-backdrop-filter: blur(18px);
           border-radius: var(--radius-lg);
-          margin-bottom: 1.75rem;
+          margin-bottom: 0.7rem;
           overflow: clip;
           position: relative;
           isolation: isolate;
@@ -1246,11 +1212,13 @@
               width: 100%;
               max-width: 340px;
           }
+          /* full-bleed on phones: the bar reaches both screen edges (negative margin = the container's 1.15rem side padding);
+             the side padding lives on .toolbar-row so the buttons stay where they were and, if they overflow, scroll edge to edge */
           .controls-sticky {
-              padding: 0.68rem 0.9rem;
+              padding: 0.68rem 0;
               border-radius: 0;
-              margin-left: 0;
-              margin-right: 0;
+              margin-left: -1.15rem;
+              margin-right: -1.15rem;
           }
           .controls-inner {
               gap: 0.45rem;
@@ -1260,7 +1228,7 @@
               overflow-x: auto;
               -webkit-overflow-scrolling: touch;
               scrollbar-width: none;
-              padding-bottom: 2px;
+              padding: 0 calc(1.15rem + 0.9rem) 2px;
           }
           .toolbar-row::-webkit-scrollbar {
               display: none;
@@ -1387,7 +1355,7 @@
       /* ===== TABS / BOTTOM NAV ===== */
       body { padding-top: var(--tabbar-h); }
       .tab-panel { display: none; }
-      .tab-panel.active { display: block; animation: fadeUp .35s ease both; }
+      .tab-panel.active { display: block; animation: fadeUp .35s ease backwards; } /* backwards (not both): no leftover transform, so position:fixed children stay anchored to the viewport */
       /* Home + detail pages: fade only (no slide), so opening/closing a detail doesn't look like scrolling */
       #tab-home.active, #tab-checklist.active, #tab-emergency.active, #tab-vault.active { animation: fadeOnly .25s ease both; }
       @keyframes fadeOnly { from { opacity: 0; } to { opacity: 1; } }
@@ -1496,9 +1464,7 @@
 .mp-item .t{display:block;font-size:.72rem;color:var(--text-muted)}
 .mp-item .x{display:block;font-size:.9rem;font-weight:600;line-height:1.4}
 .mp-item .d{flex:none;margin-left:auto;font-size:.74rem;font-weight:700;color:var(--cyan);white-space:nowrap}
-.mp-note{margin-top:.7rem;text-align:center;font-size:.76rem;color:var(--text-muted)}
 .mp-pop a{color:#0284c7;font-weight:700}
-.mp-km{transform:translate(-50%,-50%);white-space:nowrap;padding:1px 7px;border-radius:999px;background:#fff;border:1.5px solid currentColor;font:700 11px/16px 'Space Grotesk',sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.25);pointer-events:none}
 .mp-klgrp{border-radius:22px;overflow:hidden;border:1.5px solid rgba(255,87,34,.45);background:linear-gradient(170deg,rgba(255,87,34,.12),rgba(255,171,64,.07) 60%,rgba(255,255,255,.35));box-shadow:0 10px 26px rgba(255,87,34,.16)}
 .mp-klhead{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;padding:.65rem .85rem;background:linear-gradient(90deg,#ff5722,#ff9800);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.2)}
 .mp-klhead b{font-size:.92rem;line-height:1.4}
@@ -1531,7 +1497,6 @@
 .rt-body>.rt-n{margin-top:.25rem}
 .rt-links{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem}
 .rt-links a{display:inline-flex;align-items:center;gap:.3rem;padding:.3rem .7rem;border-radius:999px;background:#fff;border:1px solid rgba(2,132,199,.35);color:#0369a1;font-weight:700;font-size:.76rem;text-decoration:none}
-.rt-note{margin-top:.2rem;text-align:center;font-size:.74rem;color:var(--text-muted);line-height:1.55}
 
 /* ===== LIVE WEATHER TAB ===== */
 #tab-weather .app-title{margin-bottom:0}
@@ -1676,10 +1641,6 @@
       .em-lab { font-size: .78rem; color: var(--text-muted); line-height: 1.6; }
       .em-val { font-size: .95rem; line-height: 1.6; overflow-wrap: anywhere; }
       .em-act { flex: none; text-decoration: none; border: 1px solid var(--border-glass); background: #fff; border-radius: 12px; padding: .5rem .8rem; font-weight: 600; font-size: .85rem; color: var(--cyan); white-space: nowrap; }
-      .em-fld { padding: .45rem 0; }
-      .em-fld .em-lab { margin-bottom: .25rem; }
-      .em-fld .em-line { display: flex; gap: .5rem; align-items: center; }
-      .em-note { font-size: .78rem; color: var(--text-muted); line-height: 1.7; margin-top: .4rem; }
       /* ===== CHECKLIST ===== */
       .ck-entry { display: flex; align-items: center; gap: .8rem; width: 100%; text-align: left; font-family: inherit; cursor: pointer; background: linear-gradient(135deg, rgba(5,150,105,.14), rgba(132,204,22,.13)); border: 1px solid rgba(5,150,105,.34); border-radius: var(--radius-lg); padding: 1.25rem 1.2rem; box-shadow: 0 10px 28px rgba(5,150,105,.10); margin: 0; color: var(--text-main); -webkit-tap-highlight-color: transparent; }
       .ck-entry .ck-ico { font-size: 1.7rem; flex: none; }
@@ -1762,8 +1723,6 @@
       #trInput { width: 100%; min-height: 96px; resize: vertical; border: 1px solid var(--border-glass); border-radius: 14px; padding: .8rem; font-family: inherit; font-size: 1.05rem; background: #fff; color: var(--text-main); outline: none; }
       #trInput:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(2,132,199,.15); }
       .tr-actions { display: flex; align-items: center; gap: .6rem; margin-top: .7rem; }
-      .mic-btn { width: 56px; height: 56px; border-radius: 50%; border: 0; cursor: pointer; font-size: 1.5rem; color: #fff; background: linear-gradient(135deg, var(--cyan), var(--violet)); box-shadow: 0 8px 20px rgba(2,132,199,.35); flex-shrink: 0; }
-      .mic-btn.rec { background: linear-gradient(135deg, var(--rose), var(--pink)); animation: pulse 1.1s infinite; }
       .tr-actions .primary { flex: 1; padding: .85rem; font-size: 1rem; }
       .tr-out { background: linear-gradient(135deg, rgba(2,132,199,.08), rgba(124,58,237,.08)); border: 1px solid rgba(2,132,199,.25); border-radius: 16px; padding: 1rem; margin-top: 1rem; display: none; }
       .tr-out.show { display: block; }
@@ -1791,7 +1750,6 @@
       .place-thumb-wrap img.ph { object-fit: cover; }
 
       /* Flighty-style gate badges (light) */
-      .gt-row { display: flex; justify-content: flex-end; margin: .5rem 0 .1rem; }
       .gt-grp { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 4px; }
       .gt-badge { display: inline-flex; align-items: center; gap: 3px; padding: .1rem .5rem; border-radius: 9px; background: #f9c823; color: #111; font-weight: 800; font-size: 1.1rem; line-height: 1.25; letter-spacing: 0; }
       .gt-term { font-size: .78rem; color: #8a8f98; }
@@ -1805,8 +1763,6 @@
       .fl-ap b { color: #111; }
       .fl-ap span { color: #6b7280; }
       .fl-ic { width: 18px; height: 18px; border-radius: 50%; background: #111; display: inline-flex; align-items: center; justify-content: center; flex: none; }
-      .fl-dot { width: 11px; height: 11px; border-radius: 50%; background: #111; display: inline-block; }
-      .fl-dot.hollow { background: #fff; border: 2.5px solid #111; box-sizing: border-box; }
       .fl-row { display: flex; align-items: flex-end; justify-content: space-between; gap: .8rem; margin: .15rem 0 0 1.1rem; }
       .fl-time { font-size: 2rem; font-weight: 700; line-height: 1.15; letter-spacing: .5px; }
       .fl-time.ok, .fl-stat .ok { color: #16a34a; }
@@ -1854,8 +1810,6 @@
       .of-drive { position: absolute; inset: 0; display: flex; flex-direction: column; background: #fff; }
       .of-drive iframe { flex: 1; width: 100%; border: 0; }
       .of-drive a { display: block; text-align: center; padding: .5rem; font-size: .82rem; font-weight: 600; color: var(--cyan); text-decoration: none; border-top: 1px solid var(--border-glass); }
-      .of-nowebgl { padding: 2rem 1rem; text-align: center; color: var(--text-muted); }
-      .of-tools { display: flex; gap: .4rem; flex-wrap: wrap; margin: .7rem 0; }
       .of-manual { display: grid; grid-template-columns: 1fr; gap: .8rem; }
       .of-manual.two { grid-template-columns: 1fr 1fr; }
       .of-manual h4 { font-size: 1.05rem; margin-bottom: .35rem; }
@@ -1873,31 +1827,6 @@
         .of-manual.two { grid-template-columns: 1fr; }
       }
 
-      /* ===== LIVE TALK ===== */
-      .live-open { width: 100%; padding: .9rem; font-size: 1rem; margin-bottom: 1rem; }
-      .live-overlay { position: fixed; inset: 0; z-index: 800; background: var(--bg-deep); display: none; flex-direction: column; }
-      .live-overlay.open { display: flex; }
-      .live-head { display: flex; align-items: center; gap: .6rem; padding: .7rem .9rem; border-bottom: 1px solid var(--border-glass); background: rgba(255,255,255,.9); }
-      .live-head .live-title { flex: 1; font-weight: 700; font-size: 1.05rem; }
-      .live-head select { padding: .4rem .5rem; border-radius: 10px; border: 1px solid var(--border-glass); font-family: inherit; background: #fff; }
-      .live-chat { flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: .7rem; }
-      .bub { max-width: 86%; padding: .65rem .85rem; border-radius: 18px; position: relative; box-shadow: 0 4px 14px rgba(15,23,42,.07); }
-      .bub.me { align-self: flex-end; background: linear-gradient(135deg, #e0f2fe, #ede9fe); border-bottom-right-radius: 5px; }
-      .bub.them { align-self: flex-start; background: #fff; border: 1px solid var(--border-glass); border-bottom-left-radius: 5px; }
-      .bub.ghost { opacity: .6; font-style: italic; }
-      .bub .b-lang { font-size: .68rem; color: var(--text-muted); }
-      .bub .b-src { font-size: .85rem; color: var(--text-muted); }
-      .bub .b-out { font-size: 1.3rem; font-weight: 600; line-height: 1.45; word-break: break-word; }
-      .bub .b-play { position: absolute; right: 8px; bottom: 6px; border: 0; background: rgba(255,255,255,.8); border-radius: 50%; width: 30px; height: 30px; cursor: pointer; }
-      .bub .b-out { padding-right: 28px; }
-      .live-empty { margin: auto; text-align: center; color: var(--text-muted); font-size: .92rem; max-width: 300px; }
-      .live-status { text-align: center; font-size: .85rem; padding: .35rem; color: var(--text-muted); min-height: 1.9em; }
-      .live-controls { padding: .6rem .9rem calc(.8rem + env(safe-area-inset-bottom,0px)); border-top: 1px solid var(--border-glass); background: rgba(255,255,255,.92); display: flex; flex-direction: column; gap: .6rem; }
-      .live-modes { display: flex; gap: .4rem; justify-content: center; }
-      .live-modes .btn.on { background: var(--cyan); color: #fff; border-color: var(--cyan); }
-      .live-toggle { border: 0; border-radius: 999px; padding: 1rem; font-size: 1.1rem; font-weight: 700; font-family: inherit; color: #fff; cursor: pointer; background: linear-gradient(135deg, var(--emerald), var(--cyan)); box-shadow: 0 10px 24px rgba(2,132,199,.3); }
-      .live-toggle.on { background: linear-gradient(135deg, var(--rose), var(--pink)); animation: pulse 1.6s infinite; }
-      .live-opt { font-size: .82rem; color: var(--text-muted); display: flex; align-items: center; gap: .4rem; justify-content: center; }
       /* ===== ឃ្លាំងឯកសារ (Vault) ===== */
       .vt-entry { padding: .85rem 1rem !important; }
       .vt-entry .ck-ico { width: 2.6rem; height: 2.6rem; border-radius: 14px; background: linear-gradient(135deg, #0f766e, #0284c7); display: flex; align-items: center; justify-content: center; font-size: 1.35rem !important; }
@@ -1913,14 +1842,10 @@
       .vt-tile.empty .vi { background: #cbd5e1 !important; }
       .vt-tile.empty b { color: #64748b; }
       .vt-tile.empty .vc { background: #e2e8f0; color: #64748b; }
-      .vt-empty { padding: .7rem 0 .2rem; color: var(--text-muted); font-size: .88rem; border-top: 1px dashed var(--border-glass); }
-      .em-h + .vt-empty { border-top: 0; }
-      .vt-row .em-val { font-size: 1.02rem; }
       #qrOv { position: fixed; inset: 0; height: 100vh; height: 100dvh; width: 100%; z-index: 2147483001; margin: 0; transform: none; background: rgba(15,23,42,.72); display: none; justify-content: center; color: #0f172a; }
       #qrOv.open { display: flex; }
       .qr-box { width: 100%; max-width: 560px; height: 100%; background: #fff; display: flex; flex-direction: column; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); box-shadow: 0 0 40px rgba(0,0,0,.35); }
       .qr-top { display: flex; align-items: center; gap: .7rem; padding: .6rem .8rem; border-bottom: 1px solid #e2e8f0; background: #fff; }
-      .qr-back { flex: none; display: inline-flex; align-items: center; gap: .3rem; padding: .6rem .95rem; border-radius: 999px; border: 0; background: #0f172a; color: #fff; font: inherit; font-weight: 700; font-size: .95rem; cursor: pointer; -webkit-tap-highlight-color: transparent; }
       .qr-x { flex: none; width: 2.7rem; height: 2.7rem; border-radius: 50%; border: 0; background: #e2e8f0; color: #0f172a; font-size: 1.25rem; font-weight: 700; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent; }
       .qr-x:active { background: #cbd5e1; }
       .qr-ttl { flex: 1; min-width: 0; text-align: left; padding-left: .2rem; }
@@ -1939,7 +1864,6 @@
       .qr-pgno { align-self: flex-start; margin: 0 0 .35rem .2rem; font-size: .76rem; font-weight: 800; color: #475569; background: #e2e8f0; padding: .2rem .65rem; border-radius: 999px; }
       .qr-ld, .qr-er { padding: 1.2rem; text-align: center; font-weight: 600; color: #475569; }
       .qr-er a { display: inline-block; margin-top: .5rem; padding: .6rem 1.1rem; border-radius: 999px; background: #0284c7; color: #fff; text-decoration: none; font-weight: 700; }
-      .qr-hint { text-align: center; font-size: .74rem; color: #94a3b8; padding: .1rem 0 .4rem; }
       .qr-ttl .qr-ct { overflow-wrap: anywhere; }
       .qr-box { position: relative; }
       .qr-stage.zoomed { display: block; }
@@ -1985,6 +1909,7 @@
          which makes mobile browsers throw this tab away when another site opens */
       @media (max-width: 768px), (pointer: coarse) {
           .orb { animation: none; will-change: auto; filter: blur(60px); }
+          .controls-sticky::after { animation: none; will-change: auto; filter: blur(60px); }
       }
       html.page-hidden *, html.page-hidden *::before, html.page-hidden *::after { animation-play-state: paused !important; }
   
@@ -3413,7 +3338,7 @@
     // =====================================================
     const GT_TZ = { KTI: 7, PEK: 8, HND: 9, CTS: 9 };
     const GT_CODE = { "Air China": "CA", "Hokkaido Int'l Airlines": "HD" };
-    const GT_RES = {}, GT_DIR = {};   // "day-idx" -> { t, g }
+    const GT_RES = {};   // "day-idx" -> { t, g }
     // Scheduled terminals (as shown in the Flighty app) — used until live board data is available
     const GT_DEF = {
       "CA746": { dep: "Main", arr: "T3" }, "CA745": { dep: "T3", arr: "Main" },
@@ -3434,11 +3359,9 @@
         depAt: gtEpoch(d.day, ev.time, m[3]), arrAt: j >= 0 ? gtEpoch(d.day, d.events[j].time, m[4]) : null,
         depTime: ev.time, depTz: ev.tz || "", arrTime: j >= 0 ? d.events[j].time : "", arrTz: j >= 0 ? (d.events[j].tz || ev.tz || "") : "", shortDate: d.shortDate, airline: m[1] };
       GT_FLIGHTS.push(f);
-      GT_RES[`${d.day}-${i}`] = { t: gtDef(f.code, f.num, "dep"), g: "-", s: "" }; GT_DIR[`${d.day}-${i}`] = "dep";
-      if (j >= 0) { GT_RES[`${d.day}-${j}`] = { t: gtDef(f.code, f.num, "arr"), g: "-", s: "" }; GT_DIR[`${d.day}-${j}`] = "arr"; }
+      GT_RES[`${d.day}-${i}`] = { t: gtDef(f.code, f.num, "dep"), g: "-", s: "" };
+      if (j >= 0) { GT_RES[`${d.day}-${j}`] = { t: gtDef(f.code, f.num, "arr"), g: "-", s: "" }; }
     }));
-    const gtVal = v => (!v || /^[-–—]+$/.test(v)) ? "-" : v;
-    const gtTerm = v => { v = gtVal(v); return /^\d+$/.test(v) ? "T" + v : v; };
     const ARW = d => `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">${d === "arr" ? '<path d="M7 7l10 10M17 8v9H8"/>' : '<path d="M7 17 17 7M8 7h9v9"/>'}</svg>`;
     const BAG = '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="4.5" y="7.5" width="15" height="11.5" rx="2.2"/><path d="M9.2 7.5V5.6c0-.6.5-1.1 1.1-1.1h3.4c.6 0 1.1.5 1.1 1.1v1.9" fill="none" stroke-linecap="round"/><path d="M8.5 20.5v.2M15.5 20.5v.2" stroke-linecap="round"/></svg>';
     const gtInner = (r, dir) => {
@@ -3447,7 +3370,6 @@
       if (dir !== "arr" || !r.b) return gate;  // baggage badge only when a belt number exists
       return `<span class="gt-pair"><span class="gt-grp"><span class="gt-badge" title="Baggage claim">${BAG}<b>${r.b}</b></span><span class="gt-term">&nbsp;</span></span>${gate}</span>`;
     };
-    const gtSlot = (day, idx) => { const k = `${day}-${idx}`, r = GT_RES[k]; return r ? `<div class="gt-row" data-gt="${k}">${gtInner(r, GT_DIR[k])}</div>` : ""; };
     let gtUpdated = null;
     const GT_AP = { KTI: "Techo Intl.", PEK: "Beijing Capital Intl.", HND: "Tokyo Haneda", CTS: "New Chitose" };
     const gt24 = t => { const m = /(\d+):(\d+)\s*(AM|PM)/i.exec(t || ""); if (!m) return t || "--:--"; return String((+m[1] % 12) + (m[3].toUpperCase() === "PM" ? 12 : 0)).padStart(2, "0") + ":" + m[2]; };
@@ -3471,7 +3393,6 @@
         <div class="fl-row"><div><div class="fl-time ${gtTone(st)}">${shown}${moved ? `<s>${gt24(time)}</s>` : ""}</div><div class="fl-stat"><span class="${gtTone(st)}">${st}</span>${rel ? " • " + rel : (tz ? " • " + tz : "")}</div></div>${gtInner(r, dir)}</div></div>`;
     }
     function gtPaint() {
-      document.querySelectorAll("[data-gt]").forEach(el => { const r = GT_RES[el.dataset.gt]; if (r) el.innerHTML = gtInner(r, GT_DIR[el.dataset.gt]); });
       const home = document.getElementById("gtHome"); if (!home) return;
       const R = (day, i) => GT_RES[`${day}-${i}`] || { t: "-", g: "-", s: "" };
       let prev = null;
@@ -4026,7 +3947,7 @@
       if (push !== false) { try { history.replaceState(null, "", "#" + name); } catch (e) {} }
       curTab = name; document.body.classList.toggle("is-home", name === "home");
       jumpTo(isDetail(prevTab) && name === "home" ? homeY : 0);                 // back from detail -> same spot on Home
-      if (name === "itinerary") { syncControlsHeight(); observeSections(); }
+      if (name === "itinerary") { syncControlsHeight(); observeSections(); syncBarOrb(); requestAnimationFrame(syncBarOrb); }
       if (name === "map" && window.mapActivate) window.mapActivate();
       if (name === "outfit") outfitActivate(); else outfitPause();
     }
@@ -4039,6 +3960,15 @@
         sync(); requestAnimationFrame(sync);
       } catch (e) {}
     })();
+    /* same for the controls bar's copy (a ::after on #controlsBar); call again whenever the itinerary tab opens */
+    function syncBarOrb() {
+      try {
+        const a = document.querySelector(".aurora-bg .orb-1"), bar = document.getElementById("controlsBar");
+        if (!a || !bar || !a.getAnimations || !bar.getAnimations) return;
+        const x = a.getAnimations()[0]; if (!x || x.startTime == null) return;
+        bar.getAnimations({ subtree: true }).forEach(an => { if (an.animationName === "floatOrb") an.startTime = x.startTime; });
+      } catch (e) {}
+    }
     const tabbarEl = document.getElementById("tabbar");
     function syncTabbarHeight() { document.documentElement.style.setProperty("--tabbar-h", Math.ceil(tabbarEl.getBoundingClientRect().height) + "px"); }
     window.addEventListener("resize", syncTabbarHeight); window.addEventListener("load", syncTabbarHeight); syncTabbarHeight();
@@ -4512,14 +4442,14 @@
     //  TRANSLATE  (EN / KM / JA) : typing + voice + history + replay
     // =====================================================
     const LANGS = {
-      en: { name: "English", speech: "en-US", alt: "en", tts: "en" },
-      km: { name: "ខ្មែរ", speech: "km-KH", alt: "km", tts: "km" },
-      ja: { name: "日本語", speech: "ja-JP", alt: "ja", tts: "ja" }
+      en: { name: "English", speech: "en-US", tts: "en" },
+      km: { name: "ខ្មែរ", speech: "km-KH", tts: "km" },
+      ja: { name: "日本語", speech: "ja-JP", tts: "ja" }
     };
     const trFrom = document.getElementById("trFrom"), trTo = document.getElementById("trTo");
     const trInput = document.getElementById("trInput"), trOut = document.getElementById("trOut");
     const trOutText = document.getElementById("trOutText"), trStatus = document.getElementById("trStatus");
-    const trMic = document.getElementById("trMic"), trGo = document.getElementById("trGo");
+    const trGo = document.getElementById("trGo");
     let lastOut = { text: "", lang: "ja" };
     let history_ = [];
     try { history_ = JSON.parse(localStorage.getItem("trHistoryV1") || "[]"); } catch (e) {}
@@ -4685,61 +4615,6 @@
       try { navigator.clipboard.writeText(lastOut.text); toast("បាន Copy ✓"); } catch (e) { toast("Copy មិនបាន"); }
     });
 
-    // ---- Voice input ----
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    // Ask for the microphone explicitly first (this is what shows the browser's permission prompt),
-    // then release it so the speech recogniser can use it.
-    async function ensureMic() {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return { ok: false, reason: "nomedia" };
-      try { const st = await navigator.mediaDevices.getUserMedia({ audio: true }); st.getTracks().forEach(t => t.stop()); return { ok: true }; }
-      catch (e) { return { ok: false, reason: (e && e.name) || "error" }; }
-    }
-    function envHint() {
-      if (location.protocol === "file:") return "ឯកសារនេះត្រូវបានបើកដោយផ្ទាល់ (file://) ដូច្នេះ Chrome មិនអនុញ្ញាតការស្តាប់សំឡេងទេ — សូមដាក់លើ https:// (GitHub Pages / Netlify) ឬបើកតាម localhost";
-      if (!window.isSecureContext) return "ត្រូវការ https:// ដើម្បីប្រើមីក្រូហ្វូន — សូមបើកគេហទំព័រតាម https://";
-      if (/FBAN|FBAV|Instagram|Line\/|Telegram|MicroMessenger|; wv\)/i.test(navigator.userAgent)) return "កម្មវិធីរុករកក្នុងកម្មវិធី (in-app) មិនគាំទ្រការស្តាប់សំឡេងទេ — សូមបើកតំណក្នុង Chrome / Safari ផ្ទាល់";
-      return "";
-    }
-    function micHelp(reason) {
-      const e = envHint(); if (e) return e;
-      if (reason === "NotFoundError") return "រកមិនឃើញមីក្រូហ្វូនលើឧបករណ៍នេះទេ";
-      if (reason === "nomedia") return "ត្រូវការ https:// ដើម្បីប្រើមីក្រូហ្វូន";
-      if (reason === "NotAllowedError" || reason === "SecurityError") return "មីក្រូហ្វូនត្រូវបានបិទសម្រាប់គេហទំព័រនេះ — ចុចរូបសោ 🔒 ក្បែរអាសយដ្ឋាន ជ្រើស Microphone = Allow រួចផ្ទុកទំព័រឡើងវិញ";
-      return "មិនអាចចូលប្រើមីក្រូហ្វូនបាន (" + reason + ")";
-    }
-    function srHelp(err) {
-      const e = envHint(); if (e && (err === "not-allowed" || err === "service-not-allowed")) return e;
-      if (err === "not-allowed") return "សូមអនុញ្ញាតមីក្រូហ្វូន — ចុចរូបសោ 🔒 ក្បែរអាសយដ្ឋាន ជ្រើស Microphone = Allow";
-      if (err === "service-not-allowed") return "សេវាស្តាប់សំឡេងរបស់ឧបករណ៍ត្រូវបានបិទ — សូមប្រើ Chrome (បើក Google app / Voice typing) ឬ iPhone៖ បើក Dictation ក្នុង Settings › General › Keyboard";
-      if (err === "language-not-supported") return "ឧបករណ៍នេះមិនគាំទ្រការស្តាប់ភាសានេះទេ";
-      if (err === "network") return "បណ្តាញមានបញ្ហា សូមពិនិត្យអ៊ីនធឺណិត";
-      if (err === "no-speech") return "មិនឮសំឡេង សូមព្យាយាមម្តងទៀត";
-      return "ស្តាប់មិនបាន (" + err + ")";
-    }
-    let rec = null, recording = false;
-    function startTrRec(codes) {
-      rec = new SR();
-      rec.lang = codes[0]; rec.interimResults = true; rec.continuous = false;
-      let finalText = "", failed = null;
-      const canRetry = () => codes.length > 1 && (failed === "service-not-allowed" || failed === "language-not-supported");
-      rec.onstart = () => { recording = true; trMic.classList.add("rec"); trStatus.textContent = "🎙️ កំពុងស្តាប់ (" + LANGS[trFrom.value].name + ")..."; };
-      rec.onresult = ev => {
-        let interim = "";
-        for (let i = ev.resultIndex; i < ev.results.length; i++) {
-          if (ev.results[i].isFinal) finalText += ev.results[i][0].transcript; else interim += ev.results[i][0].transcript;
-        }
-        trInput.value = finalText + interim;
-      };
-      rec.onerror = ev => { failed = ev.error; if (!canRetry()) trStatus.textContent = "⚠️ " + srHelp(ev.error); };
-      rec.onend = () => {
-        recording = false; trMic.classList.remove("rec");
-        if (canRetry()) { startTrRec(codes.slice(1)); return; }   // try the short language code (km / ja / en)
-        if (trInput.value.trim() && !failed) doTranslate(true); else if (!trStatus.textContent.startsWith("⚠️")) trStatus.textContent = "";
-      };
-      try { rec.start(); } catch (e) { trStatus.textContent = "⚠️ " + srHelp("service-not-allowed"); }
-    }
-    
-
     // ---- History ----
     function renderHistory() {
       const el = document.getElementById("histList");
@@ -4857,7 +4732,7 @@
       9: { w: "តូក្យូ (Haneda) → ហោះត្រឡប់ភ្នំពេញ", tip: "ជើងហោះយូរ — ស្រទាប់ងាយដោះ ស្បែកជើងស្រួលដើរក្នុងព្រលាន (ប្តូរជើងប៉េកាំង ១ ម៉ោង ១០ នាទី)។", pair: "ពណ៌ក្រែម/ស អព្យាក្រឹត្យ ទាំងពីរ ងាយដើរក្នុងព្រលាន។" }
     };
 
-    const ofState = { who: "both", day: 1 }, ofInitRef = { done: false };
+    const ofState = { who: "both", day: 1 };
     let ofInit = false;
     const ofEl = id => document.getElementById(id);
     function ofChipsInit() {
@@ -5269,7 +5144,6 @@ psRender("all");
   .aic-sugpop.open{display:block}
   @media (max-width:560px){.aic-sugpop{max-height:min(78dvh,640px);padding:.8rem}}
   .aic-sugpop .aic-sughead{font-size:.78rem;color:var(--text-muted,#475569);margin:0 0 .5rem .15rem}
-  .aic-note{font-size:.7rem;color:var(--text-muted,#475569);text-align:center;margin-top:.4rem}
   @media (max-width:560px){
     .aic-panel{right:0;left:0;bottom:0;width:100%;height:84dvh;border-radius:22px 22px 0 0;overscroll-behavior:none}
     .aic-fab.open{display:none}
@@ -5347,9 +5221,6 @@ psRender("all");
   }
   var GEM_MODELS = [GEM_MODEL];
   var STORE = "aiChatV1";
-  var VOICE_STORE = "aiChatVoice";
-  var voiceOn = true;
-  try { voiceOn = localStorage.getItem(VOICE_STORE) !== "0"; } catch(e){}
 
   var fab = document.getElementById("aicFab"), panel = document.getElementById("aicPanel");
   var bodyEl = document.getElementById("aicBody"), input = document.getElementById("aicInput");
@@ -5660,27 +5531,6 @@ psRender("all");
   var TIMEOUT_MS = 45000;
 
   function httpErr(res){ var e = new Error("http"); e.status = res.status; e.retry = +res.headers.get("Retry-After") || 0; return e; }
-
-  // ---- Voice playback (model returns raw 16-bit PCM, 24 kHz, little-endian) ----
-  var audioCtx = null, playAt = 0, playing = [];
-  function audioReady(){
-    if (!voiceOn) return null;
-    try {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 24000 });
-      if (audioCtx.state === "suspended") audioCtx.resume();
-    } catch(e){ audioCtx = null; }
-    return audioCtx;
-  }
-  function playPcm(b64){
-    var ctx = audioReady(); if (!ctx) return;
-    var bin = atob(b64), n = bin.length >> 1, f = new Float32Array(n);
-    for (var i = 0; i < n; i++){ var v = bin.charCodeAt(2*i) | (bin.charCodeAt(2*i+1) << 8); if (v & 0x8000) v -= 0x10000; f[i] = v / 32768; }
-    var buf = ctx.createBuffer(1, n, 24000); buf.getChannelData(0).set(f);
-    var src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination);
-    playAt = Math.max(playAt, ctx.currentTime + 0.05); src.start(playAt); playAt += buf.duration;
-    playing.push(src); src.onended = function(){ var k = playing.indexOf(src); if (k >= 0) playing.splice(k, 1); };
-  }
-  function stopAudio(){ playing.forEach(function(s){ try { s.stop(); } catch(e){} }); playing = []; playAt = 0; }
 
   // One Gemini generateContent request: send history, return the reply text.
   async function streamChat(model, msgs, signal, onText){
@@ -6270,7 +6120,7 @@ psRender("all");
   function sunP(t) { var h = +t.slice(11, 13); return [(h % 12 || 12) + ":" + t.slice(14, 16), h < 5 ? "យប់" : h < 12 ? "ព្រឹក" : h < 17 ? "រសៀល" : h < 19 ? "ល្ងាច" : "យប់"]; }
   function sunBig(t) { var p = sunP(t); return p[0] + " <small style='font-size:.5em'>" + p[1] + "</small>"; }
   function tiles(d, x) {
-    var c = d.current, D = d.daily, ti = x.ti, vis = d.hourly.visibility[x.ni], uv = D.uv_index_max[ti] || 0, pr = D.precipitation_sum[ti] || 0, sn = D.snowfall_sum[ti] || 0;
+    var c = d.current, D = d.daily, ti = x.ti, vis = d.hourly.visibility[x.ni], uv = D.uv_index_max[ti] || 0;
     var dirs = ["ជើង", "ឈ្មោលជើង", "កើត", "ឈ្មោលត្បូង", "ត្បូង", "លិចត្បូង", "លិច", "លិចជើង"], di = dirs[Math.round(c.wind_direction_10m / 45) % 8];
     var T = function (l, b, s) { return '<div class="wx-card"><div class="l">' + l + '</div><div class="b">' + b + '</div><div class="s">' + s + '</div></div>'; };
     return '<div class="wx-tiles">' +
