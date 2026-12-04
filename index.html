@@ -1514,11 +1514,15 @@
 .lv-load{z-index:0;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:.85rem}
 .lv-ctl{display:none}
 .lv-card.lv-full{position:fixed;inset:0;z-index:100000;width:100%;height:100%;aspect-ratio:auto;border-radius:0;cursor:default;background:#000}
-.lv-card.lv-full iframe{pointer-events:auto}
+.lv-card.lv-full iframe{pointer-events:none} /* no taps on the player => YouTube's pause / "More videos" overlay can't appear */
 .lv-card.lv-full .lv-hit,.lv-card.lv-full .lv-fs,.lv-card.lv-full .lv-title{display:none}
 .lv-card.lv-full .lv-ctl{display:flex}
-.lv-ctl{position:absolute;z-index:5;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;gap:8px}
-.lv-ctl span{min-width:42px;height:42px;padding:0 12px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font-size:1.1rem;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.lv-card.lv-full .lv-badge{top:calc(env(safe-area-inset-top,0px) + 10px);left:calc(env(safe-area-inset-left,0px) + 12px);height:40px;padding:0 14px;font-size:.78rem;box-sizing:border-box;align-items:center}
+.lv-ctl{position:absolute;z-index:5;top:calc(env(safe-area-inset-top,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 12px);gap:10px;align-items:center}
+.lv-ctl button,.lv-ctl a{all:unset;box-sizing:border-box;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;background:rgba(20,22,28,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 4px 14px rgba(0,0,0,.35);transition:transform .15s ease,background .15s ease;-webkit-tap-highlight-color:transparent}
+.lv-ctl button:active,.lv-ctl a:active{transform:scale(.9);background:rgba(60,64,76,.7)}
+.lv-ctl button:focus-visible,.lv-ctl a:focus-visible{outline:2px solid #7dd3fc;outline-offset:2px}
+.lv-ctl svg{width:20px;height:20px;display:block}
 body.lv-lock{overflow:hidden}
 #lvModal_unused{position:fixed;inset:0;z-index:100000;background:#000;display:none;flex-direction:column}
 #lvModal.on{display:flex}
@@ -6715,7 +6719,14 @@ psRender("all");
   ];
   var grid = document.getElementById("lvGrid");
   if (!grid) return;
-  var full = null;
+  var full = null, tmrs = [], ytAt = 0;
+  var SV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  var ICON = {
+    on: SV + '<path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+    off: SV + '<path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="m16 9 5 6m0-6-5 6"/></svg>',
+    yt: SV + '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+    x: SV + '<path d="M6 6l12 12M18 6 6 18"/></svg>'
+  };
   var src = function (id) {
     return "https://www.youtube.com/embed/" + id + "?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1&controls=0&disablekb=1&enablejsapi=1" +
       (/^https?:/.test(location.protocol) ? "&origin=" + encodeURIComponent(location.origin) : "");
@@ -6729,27 +6740,39 @@ psRender("all");
     b.className = "lv-card"; b.setAttribute("role", "button"); b.tabIndex = 0; b.setAttribute("aria-label", v.title + " - fullscreen"); b.dataset.i = i;
     b.innerHTML = '<div class="lv-load">កំពុងផ្ទុក…</div><span class="lv-hit"></span>' +
       '<span class="lv-badge"><i></i>LIVE</span><span class="lv-title">' + v.title + '</span><span class="lv-fs">⛶</span>' +
-      '<div class="lv-ctl"><span data-a="snd" title="Sound">🔊</span><span data-a="yt" title="YouTube">▶ YouTube</span><span data-a="x" title="Close">✕</span></div>';
+      '<div class="lv-ctl">' +
+      '<button type="button" data-a="snd" aria-label="Sound">' + ICON.on + '</button>' +
+      '<a data-a="yt" href="https://www.youtube.com/watch?v=' + v.id + '" target="_blank" rel="noopener noreferrer" aria-label="Open on YouTube">' + ICON.yt + '</a>' +
+      '<button type="button" data-a="x" aria-label="Close">' + ICON.x + '</button></div>';
     grid.appendChild(b);
   });
-  function setThumbs(on) {
-    grid.querySelectorAll(".lv-card").forEach(function (c) {
-      var f = c.querySelector("iframe");
-      if (on && !f) {
-        f = document.createElement("iframe");
-        f.src = src(VIDEOS[c.dataset.i].id);
-        f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
-        f.referrerPolicy = "strict-origin-when-cross-origin";
-        f.setAttribute("loading", "lazy"); f.title = VIDEOS[c.dataset.i].title;
-        f.addEventListener("load", function () { var l = c.querySelector(".lv-load"); if (l) l.style.display = "none"; });
-        c.insertBefore(f, c.firstChild);
-      } else if (!on && f) { f.remove(); var l2 = c.querySelector(".lv-load"); if (l2) l2.style.display = ""; }
+  function addFrame(c) {
+    if (c.querySelector("iframe")) return;
+    var f = document.createElement("iframe");
+    f.src = src(VIDEOS[c.dataset.i].id);
+    f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    f.referrerPolicy = "strict-origin-when-cross-origin";
+    f.setAttribute("loading", "lazy"); f.title = VIDEOS[c.dataset.i].title;
+    f.addEventListener("load", function () { var l = c.querySelector(".lv-load"); if (l) l.style.display = "none"; });
+    c.insertBefore(f, c.firstChild);
+  }
+  function dropFrame(c) {
+    var f = c.querySelector("iframe"); if (f) f.remove();
+    var l = c.querySelector(".lv-load"); if (l) l.style.display = "";
+  }
+  /* base = undefined: load now; a number: wait that many ms, then load the videos one by one so the tab slide animation stays smooth */
+  function setThumbs(on, base) {
+    tmrs.forEach(clearTimeout); tmrs = [];
+    grid.querySelectorAll(".lv-card").forEach(function (c, k) {
+      if (!on) dropFrame(c);
+      else if (base == null) addFrame(c);
+      else tmrs.push(setTimeout(function () { addFrame(c); }, base + k * 250));
     });
   }
   /* the SAME iframe is enlarged (never reloaded or moved), so the stream keeps playing */
   function openFull(c) {
     full = c; c.classList.add("lv-full"); document.body.classList.add("lv-lock");
-    c.querySelector('[data-a="snd"]').textContent = "🔊";
+    var sb = c.querySelector('[data-a="snd"]'); sb.dataset.m = ""; sb.innerHTML = ICON.on;
     cmd(c, "unMute"); cmd(c, "setVolume"); cmd(c, "playVideo");
     var rq = c.requestFullscreen || c.webkitRequestFullscreen;
     if (rq) { try { var p = rq.call(c); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
@@ -6769,16 +6792,16 @@ psRender("all");
       if (!a) return;
       var k = a.dataset.a;
       if (k === "x") closeFull();
-      else if (k === "yt") window.open("https://www.youtube.com/watch?v=" + VIDEOS[c.dataset.i].id, "_blank", "noopener");
-      else if (k === "snd") { var m = a.textContent === "🔊"; cmd(c, m ? "mute" : "unMute"); a.textContent = m ? "🔇" : "🔊"; }
+      else if (k === "yt") ytAt = Date.now(); /* link opens YouTube; fullscreen view stays */
+      else if (k === "snd") { var m = !a.dataset.m; a.dataset.m = m ? "1" : ""; cmd(c, m ? "mute" : "unMute"); a.innerHTML = m ? ICON.off : ICON.on; }
     } else openFull(c);
   });
   grid.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("lv-card") && !full) { e.preventDefault(); openFull(e.target); } });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeFull(); });
-  document.addEventListener("fullscreenchange", function () { if (!document.fullscreenElement) closeFull(); });
-  document.addEventListener("webkitfullscreenchange", function () { if (!document.webkitFullscreenElement) closeFull(); });
+  document.addEventListener("fullscreenchange", function () { if (!document.fullscreenElement && !document.hidden && Date.now() - ytAt > 2000) closeFull(); });
+  document.addEventListener("webkitfullscreenchange", function () { if (!document.webkitFullscreenElement && !document.hidden && Date.now() - ytAt > 2000) closeFull(); });
   /* thumbnails only play while the Live tab is open */
-  window.liveTab = function (on) { if (on) setThumbs(true); else { closeFull(); setThumbs(false); } };
+  window.liveTab = function (on) { if (on) setThumbs(true, 550); else { closeFull(); setThumbs(false); } };
   /* ---------- pull to refresh (Live tab): reload every video; reuses the shared #ptr indicator ---------- */
   var panel = document.getElementById("tab-live"), el = document.getElementById("ptr");
   if (panel && el) (function () {
@@ -6803,7 +6826,7 @@ psRender("all");
       if (!track) return;
       if (pull && dist >= TRIG) {
         busy = true; arrow.textContent = "⟳"; el.classList.add("anim", "loading"); el.classList.remove("ready"); el.style.transform = "translateY(16px)"; el.style.opacity = "1";
-        setThumbs(false); setThumbs(true);
+        setThumbs(false); setThumbs(true, 100);
         setTimeout(function () { busy = false; reset(); }, 900);
       } else reset();
       track = false;
