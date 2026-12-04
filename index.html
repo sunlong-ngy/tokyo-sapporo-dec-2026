@@ -1504,15 +1504,23 @@
 .lv-grid{display:grid;grid-template-columns:1fr;gap:1rem}
 @media(min-width:700px){.lv-grid{grid-template-columns:repeat(2,1fr)}}
 .lv-card{position:relative;border-radius:18px;overflow:hidden;background:#0b1220;aspect-ratio:16/9;box-shadow:0 10px 28px rgba(15,23,42,.22);cursor:pointer;border:0;padding:0;display:block;width:100%;-webkit-tap-highlight-color:transparent}
-.lv-card iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+.lv-card iframe{z-index:1;position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
 .lv-card .lv-hit{position:absolute;inset:0;z-index:2;background:linear-gradient(to top,rgba(0,0,0,.55),transparent 45%)}
 .lv-badge{position:absolute;top:10px;left:10px;z-index:3;display:flex;align-items:center;gap:6px;background:rgba(220,38,38,.92);color:#fff;font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:999px;letter-spacing:.04em}
 .lv-badge i{width:7px;height:7px;border-radius:50%;background:#fff;animation:lvBlink 1.2s infinite}
 @keyframes lvBlink{50%{opacity:.25}}
 .lv-title{position:absolute;left:12px;bottom:10px;z-index:3;color:#fff;font-weight:600;font-size:.92rem;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 .lv-fs{position:absolute;right:10px;bottom:8px;z-index:3;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.2);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.05rem}
-.lv-load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:.85rem}
-#lvModal{position:fixed;inset:0;z-index:100000;background:#000;display:none;flex-direction:column}
+.lv-load{z-index:0;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:.85rem}
+.lv-ctl{display:none}
+.lv-card.lv-full{position:fixed;inset:0;z-index:100000;width:100%;height:100%;aspect-ratio:auto;border-radius:0;cursor:default;background:#000}
+.lv-card.lv-full iframe{pointer-events:auto}
+.lv-card.lv-full .lv-hit,.lv-card.lv-full .lv-fs,.lv-card.lv-full .lv-title{display:none}
+.lv-card.lv-full .lv-ctl{display:flex}
+.lv-ctl{position:absolute;z-index:5;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;gap:8px}
+.lv-ctl span{min-width:42px;height:42px;padding:0 12px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font-size:1.1rem;display:flex;align-items:center;justify-content:center;cursor:pointer}
+body.lv-lock{overflow:hidden}
+#lvModal_unused{position:fixed;inset:0;z-index:100000;background:#000;display:none;flex-direction:column}
 #lvModal.on{display:flex}
 #lvModal .lv-frame{flex:1;position:relative}
 #lvModal iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -2865,12 +2873,6 @@
       <div class="lv-grid" id="lvGrid"></div>
     </div>
   </div>
-  <div id="lvModal" role="dialog" aria-modal="true" aria-label="Live video">
-    <button id="lvClose" type="button" aria-label="បិទ">✕</button>
-    <a id="lvYt" target="_blank" rel="noopener noreferrer" style="position:absolute;left:12px;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:5;background:rgba(0,0,0,.6);color:#fff;padding:8px 14px;border-radius:999px;font-size:.85rem;text-decoration:none">▶ YouTube</a>
-    <div class="lv-frame" id="lvFrame"></div>
-  </div>
-
   <div class="tab-panel" id="tab-outfit">
     <div class="app-wrap wide">
       <h2 class="app-title">🧥 ឈុតសម្លៀកបំពាក់ប្រចាំថ្ងៃ</h2>
@@ -6711,18 +6713,23 @@ psRender("all");
     { id: "f25Mib6JY98", title: "Live 2" },
     { id: "z3OUPSoABJk", title: "Live 3" }
   ];
-  var grid = document.getElementById("lvGrid"), modal = document.getElementById("lvModal"),
-      frame = document.getElementById("lvFrame"), closeBtn = document.getElementById("lvClose");
-  if (!grid || !modal) return;
-  var loaded = false;
-  var src = function (id, thumb) {
-    return "https://www.youtube.com/embed/" + id + "?autoplay=1&playsinline=1&rel=0&modestbranding=1&mute=" + (thumb ? 1 : 0) + (thumb ? "&controls=0&disablekb=1" : "&controls=1") + (/^https?:/.test(location.protocol) ? "&origin=" + encodeURIComponent(location.origin) : "");
+  var grid = document.getElementById("lvGrid");
+  if (!grid) return;
+  var full = null;
+  var src = function (id) {
+    return "https://www.youtube.com/embed/" + id + "?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1&controls=0&disablekb=1&enablejsapi=1" +
+      (/^https?:/.test(location.protocol) ? "&origin=" + encodeURIComponent(location.origin) : "");
+  };
+  var cmd = function (card, fn) {
+    var f = card.querySelector("iframe");
+    if (f && f.contentWindow) try { f.contentWindow.postMessage(JSON.stringify({ event: "command", func: fn, args: [] }), "*"); } catch (e) {}
   };
   VIDEOS.forEach(function (v, i) {
-    var b = document.createElement("button");
-    b.type = "button"; b.className = "lv-card"; b.setAttribute("aria-label", v.title + " - fullscreen"); b.dataset.i = i;
+    var b = document.createElement("div");
+    b.className = "lv-card"; b.setAttribute("role", "button"); b.tabIndex = 0; b.setAttribute("aria-label", v.title + " - fullscreen"); b.dataset.i = i;
     b.innerHTML = '<div class="lv-load">កំពុងផ្ទុក…</div><span class="lv-hit"></span>' +
-      '<span class="lv-badge"><i></i>LIVE</span><span class="lv-title">' + v.title + '</span><span class="lv-fs">⛶</span>';
+      '<span class="lv-badge"><i></i>LIVE</span><span class="lv-title">' + v.title + '</span><span class="lv-fs">⛶</span>' +
+      '<div class="lv-ctl"><span data-a="snd" title="Sound">🔊</span><span data-a="yt" title="YouTube">▶ YouTube</span><span data-a="x" title="Close">✕</span></div>';
     grid.appendChild(b);
   });
   function setThumbs(on) {
@@ -6730,42 +6737,79 @@ psRender("all");
       var f = c.querySelector("iframe");
       if (on && !f) {
         f = document.createElement("iframe");
-        f.src = src(VIDEOS[c.dataset.i].id, true);
+        f.src = src(VIDEOS[c.dataset.i].id);
         f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
         f.referrerPolicy = "strict-origin-when-cross-origin";
         f.setAttribute("loading", "lazy"); f.title = VIDEOS[c.dataset.i].title;
+        f.addEventListener("load", function () { var l = c.querySelector(".lv-load"); if (l) l.style.display = "none"; });
         c.insertBefore(f, c.firstChild);
-      } else if (!on && f) f.remove();
+      } else if (!on && f) { f.remove(); var l2 = c.querySelector(".lv-load"); if (l2) l2.style.display = ""; }
     });
   }
-  function openFull(i) {
-    frame.innerHTML = "";
-    document.getElementById("lvYt").href = "https://www.youtube.com/watch?v=" + VIDEOS[i].id;
-    var f = document.createElement("iframe");
-    f.src = src(VIDEOS[i].id, false);
-    f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
-    f.allowFullscreen = true;
-    f.referrerPolicy = "strict-origin-when-cross-origin";
-    frame.appendChild(f);
-    modal.classList.add("on"); document.body.style.overflow = "hidden";
-    setThumbs(false);
-    var rq = modal.requestFullscreen || modal.webkitRequestFullscreen;
-    if (rq) { try { var p = rq.call(modal); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+  /* the SAME iframe is enlarged (never reloaded or moved), so the stream keeps playing */
+  function openFull(c) {
+    full = c; c.classList.add("lv-full"); document.body.classList.add("lv-lock");
+    c.querySelector('[data-a="snd"]').textContent = "🔊";
+    cmd(c, "unMute"); cmd(c, "setVolume"); cmd(c, "playVideo");
+    var rq = c.requestFullscreen || c.webkitRequestFullscreen;
+    if (rq) { try { var p = rq.call(c); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
   }
   function closeFull() {
-    if (!modal.classList.contains("on")) return;
-    modal.classList.remove("on"); frame.innerHTML = ""; document.body.style.overflow = "";
+    if (!full) return;
+    var c = full; full = null;
+    c.classList.remove("lv-full"); document.body.classList.remove("lv-lock");
+    cmd(c, "mute");
     var ex = document.exitFullscreen || document.webkitExitFullscreen;
     if ((document.fullscreenElement || document.webkitFullscreenElement) && ex) { try { var p = ex.call(document); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
-    if (document.getElementById("tab-live").classList.contains("active")) setThumbs(true);
   }
-  grid.addEventListener("click", function (e) { var c = e.target.closest(".lv-card"); if (c) openFull(+c.dataset.i); });
-  closeBtn.addEventListener("click", closeFull);
+  grid.addEventListener("click", function (e) {
+    var c = e.target.closest(".lv-card"); if (!c) return;
+    var a = e.target.closest("[data-a]");
+    if (c.classList.contains("lv-full")) {
+      if (!a) return;
+      var k = a.dataset.a;
+      if (k === "x") closeFull();
+      else if (k === "yt") window.open("https://www.youtube.com/watch?v=" + VIDEOS[c.dataset.i].id, "_blank", "noopener");
+      else if (k === "snd") { var m = a.textContent === "🔊"; cmd(c, m ? "mute" : "unMute"); a.textContent = m ? "🔇" : "🔊"; }
+    } else openFull(c);
+  });
+  grid.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("lv-card") && !full) { e.preventDefault(); openFull(e.target); } });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeFull(); });
   document.addEventListener("fullscreenchange", function () { if (!document.fullscreenElement) closeFull(); });
   document.addEventListener("webkitfullscreenchange", function () { if (!document.webkitFullscreenElement) closeFull(); });
-  /* thumbnails only play while the Live tab is open (saves data & battery) */
-  window.liveTab = function (on) { if (on) { if (!modal.classList.contains("on")) setThumbs(true); } else { closeFull(); setThumbs(false); } };
+  /* thumbnails only play while the Live tab is open */
+  window.liveTab = function (on) { if (on) setThumbs(true); else { closeFull(); setThumbs(false); } };
+  /* ---------- pull to refresh (Live tab): reload every video; reuses the shared #ptr indicator ---------- */
+  var panel = document.getElementById("tab-live"), el = document.getElementById("ptr");
+  if (panel && el) (function () {
+    var arrow = el.firstChild, TRIG = 70, MAX = 110, y0 = 0, x0 = 0, track = false, pull = false, dist = 0, busy = false;
+    var top = function () { return (window.scrollY || document.documentElement.scrollTop || 0) <= 0; };
+    var on = function () { return panel.classList.contains("active") && !full; };
+    function pos(d) { el.style.transform = "translateY(" + (d - 54) + "px)"; el.style.opacity = Math.min(1, d / 40); el.classList.toggle("ready", d >= TRIG); }
+    function reset() { el.classList.add("anim"); el.classList.remove("ready", "loading"); el.style.transform = ""; el.style.opacity = ""; arrow.textContent = "↓"; pull = track = false; dist = 0; }
+    document.addEventListener("touchstart", function (e) {
+      if (busy || !on() || e.touches.length !== 1 || !top()) { track = false; return; }
+      track = true; pull = false; y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; el.classList.remove("anim");
+    }, { passive: true });
+    document.addEventListener("touchmove", function (e) {
+      if (!track || busy) return;
+      var dy = e.touches[0].clientY - y0, dx = e.touches[0].clientX - x0;
+      if (!pull) { if (dy <= 6 || Math.abs(dx) > Math.abs(dy) || !top()) { if (dy < -6 || !top()) track = false; return; } pull = true; }
+      if (!top() && dy <= 0) { reset(); return; }
+      if (e.cancelable) e.preventDefault();
+      dist = Math.min(MAX, dy * .5); pos(dist);
+    }, { passive: false });
+    document.addEventListener("touchend", function () {
+      if (!track) return;
+      if (pull && dist >= TRIG) {
+        busy = true; arrow.textContent = "⟳"; el.classList.add("anim", "loading"); el.classList.remove("ready"); el.style.transform = "translateY(16px)"; el.style.opacity = "1";
+        setThumbs(false); setThumbs(true);
+        setTimeout(function () { busy = false; reset(); }, 900);
+      } else reset();
+      track = false;
+    }, { passive: true });
+    document.addEventListener("touchcancel", function () { if (!busy && track) reset(); }, { passive: true });
+  })();
   if (location.protocol === "file:") document.getElementById("lvFile").style.display = "block";
   if ((location.hash || "") === "#live") window.liveTab(true);
 })();
