@@ -6790,7 +6790,7 @@ psRender("all");
     if (!full) return;
     var c = full; full = null;
     c.classList.remove("lv-full"); document.body.classList.remove("lv-lock"); setBar(null);
-    cmd(c, "mute");
+    cmd(c, "mute"); cmd(c, "playVideo");
     var ex = document.exitFullscreen || document.webkitExitFullscreen;
     if ((document.fullscreenElement || document.webkitFullscreenElement) && ex) { try { var p = ex.call(document); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
   }
@@ -6817,8 +6817,10 @@ psRender("all");
     grid.querySelectorAll(".lv-card").forEach(function (c, k) {
       dropFrame(c);
       var isFull = c === full, sb = c.querySelector('[data-a="snd"]');
+      /* iOS stalls a player that is un-muted by script without a tap, so the resumed fullscreen video restarts muted; tapping the sound button (a real tap) turns sound on */
+      if (isFull) { sb.dataset.m = "1"; sb.innerHTML = ICON.off; }
       tmrs.push(setTimeout(function () {
-        addFrame(c, isFull && !sb.dataset.m ? function () { [600, 1500].forEach(function (t) { setTimeout(function () { if (full === c && !sb.dataset.m) cmd(c, "unMute"); }, t); }); } : null);
+        addFrame(c, isFull ? function () { [700, 1600].forEach(function (t) { setTimeout(function () { if (full === c) cmd(c, "playVideo"); }, t); }); } : null);
       }, isFull ? 0 : 150 + k * 250));
     });
   }
