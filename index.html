@@ -5953,7 +5953,7 @@ psRender("all");
   try { if (localStorage.getItem("wxCountry") === "kh") country = "kh"; } catch (e) {}
   var TRIP = {}; for (var n = 1; n <= 9; n++) TRIP["2026-12-" + (10 + n)] = n;
 
-  var data = null, fetchedAt = 0, err = false, busy = false, sel = 0, mode = "now", active = false, loadedOnce = false;
+  var data = null, fetchedAt = 0, err = false, busy = false, sel = 0, mode = "now", active = false, loadedOnce = false, quiet = false;
   try { var c = JSON.parse(localStorage.getItem(KEY) || "null"); if (c && c.d && c.d.length === PLACES.length) { data = (typeof normalize === "function" ? normalize(c.d) : c.d); fetchedAt = c.t; } } catch (e) {}
   (function () { var t = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10), d = TRIP[t]; if (d) for (var i = 0; i < PLACES.length; i++) if (PLACES[i].days.indexOf(d) > -1) { sel = i; break; } })();
   var jpSel = sel; if (country === "kh") sel = KH;
@@ -6103,7 +6103,7 @@ psRender("all");
     return arr;
   }
   function load() {
-    if (busy) return Promise.resolve(); busy = true; rbtn.classList.add("spin"); if (!data) render();
+    if (busy) return Promise.resolve(); busy = true; rbtn.classList.add("spin"); if (!data && !quiet) render();
     var url = "https://api.open-meteo.com/v1/forecast?latitude=" + PLACES.map(function (p) { return p.lat; }).join(",") + "&longitude=" + PLACES.map(function (p) { return p.lon; }).join(",") +
       "&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,pressure_msl,wind_speed_10m,wind_direction_10m" +
       "&hourly=temperature_2m,precipitation,snowfall,precipitation_probability,weather_code,is_day,visibility" +
@@ -6112,7 +6112,7 @@ psRender("all");
     return getJ(url).then(function (j) {
       j = Array.isArray(j) ? j : [j]; if (j.length !== PLACES.length || !j[0].hourly) throw new Error("bad");
       data = normalize(j); fetchedAt = Date.now(); err = false; try { localStorage.setItem(KEY, JSON.stringify({ t: fetchedAt, d: data })); } catch (e) {}
-    }).catch(function () { err = true; }).then(function () { busy = false; rbtn.classList.remove("spin"); render(); });
+    }).catch(function () { err = true; }).then(function () { busy = false; rbtn.classList.remove("spin"); if (!quiet || active) render(); quiet = false; });
   }
 
   /* ---------- render ---------- */
@@ -6327,6 +6327,15 @@ psRender("all");
   });
   content.addEventListener("toggle", function (e) { if (e.target.id === "wxHour") hourOpen = e.target.open; else if (e.target.classList && e.target.classList.contains("wx-fold")) dailyOpen = e.target.open; }, true);
   rbtn.addEventListener("click", load);
+  /* save the forecast in the background every time the app is opened online (not only when the Weather tab is opened),
+     so it is already stored on the phone before going offline */
+  function prefetch() {
+    if (busy || active || !navigator.onLine) return;
+    if (data && Date.now() - fetchedAt < 18e5) return;
+    quiet = true; loadedOnce = true; load();
+  }
+  window.addEventListener("load", function () { setTimeout(prefetch, 2500); });
+  window.addEventListener("online", function () { setTimeout(prefetch, 1500); });
   var timers = [];
   function setActive(on) {
     active = on; timers.forEach(clearInterval); timers = [];
