@@ -1514,7 +1514,9 @@
 .lv-load{z-index:0;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:.85rem}
 .lv-ctl{display:none}
 .lv-card.lv-full{position:fixed;inset:0;z-index:100000;width:100%;height:100%;aspect-ratio:auto;border-radius:0;cursor:default;background:#000}
-.lv-card.lv-full iframe{pointer-events:none} /* no taps on the player => YouTube's pause / "More videos" overlay can't appear */
+.lv-card.lv-full{--lvbar:calc(env(safe-area-inset-top,0px) + 60px);background:#000!important;box-shadow:none}
+.lv-card.lv-full::backdrop{background:#000}
+.lv-card.lv-full iframe{position:absolute;left:0;top:var(--lvbar);width:100%;height:calc(100% - 2 * var(--lvbar));background:#000;pointer-events:none} /* no taps on the player => YouTube's pause / "More videos" overlay can't appear */
 .lv-card.lv-full .lv-hit,.lv-card.lv-full .lv-fs,.lv-card.lv-full .lv-title{display:none}
 .lv-card.lv-full .lv-ctl{display:flex}
 .lv-card.lv-full .lv-badge{top:calc(env(safe-area-inset-top,0px) + 10px);left:calc(env(safe-area-inset-left,0px) + 12px);height:40px;padding:0 14px;font-size:.78rem;box-sizing:border-box;align-items:center}
@@ -1523,7 +1525,8 @@
 .lv-ctl button:active,.lv-ctl a:active{transform:scale(.9);background:rgba(60,64,76,.7)}
 .lv-ctl button:focus-visible,.lv-ctl a:focus-visible{outline:2px solid #7dd3fc;outline-offset:2px}
 .lv-ctl svg{width:20px;height:20px;display:block}
-body.lv-lock{overflow:hidden}
+body.lv-lock{overflow:hidden;background:#000!important}
+html:has(body.lv-lock){background:#000}
 #lvModal_unused{position:fixed;inset:0;z-index:100000;background:#000;display:none;flex-direction:column}
 #lvModal.on{display:flex}
 #lvModal .lv-frame{flex:1;position:relative}
@@ -6746,6 +6749,12 @@ psRender("all");
       '<button type="button" data-a="x" aria-label="Close">' + ICON.x + '</button></div>';
     grid.appendChild(b);
   });
+  var barOld = null;
+  function setBar(col) {
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (col) { if (!m) { m = document.createElement("meta"); m.name = "theme-color"; m.dataset.lv = "1"; document.head.appendChild(m); } barOld = m.getAttribute("content"); m.setAttribute("content", col); }
+    else if (m) { if (m.dataset.lv) m.remove(); else if (barOld != null) m.setAttribute("content", barOld); }
+  }
   function addFrame(c) {
     if (c.querySelector("iframe")) return;
     var f = document.createElement("iframe");
@@ -6771,7 +6780,7 @@ psRender("all");
   }
   /* the SAME iframe is enlarged (never reloaded or moved), so the stream keeps playing */
   function openFull(c) {
-    full = c; c.classList.add("lv-full"); document.body.classList.add("lv-lock");
+    full = c; c.classList.add("lv-full"); document.body.classList.add("lv-lock"); setBar("#000000");
     var sb = c.querySelector('[data-a="snd"]'); sb.dataset.m = ""; sb.innerHTML = ICON.on;
     cmd(c, "unMute"); cmd(c, "setVolume"); cmd(c, "playVideo");
     var rq = c.requestFullscreen || c.webkitRequestFullscreen;
@@ -6780,7 +6789,7 @@ psRender("all");
   function closeFull() {
     if (!full) return;
     var c = full; full = null;
-    c.classList.remove("lv-full"); document.body.classList.remove("lv-lock");
+    c.classList.remove("lv-full"); document.body.classList.remove("lv-lock"); setBar(null);
     cmd(c, "mute");
     var ex = document.exitFullscreen || document.webkitExitFullscreen;
     if ((document.fullscreenElement || document.webkitFullscreenElement) && ex) { try { var p = ex.call(document); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
