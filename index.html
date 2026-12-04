@@ -6756,9 +6756,32 @@ psRender("all");
       '<button type="button" data-a="x" aria-label="Close">' + ICON.x + '</button></div>';
     grid.appendChild(b);
   });
+  /* connectivity: navigator.onLine can lie (phones report "online" before data really flows), so a tiny probe decides */
+  var forceOn = false, watching = 0;
+  var isOn = function () { return navigator.onLine || forceOn; };
+  function probe(ok, bad) {
+    var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, 4000);
+    fetch("https://www.gstatic.com/generate_204?t=" + Date.now(), { mode: "no-cors", cache: "no-store", signal: ctl.signal })
+      .then(function () { clearTimeout(t); ok(); }).catch(function () { clearTimeout(t); if (bad) bad(); });
+  }
+  function stopWatch() { clearInterval(watching); watching = 0; }
+  function backOnline() {
+    stopWatch(); forceOn = true;
+    if (panel && panel.classList.contains("active") && !full) { setThumbs(false); setThumbs(true, 200); }
+    saveThumbs();
+  }
+  /* while offline cards are showing, keep checking; as soon as the internet really works, bring the videos back */
+  function watchBack() {
+    if (watching) return;
+    var check = function () {
+      if (!grid.querySelector(".lv-off")) { stopWatch(); return; }
+      if (panel && panel.classList.contains("active")) probe(backOnline);
+    };
+    watching = setInterval(check, 3000); setTimeout(check, 400);
+  }
   var TK = "lvThumbs", thumbTs = {};
   try { thumbTs = JSON.parse(localStorage.getItem(TK) || "{}") || {}; } catch (e) {}
-  var thumbUrl = function (id) { return "https://i.ytimg.com/vi/" + id + "/hqdefault_live.jpg"; };
+  var thumbUrl = function (id) { return "https://i.ytimg.com/vi/" + id + "/hqdefault_live.jpg"; }, thumbAlt = function (id) { return "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg"; };
   var KD = "០១២៣៤៥៦៧៨៩", kn = function (n) { return String(n).replace(/\d/g, function (d) { return KD[d]; }); };
   var ago = function (t) {
     if (!t) return "";
@@ -6767,11 +6790,12 @@ psRender("all");
   };
   /* online: refresh the saved thumbnail picture (the service worker keeps the latest one) */
   function saveThumbs() {
-    if (!navigator.onLine) return;
+    if (!isOn()) return;
     VIDEOS.forEach(function (v) {
-      fetch(thumbUrl(v.id), { mode: "no-cors", cache: "reload" }).then(function () {
-        thumbTs[v.id] = Date.now(); try { localStorage.setItem(TK, JSON.stringify(thumbTs)); } catch (e) {}
-      }).catch(function () {});
+      var im = new Image(), tried = 0;
+      im.onload = function () { thumbTs[v.id] = Date.now(); try { localStorage.setItem(TK, JSON.stringify(thumbTs)); } catch (e) {} };
+      im.onerror = function () { if (!tried++) im.src = thumbAlt(v.id) + "?t=" + Date.now(); };
+      im.src = thumbUrl(v.id) + "?t=" + Date.now();
     });
   }
   /* offline: show the last saved picture instead of the player */
@@ -6779,12 +6803,13 @@ psRender("all");
     if (c.querySelector(".lv-off")) return;
     var v = VIDEOS[c.dataset.i], im = document.createElement("img");
     im.className = "lv-off"; im.alt = v.title; im.src = thumbUrl(v.id);
-    im.onerror = function () { im.removeAttribute("src"); };
+    var tr = 0; im.onerror = function () { if (!tr++) im.src = thumbAlt(v.id); else im.removeAttribute("src"); };
     c.insertBefore(im, c.firstChild);
     var n = document.createElement("span"); n.className = "lv-note";
     n.textContent = thumbTs[v.id] ? "គ្មានអ៊ីនធឺណិត · ឃើញចុងក្រោយ " + ago(thumbTs[v.id]) : "គ្មានអ៊ីនធឺណិត";
     c.appendChild(n);
     var l = c.querySelector(".lv-load"); if (l) l.style.display = "none";
+    watchBack();
   }
   function clearOffline(c) {
     var i = c.querySelector(".lv-off"), n = c.querySelector(".lv-note");
@@ -6798,7 +6823,7 @@ psRender("all");
   }
   function addFrame(c, after) {
     if (c.querySelector("iframe")) return;
-    if (!navigator.onLine) { showOffline(c); return; }
+    if (!isOn()) { showOffline(c); return; }
     clearOffline(c);
     var f = document.createElement("iframe");
     f.src = src(VIDEOS[c.dataset.i].id);
@@ -6847,7 +6872,10 @@ psRender("all");
       if (k === "x") closeFull();
       else if (k === "yt") ytAt = Date.now(); /* link opens YouTube; fullscreen view stays */
       else if (k === "snd") { var m = !a.dataset.m; a.dataset.m = m ? "1" : ""; cmd(c, m ? "mute" : "unMute"); a.innerHTML = m ? ICON.off : ICON.on; }
-    } else if (!navigator.onLine) { if (window.toast) toast("គ្មានអ៊ីនធឺណិត — វីដេអូផ្ទាល់ត្រូវការអ៊ីនធឺណិត"); } else openFull(c);
+    } else if (c.querySelector(".lv-off") || !c.querySelector("iframe")) {
+      /* card is showing the offline picture: re-check the connection, and reload the videos if it works */
+      probe(backOnline, function () { if (window.toast) toast("គ្មានអ៊ីនធឺណិត — វីដេអូផ្ទាល់ត្រូវការអ៊ីនធឺណិត"); });
+    } else openFull(c);
   });
   grid.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("lv-card") && !full) { e.preventDefault(); openFull(e.target); } });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeFull(); });
@@ -6875,8 +6903,8 @@ psRender("all");
   window.addEventListener("pageshow", function (e) { if (e.persisted) resume(); });
   /* thumbnails only play while the Live tab is open */
   window.liveTab = function (on) { if (on) { setThumbs(true, 550); saveThumbs(); } else { closeFull(); setThumbs(false); } };
-  window.addEventListener("online", function () { if (panel && panel.classList.contains("active")) { setThumbs(false); setThumbs(true, 300); saveThumbs(); } });
-  window.addEventListener("offline", function () { if (full) closeFull(); if (panel && panel.classList.contains("active")) { setThumbs(false); setThumbs(true); } });
+  window.addEventListener("online", function () { if (grid.querySelector(".lv-off")) watchBack(); else saveThumbs(); });
+  window.addEventListener("offline", function () { forceOn = false; if (full) closeFull(); if (panel && panel.classList.contains("active")) { setThumbs(false); setThumbs(true); } });
   /* ---------- pull to refresh (Live tab): reload every video; reuses the shared #ptr indicator ---------- */
   var panel = document.getElementById("tab-live"), el = document.getElementById("ptr");
   if (panel && el) (function () {
