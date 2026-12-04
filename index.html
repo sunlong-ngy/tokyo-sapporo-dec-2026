@@ -6198,7 +6198,7 @@ psRender("all");
     else { for (j = x.ni + 1; j < x.ni + 25 && j < H.time.length; j++) if (wet(H.weather_code[j])) break;
       if (j < x.ni + 25 && j < H.time.length) { var k2 = kd(H.weather_code[j]); w = true; out.push(I[k2] + " នឹងមាន" + N[k2] + "ប្រហែលម៉ោង " + kp(H.time[j])); } else out.push((country === "kh" ? "✅ គ្មានភ្លៀងក្នុង ២៤ម៉ោងទៅមុខ" : "✅ គ្មានភ្លៀង ឬព្រិលក្នុង ២៤ម៉ោងទៅមុខ")); }
     out.push(fl <= 0 ? "🧥 ត្រជាក់ខ្លាំង! អាវរងាក្រាស់ ស្រោមដៃ មួក និងកន្សែងក" : fl <= 7 ? "🧥 ត្រជាក់ — អាវរងាក្រាស់ និងអាវក្នុងកក់ក្តៅ" : fl <= 14 ? "🧣 ត្រជាក់បន្តិច — ពាក់អាវក្រៅ" : fl <= 22 ? "👕 សមរម្យ — អាវដៃវែងស្តើង" : "😎 កក់ក្តៅ — ស្លៀកស្រាលៗ");
-    if (w) out.push(info(cur.weather_code)[1] === "snow" || fl < 5 ? "🥾 ស្បែកជើងកាន់ទឹក មិនរអិល" : "☂️ កុំភ្លេចយកឆ័ត្រ");
+    if (w) out.push(info(cur.weather_code)[1] === "snow" || fl < 5 ? "🥾 ស្បែកជើងការពារទឹក មិនរអិល" : "☂️ កុំភ្លេចយកឆ័ត្រ");
     return out;
   }
   /* chance of rain/snow: hidden when no precipitation is expected, rounded, and never shown above 90% (a forecast is never certain) */
