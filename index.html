@@ -1525,6 +1525,8 @@
 .lv-card.lv-full::before{top:var(--lvbar);height:var(--lvtop)}
 .lv-card.lv-full::after{bottom:var(--lvbar);height:var(--lvbot)}
 @media (orientation:landscape) and (max-height:600px){.lv-card.lv-full::before,.lv-card.lv-full::after{background:transparent}}
+.lv-drag{display:none}
+.lv-card.lv-full .lv-drag{display:block;position:absolute;inset:0;z-index:2} /* transparent layer over the player: drag down anywhere to dismiss, tap = play/pause */
 .lv-card.lv-full .lv-hit,.lv-card.lv-full .lv-fs{display:none}
 .lv-hd{display:contents}
 .lv-card.lv-full .lv-hd{display:flex;align-items:center;gap:10px;position:absolute;z-index:3;top:calc(env(safe-area-inset-top,0px) + 10px);left:calc(env(safe-area-inset-left,0px) + 12px);right:calc(env(safe-area-inset-right,0px) + 162px);height:40px;pointer-events:none}
@@ -6075,7 +6077,7 @@ psRender("all");
         for (i = 0; i < parts.length; i++) {
           p = parts[i]; if (p.z !== z) continue;
           var k = z ? 1 : .7; p.y += p.v * k * dt; p.x += p.v * k * dt * sl;
-          if (p.y > Hh + 30) { p.y = -30; p.x = rnd(-Hh * sl, W + 20); }
+          if (p.y > Hh + 30) { p.y = -30; p.x = rnd(Math.min(0, -Hh * sl) - 20, Math.max(W, W - Hh * sl) + 20); }   /* respawn wide enough for either wind direction, so the whole width stays covered */
           cx.moveTo(p.x, p.y); cx.lineTo(p.x - sl * p.l * k, p.y - p.l * k);
         }
         cx.stroke();
@@ -6254,7 +6256,7 @@ psRender("all");
         var RS = f.rs; cx2.beginPath(); cx2.strokeStyle = "rgba(225,238,255," + (z ? RS.a : RS.a * .55).toFixed(2) + ")"; cx2.lineWidth = (z ? 1.1 : .8) * RS.lw;
         for (i = 0; i < f.ps.length; i++) {
           p = f.ps[i]; if (p.z !== z) continue; var k = z ? 1 : .7; p.y += p.v * k * dt; p.x += p.v * k * dt * sl;
-          if (p.y > h + 12) { p.y = -12; p.x = rnd(-h * sl, w + 10); }
+          if (p.y > h + 12) { p.y = -12; p.x = rnd(Math.min(0, -h * sl) - 10, Math.max(w, w - h * sl) + 10); }
           cx2.moveTo(p.x, p.y); cx2.lineTo(p.x - sl * p.l * k, p.y - p.l * k);
         }
         cx2.stroke();
@@ -6770,7 +6772,7 @@ psRender("all");
   VIDEOS.forEach(function (v, i) {
     var b = document.createElement("div");
     b.className = "lv-card"; b.setAttribute("role", "button"); b.tabIndex = 0; b.setAttribute("aria-label", v.title + " - fullscreen"); b.dataset.i = i;
-    b.innerHTML = '<div class="lv-load">កំពុងផ្ទុក…</div><span class="lv-hit"></span>' +
+    b.innerHTML = '<div class="lv-load">កំពុងផ្ទុក…</div><span class="lv-hit"></span><span class="lv-drag"></span>' +
       '<div class="lv-hd"><span class="lv-badge"><i></i>LIVE</span><span class="lv-title">' + v.title + '</span></div><span class="lv-fs">⛶</span>' +
       '<div class="lv-ctl">' +
       '<button type="button" data-a="snd" aria-label="Sound">' + ICON.on + '</button>' +
@@ -6904,11 +6906,18 @@ psRender("all");
       probe(backOnline, function () { if (window.toast) toast("គ្មានអ៊ីនធឺណិត — វីដេអូផ្ទាល់ត្រូវការអ៊ីនធឺណិត"); });
     } else openFull(c);
   });
+  window.addEventListener("message", function (e) {
+    if (!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin)) return;
+    var d; try { d = typeof e.data === "string" ? JSON.parse(e.data) : e.data; } catch (x) { return; }
+    if (!d || d.event !== "infoDelivery" || !d.info || typeof d.info.playerState !== "number") return;
+    var cs = grid.querySelectorAll(".lv-card"), k, f;
+    for (k = 0; k < cs.length; k++) { f = cs[k].querySelector("iframe"); if (f && f.contentWindow === e.source) { cs[k].dataset.ps = d.info.playerState; break; } }
+  });
   /* ---------- drag down to dismiss (fullscreen) ----------
-     Works from the top bar, the bottom bar and the black strips. Touches that start on the YouTube picture itself stay with
-     YouTube (it is a cross-origin iframe, so the page never sees them). */
+     Works anywhere on the screen, picture included (a transparent layer sits over the player). A plain tap on the picture
+     toggles play / pause. */
   (function () {
-    var y0 = 0, x0 = 0, t0 = 0, dy = 0, on = false, drag = false, pid = null, card = null;
+    var y0 = 0, x0 = 0, t0 = 0, dy = 0, on = false, drag = false, pid = null, card = null, tapOk = false;
     function reset(c, anim) {
       c.style.transition = anim ? "transform .2s ease, border-radius .2s ease" : "none";
       c.style.transform = ""; c.style.borderRadius = "";
@@ -6916,15 +6925,14 @@ psRender("all");
     grid.addEventListener("pointerdown", function (e) {
       var c = e.target.closest(".lv-card");
       if (!c || c !== full || (e.pointerType === "mouse" && e.button !== 0)) return;
-      card = c; on = true; drag = false; dy = 0; y0 = e.clientY; x0 = e.clientX; t0 = Date.now(); pid = e.pointerId;
+      card = c; on = true; drag = false; dy = 0; tapOk = e.target.classList.contains("lv-drag"); y0 = e.clientY; x0 = e.clientX; t0 = Date.now(); pid = e.pointerId;
     });
     grid.addEventListener("pointermove", function (e) {
       if (!on || e.pointerId !== pid || !card) return;
       var mx = e.clientX - x0; dy = e.clientY - y0;
       if (!drag) {
         if (Math.abs(mx) > 10 && Math.abs(mx) > Math.abs(dy)) { on = false; return; }   /* sideways: not a dismiss */
-        if (dy < 10) return;
-        drag = true; try { card.setPointerCapture(pid); } catch (x) {}
+        return;   /* drag-down-to-dismiss removed: only a tap (play / pause) is handled */
       }
       if (dy < 0) dy = 0;
       var k = Math.min(1, dy / 400);
@@ -6937,6 +6945,10 @@ psRender("all");
       if (!on || (e && e.pointerId !== pid)) return;
       on = false;
       var c = card; card = null;
+      if (!drag && c && tapOk && e && e.type === "pointerup" && Math.abs(e.clientY - y0) < 10 && Math.abs(e.clientX - x0) < 10 && Date.now() - t0 < 500) {
+        cmd(c, c.dataset.ps === "1" ? "pauseVideo" : "playVideo");   /* tap on the picture */
+        return;
+      }
       if (!drag || !c) return;
       drag = false;
       var fast = dy / Math.max(1, Date.now() - t0) > .6;   /* quick flick */
