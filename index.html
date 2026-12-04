@@ -3742,7 +3742,7 @@ html:has(body.lv-lock){background:#000}
     const BAD_IMG = /(^|[^a-z])(map|maps|logo|flag|locator|icon|symbol|emblem|seal|diagram|plan|poster|stamp|ticket|timetable|crest|chart|route)([^a-z]|$)|\.svg|\.gif|\.pdf|\.tiff?|coat[_ ]of[_ ]arms/i;
     const imgCache = {};
     try { Object.assign(imgCache, JSON.parse(localStorage.getItem("imgV3") || "{}")); } catch (e) {}
-    delete imgCache["1-5"]; delete imgCache["1-6"]; delete imgCache["4-10"]; delete imgCache["5-4"]; delete imgCache["5-8"]; for (let _i = 0; _i < 14; _i++) { delete imgCache["3-" + _i]; delete imgCache["5-" + _i]; } // events changed: Kadoya Unagi Susukino / Donburi Chaya Otaru / breakfast added on days 3 & 5
+    try { if (!localStorage.getItem("imgFix1")) { /* one-time clean-up (was running on EVERY launch, so days 3 and 5 re-downloaded their photos each time) */ delete imgCache["1-5"]; delete imgCache["1-6"]; delete imgCache["4-10"]; delete imgCache["5-4"]; delete imgCache["5-8"]; for (let _i = 0; _i < 14; _i++) { delete imgCache["3-" + _i]; delete imgCache["5-" + _i]; } localStorage.setItem("imgV3", JSON.stringify(imgCache)); localStorage.setItem("imgFix1", "1"); } } catch (e) {} // events changed: Kadoya Unagi Susukino / Donburi Chaya Otaru / breakfast added on days 3 & 5
     function saveImgCache() { try { localStorage.setItem("imgV3", JSON.stringify(imgCache)); } catch (e) {} }
 
     function svgCard(emoji, c1, c2) {
