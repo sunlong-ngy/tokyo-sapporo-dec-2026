@@ -6843,9 +6843,8 @@ psRender("all");
     var f = document.createElement("iframe");
     f.src = src(VIDEOS[c.dataset.i].id);
     f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
-    /* sandbox without allow-popups / allow-top-navigation: links inside the player ("More videos", YouTube logo) can no longer open the YouTube app or leave the page */
-    f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-presentation");
     f.referrerPolicy = "strict-origin-when-cross-origin";
+    f.style.background = "#000"; f.style.colorScheme = "dark";
     f.setAttribute("loading", "lazy"); f.title = VIDEOS[c.dataset.i].title;
     f.addEventListener("load", function () {
       var l = c.querySelector(".lv-load"); if (l) l.style.display = "none"; if (after) after();
@@ -6961,8 +6960,12 @@ psRender("all");
     });
   }
   document.addEventListener("visibilitychange", function () {
-    if (document.hidden) hiddenAt = Date.now();
-    else if (hiddenAt && Date.now() - hiddenAt > 1500) { hiddenAt = 0; resume(); }
+    if (document.hidden) { hiddenAt = Date.now(); if (full) ytAt = Date.now(); }
+    else if (hiddenAt && Date.now() - hiddenAt > (full ? 300 : 1500)) {
+      hiddenAt = 0;
+      if (full) ytAt = Date.now();   /* returning from the YouTube app: don't let the fullscreen-exit event close the view */
+      resume();
+    }
   });
   window.addEventListener("pageshow", function (e) { if (e.persisted) resume(); });
   /* thumbnails only play while the Live tab is open */
