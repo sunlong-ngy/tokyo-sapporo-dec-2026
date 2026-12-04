@@ -6755,14 +6755,14 @@ psRender("all");
     if (col) { if (!m) { m = document.createElement("meta"); m.name = "theme-color"; m.dataset.lv = "1"; document.head.appendChild(m); } barOld = m.getAttribute("content"); m.setAttribute("content", col); }
     else if (m) { if (m.dataset.lv) m.remove(); else if (barOld != null) m.setAttribute("content", barOld); }
   }
-  function addFrame(c) {
+  function addFrame(c, after) {
     if (c.querySelector("iframe")) return;
     var f = document.createElement("iframe");
     f.src = src(VIDEOS[c.dataset.i].id);
     f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
     f.referrerPolicy = "strict-origin-when-cross-origin";
     f.setAttribute("loading", "lazy"); f.title = VIDEOS[c.dataset.i].title;
-    f.addEventListener("load", function () { var l = c.querySelector(".lv-load"); if (l) l.style.display = "none"; });
+    f.addEventListener("load", function () { var l = c.querySelector(".lv-load"); if (l) l.style.display = "none"; if (after) after(); });
     c.insertBefore(f, c.firstChild);
   }
   function dropFrame(c) {
@@ -6809,6 +6809,24 @@ psRender("all");
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeFull(); });
   document.addEventListener("fullscreenchange", function () { if (!document.fullscreenElement && !document.hidden && Date.now() - ytAt > 2000) closeFull(); });
   document.addEventListener("webkitfullscreenchange", function () { if (!document.webkitFullscreenElement && !document.hidden && Date.now() - ytAt > 2000) closeFull(); });
+  /* iOS freezes embedded players while the app is in the background: when the page comes back, reload the videos so they resume live */
+  var hiddenAt = 0;
+  function resume() {
+    if (!panel || !panel.classList.contains("active")) return;
+    tmrs.forEach(clearTimeout); tmrs = [];
+    grid.querySelectorAll(".lv-card").forEach(function (c, k) {
+      dropFrame(c);
+      var isFull = c === full, sb = c.querySelector('[data-a="snd"]');
+      tmrs.push(setTimeout(function () {
+        addFrame(c, isFull && !sb.dataset.m ? function () { [600, 1500].forEach(function (t) { setTimeout(function () { if (full === c && !sb.dataset.m) cmd(c, "unMute"); }, t); }); } : null);
+      }, isFull ? 0 : 150 + k * 250));
+    });
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) hiddenAt = Date.now();
+    else if (hiddenAt && Date.now() - hiddenAt > 1500) { hiddenAt = 0; resume(); }
+  });
+  window.addEventListener("pageshow", function (e) { if (e.persisted) resume(); });
   /* thumbnails only play while the Live tab is open */
   window.liveTab = function (on) { if (on) setThumbs(true, 550); else { closeFull(); setThumbs(false); } };
   /* ---------- pull to refresh (Live tab): reload every video; reuses the shared #ptr indicator ---------- */
