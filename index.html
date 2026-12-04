@@ -1525,6 +1525,13 @@
 .lv-ctl button:active,.lv-ctl a:active{transform:scale(.9);background:rgba(60,64,76,.7)}
 .lv-ctl button:focus-visible,.lv-ctl a:focus-visible{outline:2px solid #7dd3fc;outline-offset:2px}
 .lv-ctl svg{width:20px;height:20px;display:block}
+#netPill{position:fixed;left:50%;top:calc(var(--tabbar-h,64px) + 8px);z-index:600;transform:translate(-50%,-14px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:7px;padding:5px 14px;border-radius:999px;background:#0f172a;color:#fff;font-size:.78rem;font-weight:600;line-height:1.5;box-shadow:0 6px 18px rgba(15,23,42,.28);transition:opacity .25s ease,transform .25s ease;white-space:nowrap}
+#netPill.show{opacity:1;transform:translate(-50%,0)}
+#netPill i{width:8px;height:8px;border-radius:50%;background:#f87171}
+#netPill.ok{background:#047857}
+#netPill.ok i{background:#bbf7d0}
+.lv-off{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;background:#0b1220;filter:brightness(.78)}
+.lv-note{position:absolute;left:12px;top:44px;z-index:3;color:#e2e8f0;font-size:.72rem;background:rgba(15,23,42,.65);padding:3px 9px;border-radius:999px}
 body.lv-lock{overflow:hidden;background:#000!important}
 html:has(body.lv-lock){background:#000}
 #lvModal_unused{position:fixed;inset:0;z-index:100000;background:#000;display:none;flex-direction:column}
@@ -6749,6 +6756,40 @@ psRender("all");
       '<button type="button" data-a="x" aria-label="Close">' + ICON.x + '</button></div>';
     grid.appendChild(b);
   });
+  var TK = "lvThumbs", thumbTs = {};
+  try { thumbTs = JSON.parse(localStorage.getItem(TK) || "{}") || {}; } catch (e) {}
+  var thumbUrl = function (id) { return "https://i.ytimg.com/vi/" + id + "/hqdefault_live.jpg"; };
+  var KD = "០១២៣៤៥៦៧៨៩", kn = function (n) { return String(n).replace(/\d/g, function (d) { return KD[d]; }); };
+  var ago = function (t) {
+    if (!t) return "";
+    var m = Math.max(1, Math.round((Date.now() - t) / 60000));
+    return (m < 60 ? kn(m) + " នាទី" : m < 1440 ? kn(Math.round(m / 60)) + " ម៉ោង" : kn(Math.round(m / 1440)) + " ថ្ងៃ") + "មុន";
+  };
+  /* online: refresh the saved thumbnail picture (the service worker keeps the latest one) */
+  function saveThumbs() {
+    if (!navigator.onLine) return;
+    VIDEOS.forEach(function (v) {
+      fetch(thumbUrl(v.id), { mode: "no-cors", cache: "reload" }).then(function () {
+        thumbTs[v.id] = Date.now(); try { localStorage.setItem(TK, JSON.stringify(thumbTs)); } catch (e) {}
+      }).catch(function () {});
+    });
+  }
+  /* offline: show the last saved picture instead of the player */
+  function showOffline(c) {
+    if (c.querySelector(".lv-off")) return;
+    var v = VIDEOS[c.dataset.i], im = document.createElement("img");
+    im.className = "lv-off"; im.alt = v.title; im.src = thumbUrl(v.id);
+    im.onerror = function () { im.removeAttribute("src"); };
+    c.insertBefore(im, c.firstChild);
+    var n = document.createElement("span"); n.className = "lv-note";
+    n.textContent = thumbTs[v.id] ? "គ្មានអ៊ីនធឺណិត · ឃើញចុងក្រោយ " + ago(thumbTs[v.id]) : "គ្មានអ៊ីនធឺណិត";
+    c.appendChild(n);
+    var l = c.querySelector(".lv-load"); if (l) l.style.display = "none";
+  }
+  function clearOffline(c) {
+    var i = c.querySelector(".lv-off"), n = c.querySelector(".lv-note");
+    if (i) i.remove(); if (n) n.remove();
+  }
   var barOld = null;
   function setBar(col) {
     var m = document.querySelector('meta[name="theme-color"]');
@@ -6757,6 +6798,8 @@ psRender("all");
   }
   function addFrame(c, after) {
     if (c.querySelector("iframe")) return;
+    if (!navigator.onLine) { showOffline(c); return; }
+    clearOffline(c);
     var f = document.createElement("iframe");
     f.src = src(VIDEOS[c.dataset.i].id);
     f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
@@ -6766,6 +6809,7 @@ psRender("all");
     c.insertBefore(f, c.firstChild);
   }
   function dropFrame(c) {
+    clearOffline(c);
     var f = c.querySelector("iframe"); if (f) f.remove();
     var l = c.querySelector(".lv-load"); if (l) l.style.display = "";
   }
@@ -6803,7 +6847,7 @@ psRender("all");
       if (k === "x") closeFull();
       else if (k === "yt") ytAt = Date.now(); /* link opens YouTube; fullscreen view stays */
       else if (k === "snd") { var m = !a.dataset.m; a.dataset.m = m ? "1" : ""; cmd(c, m ? "mute" : "unMute"); a.innerHTML = m ? ICON.off : ICON.on; }
-    } else openFull(c);
+    } else if (!navigator.onLine) { if (window.toast) toast("គ្មានអ៊ីនធឺណិត — វីដេអូផ្ទាល់ត្រូវការអ៊ីនធឺណិត"); } else openFull(c);
   });
   grid.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("lv-card") && !full) { e.preventDefault(); openFull(e.target); } });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeFull(); });
@@ -6830,7 +6874,9 @@ psRender("all");
   });
   window.addEventListener("pageshow", function (e) { if (e.persisted) resume(); });
   /* thumbnails only play while the Live tab is open */
-  window.liveTab = function (on) { if (on) setThumbs(true, 550); else { closeFull(); setThumbs(false); } };
+  window.liveTab = function (on) { if (on) { setThumbs(true, 550); saveThumbs(); } else { closeFull(); setThumbs(false); } };
+  window.addEventListener("online", function () { if (panel && panel.classList.contains("active")) { setThumbs(false); setThumbs(true, 300); saveThumbs(); } });
+  window.addEventListener("offline", function () { if (full) closeFull(); if (panel && panel.classList.contains("active")) { setThumbs(false); setThumbs(true); } });
   /* ---------- pull to refresh (Live tab): reload every video; reuses the shared #ptr indicator ---------- */
   var panel = document.getElementById("tab-live"), el = document.getElementById("ptr");
   if (panel && el) (function () {
@@ -6862,8 +6908,28 @@ psRender("all");
     }, { passive: true });
     document.addEventListener("touchcancel", function () { if (!busy && track) reset(); }, { passive: true });
   })();
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+  }
   if (location.protocol === "file:") document.getElementById("lvFile").style.display = "block";
   if ((location.hash || "") === "#live") window.liveTab(true);
+})();
+</script>
+
+<div id="netPill" role="status" aria-live="polite"><i></i><span></span></div>
+<script>
+(function () {
+  var p = document.getElementById("netPill"); if (!p) return;
+  var t = p.querySelector("span"), hide = 0;
+  function show(ok) {
+    clearTimeout(hide); p.classList.toggle("ok", ok);
+    t.textContent = ok ? "មានអ៊ីនធឺណិតវិញ" : "គ្មានអ៊ីនធឺណិត";
+    p.classList.add("show");
+    if (ok) hide = setTimeout(function () { p.classList.remove("show"); }, 2200);
+  }
+  window.addEventListener("offline", function () { show(false); });
+  window.addEventListener("online", function () { show(true); });
+  if (!navigator.onLine) show(false);
 })();
 </script>
 </body>
