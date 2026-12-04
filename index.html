@@ -1516,8 +1516,12 @@
 .lv-card.lv-full{position:fixed;inset:0;z-index:100000;width:100%;height:100%;aspect-ratio:auto;border-radius:0;cursor:default;background:#000}
 .lv-card.lv-full{--lvbar:calc(env(safe-area-inset-top,0px) + 60px);background:#000!important;box-shadow:none}
 .lv-card.lv-full::backdrop{background:#000}
-.lv-card.lv-full iframe{position:absolute;left:0;top:var(--lvbar);width:100%;height:calc(100% - 2 * var(--lvbar));background:#000;pointer-events:none} /* no taps on the player => YouTube's pause / "More videos" overlay can't appear */
-.lv-card.lv-full .lv-hit,.lv-card.lv-full .lv-fs,.lv-card.lv-full .lv-title{display:none}
+.lv-card.lv-full iframe{position:absolute;left:0;top:var(--lvbar);width:100%;height:calc(100% - 2 * var(--lvbar));background:#000;pointer-events:auto} /* taps reach the YouTube player in fullscreen: its fullscreen button, settings, "Skip ad" etc. all work */
+.lv-card.lv-full .lv-hit,.lv-card.lv-full .lv-fs{display:none}
+.lv-hd{display:contents}
+.lv-card.lv-full .lv-hd{display:flex;align-items:center;gap:10px;position:absolute;z-index:3;top:calc(env(safe-area-inset-top,0px) + 10px);left:calc(env(safe-area-inset-left,0px) + 12px);right:calc(env(safe-area-inset-right,0px) + 162px);height:40px;pointer-events:none}
+.lv-card.lv-full .lv-hd .lv-badge{position:static;flex:none}
+.lv-card.lv-full .lv-hd .lv-title{display:-webkit-box;position:static;flex:1 1 auto;min-width:0;font-size:.85rem;line-height:1.2;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} /* title sits right after the LIVE tag, up to 2 lines */
 .lv-card.lv-full .lv-ctl{display:flex}
 .lv-card.lv-full .lv-badge{top:calc(env(safe-area-inset-top,0px) + 10px);left:calc(env(safe-area-inset-left,0px) + 12px);height:40px;padding:0 14px;font-size:.78rem;box-sizing:border-box;align-items:center}
 .lv-ctl{position:absolute;z-index:5;top:calc(env(safe-area-inset-top,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 12px);gap:10px;align-items:center}
@@ -6732,9 +6736,10 @@ psRender("all");
 /* ===== LIVE VIDEO TAB ===== */
 (function () {
   var VIDEOS = [
-    { id: "TPIzbMwlrOI", title: "Live 1" },
-    { id: "f25Mib6JY98", title: "Live 2" },
-    { id: "z3OUPSoABJk", title: "Live 3" }
+    { id: "wRYonRnKsKw", title: "Sapporo · Susukino Crossing" },
+    { id: "TPIzbMwlrOI", title: "Sapporo · Tanukikoji" },
+    { id: "f25Mib6JY98", title: "Hokkaido · Lake Toya" },
+    { id: "z3OUPSoABJk", title: "Sapporo TV Tower" }
   ];
   var grid = document.getElementById("lvGrid");
   if (!grid) return;
@@ -6747,18 +6752,18 @@ psRender("all");
     x: SV + '<path d="M6 6l12 12M18 6 6 18"/></svg>'
   };
   var src = function (id) {
-    return "https://www.youtube.com/embed/" + id + "?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1&controls=0&disablekb=1&enablejsapi=1" +
+    return "https://www.youtube.com/embed/" + id + "?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1&controls=1&fs=1&enablejsapi=1" +
       (/^https?:/.test(location.protocol) ? "&origin=" + encodeURIComponent(location.origin) : "");
   };
-  var cmd = function (card, fn) {
+  var cmd = function (card, fn, args) {
     var f = card.querySelector("iframe");
-    if (f && f.contentWindow) try { f.contentWindow.postMessage(JSON.stringify({ event: "command", func: fn, args: [] }), "*"); } catch (e) {}
+    if (f && f.contentWindow) try { f.contentWindow.postMessage(JSON.stringify({ event: "command", func: fn, args: args || [] }), "*"); } catch (e) {}
   };
   VIDEOS.forEach(function (v, i) {
     var b = document.createElement("div");
     b.className = "lv-card"; b.setAttribute("role", "button"); b.tabIndex = 0; b.setAttribute("aria-label", v.title + " - fullscreen"); b.dataset.i = i;
     b.innerHTML = '<div class="lv-load">កំពុងផ្ទុក…</div><span class="lv-hit"></span>' +
-      '<span class="lv-badge"><i></i>LIVE</span><span class="lv-title">' + v.title + '</span><span class="lv-fs">⛶</span>' +
+      '<div class="lv-hd"><span class="lv-badge"><i></i>LIVE</span><span class="lv-title">' + v.title + '</span></div><span class="lv-fs">⛶</span>' +
       '<div class="lv-ctl">' +
       '<button type="button" data-a="snd" aria-label="Sound">' + ICON.on + '</button>' +
       '<a data-a="yt" href="https://www.youtube.com/watch?v=' + v.id + '" target="_blank" rel="noopener noreferrer" aria-label="Open on YouTube">' + ICON.yt + '</a>' +
@@ -6839,7 +6844,11 @@ psRender("all");
     f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
     f.referrerPolicy = "strict-origin-when-cross-origin";
     f.setAttribute("loading", "lazy"); f.title = VIDEOS[c.dataset.i].title;
-    f.addEventListener("load", function () { var l = c.querySelector(".lv-load"); if (l) l.style.display = "none"; if (after) after(); });
+    f.addEventListener("load", function () {
+      var l = c.querySelector(".lv-load"); if (l) l.style.display = "none"; if (after) after();
+      /* start receiving player status messages (needed for ad detection) */
+      [0, 600, 1800].forEach(function (t) { setTimeout(function () { try { f.contentWindow.postMessage(JSON.stringify({ event: "listening", id: c.dataset.i, channel: "widget" }), "*"); } catch (e) {} }, t); });
+    });
     c.insertBefore(f, c.firstChild);
   }
   function dropFrame(c) {
@@ -6890,6 +6899,49 @@ psRender("all");
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeFull(); });
   document.addEventListener("fullscreenchange", function () { if (!document.fullscreenElement && !document.hidden && Date.now() - ytAt > 2000) closeFull(); });
   document.addEventListener("webkitfullscreenchange", function () { if (!document.webkitFullscreenElement && !document.hidden && Date.now() - ytAt > 2000) closeFull(); });
+
+  /* ---------- auto skip ads (live videos) ----------
+     The YouTube player lives in a cross-origin iframe, so the page cannot press its "Skip ad" button.
+     Instead we watch the player status: when the player is playing something other than the live stream (an ad),
+     we first try to jump back to the live edge; if the ad is still there after a few seconds, the player is reloaded
+     (which returns to the live stream). At most 3 automatic retries per video, then the viewer can tap "Skip ad" himself. */
+  var AD_WAIT = 4000, AD_TRIES = 3, adSt = {};
+  function adNote(c, on) {
+    var n = c.querySelector(".lv-note[data-ad]");
+    if (on && !n) { n = document.createElement("span"); n.className = "lv-note"; n.dataset.ad = "1"; n.textContent = "កំពុងរំលងពាណិជ្ជកម្ម…"; c.appendChild(n); }
+    else if (!on && n) n.remove();
+  }
+  function reloadCard(c) {
+    var isFull = c === full, sb = c.querySelector('[data-a="snd"]');
+    dropFrame(c);
+    if (isFull) { sb.dataset.m = "1"; sb.innerHTML = ICON.off; }
+    addFrame(c, isFull ? function () { [700, 1600].forEach(function (t) { setTimeout(function () { if (full === c) cmd(c, "playVideo"); }, t); }); } : null);
+  }
+  function adStart(c, st) {
+    adNote(c, true);
+    cmd(c, "seekTo", [1e9, true]); cmd(c, "playVideo");          /* try: jump to live edge */
+    st.t = setTimeout(function () {                                 /* still an ad? reload the player */
+      st.t = 0;
+      if (st.tries >= AD_TRIES) { adNote(c, false); return; }
+      st.tries++; st.last = Date.now(); adNote(c, false); reloadCard(c);
+    }, AD_WAIT);
+  }
+  window.addEventListener("message", function (e) {
+    if (!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin)) return;
+    var d; try { d = typeof e.data === "string" ? JSON.parse(e.data) : e.data; } catch (x) { return; }
+    if (!d || d.event !== "infoDelivery" || !d.info || !d.info.videoData) return;
+    var cs = grid.querySelectorAll(".lv-card"), c = null, k, f;
+    for (k = 0; k < cs.length; k++) { f = cs[k].querySelector("iframe"); if (f && f.contentWindow === e.source) { c = cs[k]; break; } }
+    if (!c) return;
+    var vid = d.info.videoData.video_id, id = VIDEOS[c.dataset.i].id;
+    if (!vid) return;
+    var st = adSt[c.dataset.i] || (adSt[c.dataset.i] = { tries: 0, t: 0, last: 0 });
+    if (vid !== id) { if (!st.t) adStart(c, st); }
+    else {
+      if (st.t) { clearTimeout(st.t); st.t = 0; adNote(c, false); }
+      if (st.tries && Date.now() - st.last > 60000) st.tries = 0;  /* back on the stream for a minute: allow retries again */
+    }
+  });
   /* iOS freezes embedded players while the app is in the background: when the page comes back, reload the videos so they resume live */
   var hiddenAt = 0;
   function resume() {
@@ -6911,7 +6963,7 @@ psRender("all");
   });
   window.addEventListener("pageshow", function (e) { if (e.persisted) resume(); });
   /* thumbnails only play while the Live tab is open */
-  window.liveTab = function (on) { if (on) { setThumbs(true, 550); saveThumbs(); } else { closeFull(); setThumbs(false); } };
+  window.liveTab = function (on) { Object.keys(adSt).forEach(function (k) { clearTimeout(adSt[k].t); }); adSt = {}; if (on) { setThumbs(true, 550); saveThumbs(); } else { closeFull(); setThumbs(false); } };
   window.addEventListener("online", function () { if (grid.querySelector(".lv-off")) watchBack(); else saveThumbs(); });
   window.addEventListener("offline", function () { forceOn = false; if (full) closeFull(); if (panel && panel.classList.contains("active")) { setThumbs(false); setThumbs(true); } });
   /* ---------- pull to refresh (Live tab): reload every video; reuses the shared #ptr indicator ---------- */
