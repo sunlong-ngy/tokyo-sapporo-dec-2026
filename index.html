@@ -6013,7 +6013,7 @@ psRender("all");
   /* ---------- weather codes ---------- */
   function info(c) {
     if (c === 0) return ["មេឃស្រឡះ", "clear"]; if (c === 1) return ["ស្រឡះភាគច្រើន", "clear"];
-    if (c === 2) return ["មានពពកខ្លះ", "partly"]; if (c === 3) return ["មេឃស្រទាប់ពពក", "cloudy"];
+    if (c === 2) return ["មានពពកខ្លះ", "partly"]; if (c === 3) return ["ពពកគ្របពេញមេឃ", "cloudy"];
     if (c === 45 || c === 48) return ["មានអ័ព្ទ", "fog"];
     if (c >= 51 && c <= 55) return [c === 51 ? "ភ្លៀងរលឹមៗ" : "ភ្លៀងរលឹម", "rain"];
     if (c === 56 || c === 57 || c === 66 || c === 67) return ["ភ្លៀងកក", "rain"];
@@ -6051,9 +6051,9 @@ psRender("all");
   /* intensity variants for the big view (same idea as the city chips): light = pale & airy, heavy = dark & dense */
   SKY.rainLD = ["#5a728c", "#7a8fa6", "#a0b2c4"]; SKY.rainLN = ["#1a2233", "#2c3850", "#42526d"]; SKY.rainHD = ["#2c3a4f", "#415166", "#566a80"]; SKY.rainHN = ["#0d121c", "#182131", "#26334a"];
   SKY.snowLD = ["#7c93ab", "#9db2c8", "#c3d1de"]; SKY.snowLN = ["#222f45", "#3a4d68", "#5a6f8b"]; SKY.snowHD = ["#4a5d74", "#667c93", "#8499af"]; SKY.snowHN = ["#151d2c", "#27354b", "#3d4f68"];
-  var BDENS = { rain: [70, 200, 480], snow: [90, 260, 1100] };
-  var BRAIN = [{ v: [520, 820], l: [8, 14], lw: .75, a: .34, sp: 0, sl: .7 }, { v: [800, 1300], l: [10, 22], lw: 1, a: .5, sp: 0, sl: 1 }, { v: [1300, 1900], l: [18, 34], lw: 1.25, a: .8, sp: 1, sl: 1.5 }];
-  var BSNOW = [{ r: [.9, 2.2], v: [18, 38], sw: 10, a: [.45, .8], haze: 0, dr: .7 }, { r: [1.2, 3.8], v: [25, 65], sw: 18, a: [.55, .95], haze: 0, dr: 1 }, { r: [1.8, 5.5], v: [120, 210], sw: 42, a: [.7, 1], haze: 1, dr: 2.4 }];
+  var BDENS = { rain: [150, 300, 1100], snow: [200, 420, 1800] };
+  var BRAIN = [{ v: [520, 820], l: [8, 14], lw: .75, a: .34, sp: 0, sl: .7 }, { v: [800, 1300], l: [10, 22], lw: 1, a: .5, sp: 0, sl: 1 }, { v: [2100, 3000], l: [22, 42], lw: 1.25, a: .85, sp: 1, sl: 1.5 }];
+  var BSNOW = [{ r: [.9, 2.2], v: [18, 38], sw: 10, a: [.45, .8], haze: 0, dr: .7 }, { r: [1.2, 3.8], v: [25, 65], sw: 18, a: [.55, .95], haze: 0, dr: 1 }, { r: [1.8, 5.5], v: [210, 340], sw: 42, a: [.7, 1], haze: 1, dr: 2.4 }];
   var CLOUD = { clear: [1, "#fff", .35], partly: [4, "#fff", .7], cloudy: [7, "#cdd6e0", .75], rain: [7, "#6b7d93", .8], snow: [6, "#d5dde7", .7], storm: [8, "#3d4259", .85], fog: [2, "#e5e9ee", .5] };
 
   /* ---------- scene: sky, sun/moon, clouds, particles ---------- */
@@ -6103,7 +6103,7 @@ psRender("all");
   }
   function seed() {
     seededH = Hh; parts = []; stars = [];
-    var n = Math.min(900, Math.round(fx.dens * W * Hh / 1e6));
+    var n = Math.min(fx.type === "rain" ? 1800 : 1600, Math.round(fx.dens * W * Hh / 1e6));
     for (var i = 0; i < n; i++) parts.push(fx.type === "rain" ? { x: rnd(-Hh, W + Hh), y: rnd(0, Hh), z: Math.random() < .5 ? 0 : 1, v: rnd(BRAIN[fx.lv].v[0], BRAIN[fx.lv].v[1]), l: rnd(BRAIN[fx.lv].l[0], BRAIN[fx.lv].l[1]) }
       : { x: rnd(0, W), y: rnd(0, Hh), r: rnd(BSNOW[fx.lv].r[0], BSNOW[fx.lv].r[1]), v: rnd(BSNOW[fx.lv].v[0], BSNOW[fx.lv].v[1]), ph: rnd(0, 6.3), sw: rnd(.6, 1.6), a: rnd(BSNOW[fx.lv].a[0], BSNOW[fx.lv].a[1]) });
     if (fx.stars) for (var s = 0; s < 70; s++) stars.push({ x: rnd(0, W), y: rnd(0, Math.min(Hh * .6, 520)), r: rnd(.5, 1.5), ph: rnd(0, 6.3), sp: rnd(.8, 2.4) });
@@ -6125,7 +6125,7 @@ psRender("all");
         cx.stroke();
       }
       if (BRAIN[fx.lv].sp) {   /* heavy rain: splashes along the bottom edge */
-        if (Math.random() < dt * 90 && fx.sp.length < 30) fx.sp.push({ x: rnd(0, W), age: 0 });
+        if (Math.random() < dt * 160 && fx.sp.length < 50) fx.sp.push({ x: rnd(0, W), age: 0 });
         cx.strokeStyle = "rgba(225,238,255,.5)"; cx.lineWidth = 1;
         for (i = fx.sp.length - 1; i >= 0; i--) { var q = fx.sp[i]; q.age += dt * 3.5; if (q.age >= 1) { fx.sp.splice(i, 1); continue; } cx.globalAlpha = 1 - q.age; cx.beginPath(); cx.ellipse(q.x, Hh - 2, 3 + q.age * 9, 1 + q.age * 2.2, 0, 0, 6.283); cx.stroke(); }
         cx.globalAlpha = 1;
