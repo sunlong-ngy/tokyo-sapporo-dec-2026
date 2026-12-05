@@ -1537,6 +1537,7 @@
           .tab-btn .tk { font-size: .8rem; }
           .tab-btn.active .tk { padding: 0 8px 0 6px; }
       }
+      .tabbar.tab-snap .tab-btn, .tabbar.tab-snap .tab-btn .ti, .tabbar.tab-snap .tab-btn .tk { transition: none !important; }
       @media (prefers-reduced-motion: reduce) {
           .tab-btn, .tab-btn .ti, .tab-btn .tk { transition: none; }
           .tab-ind { transition: none; }
@@ -4138,6 +4139,7 @@ html:has(body.lv-lock){background:#000}
         if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
       });
       if (typeof moveInd === "function") moveInd(true);
+      if (window.fixTabLabel) { setTimeout(window.fixTabLabel, 520); setTimeout(window.fixTabLabel, 1000); }
       if (push !== false) { try { history.replaceState(null, "", "#" + name); } catch (e) {} }
       curTab = name; document.body.classList.toggle("is-home", name === "home");
       jumpTo(isDetail(prevTab) && name === "home" ? homeY : 0);                 // back from detail -> same spot on Home
@@ -4201,6 +4203,24 @@ html:has(body.lv-lock){background:#000}
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => moveInd(false));
     if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => moveInd(false)).observe(tabTrack);
     moveInd(false);
+    /* Safety net: after closing a fullscreen video the browser can stall the label's expand transition, leaving the active tab as an
+       icon-only pill. If the active label is still collapsed once the animation should be over, snap it open and re-fit the pill. */
+    function fixTabLabel() {
+      const btn = tabTrack.querySelector(".tab-btn.active"); if (!btn) return;
+      const tk = btn.querySelector(".tk"); if (!tk) return;
+      if (tk.getBoundingClientRect().width < 20 || btn.getBoundingClientRect().width < 60) {
+        tabbarEl.classList.add("tab-snap");
+        void tabbarEl.offsetWidth;
+        syncTabbarHeight(); moveInd(false);
+        requestAnimationFrame(() => requestAnimationFrame(() => { tabbarEl.classList.remove("tab-snap"); moveInd(false); }));
+      } else moveInd(false);
+    }
+    window.fixTabLabel = fixTabLabel;
+    ["fullscreenchange", "webkitfullscreenchange", "visibilitychange", "pageshow", "orientationchange", "resize"].forEach(ev => {
+      (ev === "visibilitychange" ? document : window).addEventListener(ev, () => { setTimeout(fixTabLabel, 150); setTimeout(fixTabLabel, 600); });
+    });
+    document.addEventListener("fullscreenchange", () => { setTimeout(fixTabLabel, 150); setTimeout(fixTabLabel, 600); });
+    document.addEventListener("webkitfullscreenchange", () => { setTimeout(fixTabLabel, 150); setTimeout(fixTabLabel, 600); });
 
     document.getElementById("tabbar").addEventListener("click", e => {
       const b = e.target.closest(".tab-btn");
