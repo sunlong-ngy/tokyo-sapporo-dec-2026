@@ -427,6 +427,9 @@
           padding-bottom: 0;
       }
 
+            /* Home > flights: old wording for the route, then just times + flight code pill */
+      .fl-home .sub { color: var(--text-muted); margin-top: .2rem; }
+      .fl-home .sub small { display: inline-block; font-size: .7rem; font-weight: 600; color: var(--cyan); background: rgba(2,132,199,.1); border-radius: 999px; padding: .05rem .55rem; margin-left: .3rem; line-height: 1.5; }
       .info-list .sub {
           display: block;
           color: var(--text-muted);
@@ -507,12 +510,18 @@
       /* ===== Places ===== */
       .place-list li { padding: 0; border: 0; animation: foldIn .25s ease; }
       .place-list li[hidden] { display: none; }
-      .pl-row { display: flex; align-items: center; gap: .65rem; padding: .6rem .2rem; border-bottom: 1px solid rgba(15,23,42,.08); }
+      /* time + tag on the first line, title underneath, map pin on the right (spanning both lines) */
+      .pl-row { display: grid; grid-template-columns: auto auto 1fr auto; grid-template-areas: "time tag . map" "title title title map"; align-items: center; column-gap: .5rem; row-gap: .3rem; padding: .6rem .2rem; border-bottom: 1px solid rgba(15,23,42,.08); }
+      .pl-main { display: contents; }
+      .pl-time { grid-area: time; }
+      .pl-main strong { grid-area: title; padding-left: .45rem; }
+      .pl-main .ptag { grid-area: tag; justify-self: start; }
+      .pl-map { grid-area: map; }
       .pl-row:last-child { border-bottom: 0; }
-      .pl-time { flex: 0 0 4.4rem; font-family: 'Space Grotesk', sans-serif; font-size: .74rem; font-weight: 700; color: var(--cyan); background: rgba(2,132,199,.08); border-radius: 10px; padding: .3rem .2rem; text-align: center; line-height: 1.3; }
+      .pl-time { flex: 0 0 auto; font-family: 'Space Grotesk', sans-serif; font-size: .74rem; font-weight: 700; color: var(--cyan); background: rgba(2,132,199,.08); border-radius: 999px; padding: .22rem .85rem; text-align: center; line-height: 1.3; white-space: nowrap; }
       .pl-main { flex: 1; min-width: 0; }
       .pl-main strong { display: block; font-size: .88rem; line-height: 1.5; }
-      .ptag { display: inline-block; font-style: normal; font-size: .68rem; font-weight: 700; color: #6d28d9; background: #ede9fe; border-radius: 999px; padding: .08rem .55rem; margin-top: .15rem; }
+      .ptag { display: inline-block; font-style: normal; font-size: .68rem; font-weight: 700; color: #6d28d9; background: #ede9fe; border-radius: 999px; padding: .08rem .55rem; margin-top: 0; }
       .pl-map { flex: 0 0 auto; width: 2.1rem; height: 2.1rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(2,132,199,.1); text-decoration: none; font-size: 1rem; transition: background .2s, transform .2s; }
       .pl-map:hover { background: rgba(2,132,199,.22); transform: scale(1.08); }
 
@@ -1447,6 +1456,10 @@
               -webkit-line-clamp: 2;
               line-clamp: 2;
           }
+          /* សង្ខេប (compact) mode: descriptions stay hidden inside the Klook container too */
+          #itineraryRoot.mode-compact .mp-klbody .event-desc {
+              display: none;
+          }
       }
 
       /* ===== TABS / BOTTOM NAV ===== */
@@ -1575,6 +1588,7 @@
 .mp-dayitem .x{font-size:.88rem;line-height:1.4;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;text-overflow:ellipsis}
 .mp-dayitem .mp-end{flex:none;display:flex;align-items:center;gap:.35rem}
 .mp-dayitem .d{margin-left:0;padding:.18rem .55rem;border-radius:999px;background:rgba(2,132,199,.1);font-size:.7rem}
+.mp-dayitem .d.km{background:rgba(5,150,105,.12);color:#047857;white-space:nowrap}
 .mp-dayitem .mp-arr{font-style:normal;font-size:1.3rem;line-height:1;color:var(--text-muted)}
 .mp-pop a{color:#0284c7;font-weight:700}
 .mp-klgrp{border-radius:22px;overflow:hidden;border:1.5px solid rgba(255,87,34,.45);background:linear-gradient(170deg,rgba(255,87,34,.12),rgba(255,171,64,.07) 60%,rgba(255,255,255,.35));box-shadow:0 10px 26px rgba(255,87,34,.16)}
@@ -1938,6 +1952,10 @@ html:has(body.lv-lock){background:#000}
       .fl-mid { display: flex; align-items: center; gap: .5rem; margin: .55rem 0 .55rem .2rem; color: #9ca3af; font-size: .78rem; }
       .fl-mid i { width: 0; height: 22px; border-left: 2px dotted #d1d5db; margin-right: .2rem; }
       .fl-mid span::before { content: "⏱ "; }
+      .fl-transit { display: flex; align-items: center; gap: .6rem; margin: -.15rem 0 .8rem; color: #065f46; font-size: .78rem; }
+      .fl-transit::before, .fl-transit::after { content: ""; flex: 1; border-top: 2px dotted rgba(16,185,129,.4); }
+      .fl-transit span { background: linear-gradient(135deg, rgba(16,185,129,.2), rgba(6,182,212,.2)); border-radius: 999px; padding: .25rem .8rem; font-weight: 600; text-align: center; }
+      .fl-transit b { font-weight: 800; }
       .gt-note { font-size: .74rem; color: var(--text-muted); margin-top: .5rem; line-height: 1.5; }
       /* ===== POSE TAB ===== */
       .ps-seg{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.8rem}
@@ -2368,22 +2386,24 @@ html:has(body.lv-lock){background:#000}
       <details class="glass-card fold fold-flights">
         <summary><h3>✈️ ជើងហោះហើរ</h3><span class="fold-count">៤</span><span class="chev" aria-hidden="true"></span></summary>
         <div class="fold-body">
-        <ul class="info-list">
+        <ul class="info-list fl-home">
           <li>
             <strong>១១ ធ្នូ៖ ភ្នំពេញ (KTI) → តូក្យូ (HND)</strong>
-            <span class="sub">Air China CA746 (00:25–06:15) • ប្តូរជើងនៅប៉េកាំង 3h 40m → CA133 (09:55–14:25)</span>
+            <span class="sub">00:25 – 06:15 <small>CA746</small></span>
+            <span class="sub">09:55 – 14:25 <small>CA133</small></span>
           </li>
           <li>
             <strong>១៣ ធ្នូ៖ តូក្យូ (HND) → សាប៉ូរ៉ូ (CTS)</strong>
-            <span class="sub">Hokkaido Int'l Airlines 021 (11:15–12:45)</span>
+            <span class="sub">11:15 – 12:45 <small>HD021</small></span>
           </li>
           <li>
             <strong>១៨ ធ្នូ៖ សាប៉ូរ៉ូ (CTS) → តូក្យូ (HND)</strong>
-            <span class="sub">Hokkaido Int'l Airlines 020 (12:20–14:00)</span>
+            <span class="sub">12:20 – 14:00 <small>HD020</small></span>
           </li>
           <li>
             <strong>១៩ ធ្នូ៖ តូក្យូ (HND) → ភ្នំពេញ (KTI)</strong>
-            <span class="sub">Air China CA182 (14:20–17:45) • ប្តូរជើងនៅប៉េកាំង 1h 10m → CA745 (18:55–23:10)</span>
+            <span class="sub">14:20 – 17:45 <small>CA182</small></span>
+            <span class="sub">18:55 – 23:10 <small>CA745</small></span>
           </li>
         </ul>
         </div>
@@ -2705,7 +2725,7 @@ html:has(body.lv-lock){background:#000}
 
     <!-- RECOMMENDED APPS -->
     <div class="section-head"><h2>📱 កម្មវិធី iPhone ណែនាំសម្រាប់ទៅជប៉ុន</h2></div>
-    <p class="app-sub" style="margin:-.4rem 0 .9rem">ចុចប៊ូតុង <b>App Store</b> ដើម្បីទាញយក ឬបើកកម្មវិធី — គួរទាញទុកមុនចេញដំណើរ ពេលមាន Wi-Fi។</p>
+    <p class="app-sub" style="margin:-.4rem 0 .9rem">ចុចប៊ូតុង <b>App Store</b> ដើម្បីទាញយក ឬបើកកម្មវិធី — គួរទាញទុកមុនចេញដំណើរ ពេលមាន Wi-Fi</p>
     <div class="ph-wrap" id="appsRoot"></div>
 
   </main>
@@ -3576,9 +3596,12 @@ html:has(body.lv-lock){background:#000}
       const home = document.getElementById("gtHome"); if (!home) return;
       const R = (day, i) => GT_RES[`${day}-${i}`] || { t: "-", g: "-", s: "" };
       let prev = null;
-      home.innerHTML = GT_FLIGHTS.map(f => {
+      home.innerHTML = GT_FLIGHTS.map((f, fi) => {
+        const pf = GT_FLIGHTS[fi - 1];
+        const tr = pf && pf.arr === f.dep && pf.arrAt && f.depAt && f.depAt > pf.arrAt && f.depAt - pf.arrAt < 24 * 3600e3
+          ? `<div class="fl-transit"><span>ប្តូរជើងនៅ ${GT_AP[f.dep] || f.dep} (${f.dep}) • រង់ចាំ <b>${gtDur(pf.arrAt, f.depAt)}</b></span></div>` : "";
         const dt = f.day !== prev ? `<h3 class="fl-date">${(ITINERARY.find(d => d.day === f.day) || {}).title || f.shortDate}</h3>` : ""; prev = f.day;
-        return dt + `<div class="fl-card">
+        return tr + dt + `<div class="fl-card">
         <div class="fl-head"><b>${f.code} ${f.num}</b><span>${f.airline}</span></div>
         ${gtLeg(f.dep, f.depTime, f.depTz, R(f.day, f.di), "dep", f.depAt)}
         <div class="fl-mid"><i></i><span>${gtDur(f.depAt, f.arrAt)}</span></div>
@@ -3648,7 +3671,7 @@ html:has(body.lv-lock){background:#000}
         sec.innerHTML = `
           <div class="day-sticky-header" data-toggle-day="${d.day}" role="button" aria-expanded="${!isCollapsed}">
             <div class="day-header-left">
-              <span class="day-badge-pill">ថ្ងៃទី ${d.day} • ${d.shortDate}</span>
+              <span class="day-badge-pill">ថ្ងៃទី ${d.day}</span>
               <div class="day-header-titles">
                 <h2>${d.title}</h2>
                 <div class="day-header-loc">📍 ${d.location}</div>
@@ -5242,8 +5265,9 @@ psRender("all");
       var t=li.querySelector('strong').textContent.trim();
       var m=t.match(/^(.*?)\s*\((.*)\)$/)||[0,t,''];
       var b=document.createElement('button');
-      b.type='button';b.className='dchip'+(i===0?' on':'');
-      b.innerHTML='<b>'+m[1]+'</b>'+(m[2]?'<small>'+m[2]+'</small>':'');
+      var kl={'១២ ធ្នូ':1,'១៤ ធ្នូ':1,'១៧ ធ្នូ':1}[m[1].trim()];   /* Klook tour days */
+      b.type='button';b.className='dchip'+(kl?' klook':'')+(i===0?' on':'');
+      b.innerHTML='<b>'+m[1]+'</b>'+((m[2]||kl)?'<small>'+m[2]+(kl?' 🎟️':'')+'</small>':'');
       b.onclick=function(){
         [].forEach.call(tabs.children,function(c,j){c.classList.toggle('on',c===b);lis[j].hidden=(c!==b);});
         b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
@@ -6917,7 +6941,7 @@ psRender("all");
       });
     });
     if (sel) { var all = dayStops(sel), sum = 0; for (var q = 1; q < all.length; q++) sum += kmBetween(all[q - 1].ll, all[q].ll); if (all.length > 1) list = '<div class="mp-sum">📏 សរុប ≈ ' + fmtKm(sum) + ' (ចម្ងាយបន្ទាត់ត្រង់)</div>' + list; }
-    if (!sel) ITINERARY.forEach(function (d) { var st = dayStops(d.day); if (st.length) list += '<button class="mp-item mp-dayitem' + (KLOOK[d.day] ? ' kl' : '') + '" data-day="' + d.day + '"><span class="n" style="background:' + COL[(d.day - 1) % COL.length] + '">' + d.day + '</span><span class="mp-tx"><span class="t">' + esc(d.shortDate || "") + (KLOOK[d.day] ? '<span class="mp-kb">🎟️ Klook</span>' : "") + '</span><span class="x">' + esc(d.title) + '</span></span><span class="mp-end"><span class="d">' + st.length + ' ចំណុច</span><i class="mp-arr" aria-hidden="true">›</i></span></button>'; });
+    if (!sel) ITINERARY.forEach(function (d) { var st = dayStops(d.day); if (st.length) { var ds = 0; for (var q2 = 1; q2 < st.length; q2++) ds += kmBetween(st[q2 - 1].ll, st[q2].ll); list += '<button class="mp-item mp-dayitem' + (KLOOK[d.day] ? ' kl' : '') + '" data-day="' + d.day + '"><span class="n" style="background:' + COL[(d.day - 1) % COL.length] + '">' + d.day + '</span><span class="mp-tx"><span class="t">ថ្ងៃទី ' + d.day + (KLOOK[d.day] ? '<span class="mp-kb">🎟️ Klook</span>' : "") + '</span><span class="x">' + esc(d.title) + '</span></span><span class="mp-end"><span class="d">' + st.length + ' ចំណុច</span>' + (st.length > 1 ? '<span class="d km">≈ ' + fmtKm(ds) + '</span>' : "") + '<i class="mp-arr" aria-hidden="true">›</i></span></button>'; } });
     document.getElementById("mpList").innerHTML = list;
     if (bounds.length) map.fitBounds(bounds, { padding: [34, 34], maxZoom: 15 });
   }
