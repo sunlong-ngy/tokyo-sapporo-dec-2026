@@ -1544,13 +1544,17 @@
 
 
 /* ===== MAP TAB ===== */
-#tab-map .app-wrap{padding-top:0}
+#tab-map .app-wrap{padding-top:0;padding-bottom:calc(6rem + env(safe-area-inset-bottom,0px))}
+#tab-flights .app-wrap,#tab-weather .app-wrap,#tab-live .app-wrap,#tab-outfit .app-wrap,#tab-pose .app-wrap,#tab-exchange .app-wrap,#tab-translate .app-wrap{padding-bottom:calc(6rem + env(safe-area-inset-bottom,0px))}
 #tab-map .app-title{margin-bottom:14px}
 .mp-chips{position:sticky;top:var(--tabbar-h,64px);z-index:80;margin:0 -1.15rem;padding:10px 1.15rem 8px!important;background:transparent;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);display:flex;gap:.5rem;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .mp-chips::-webkit-scrollbar{display:none}
 .mp-chip{flex:none;display:flex;align-items:center;gap:.35rem;padding:.45rem .8rem;border-radius:999px;border:1px solid var(--border-glass);background:#fff;color:var(--text-main);font-family:inherit;font-size:.84rem;font-weight:600;cursor:pointer;box-shadow:0 4px 14px rgba(15,23,42,.06);-webkit-tap-highlight-color:transparent}
 .mp-chip small{font-weight:500;opacity:.75}
 .mp-chip.on{background:linear-gradient(135deg,var(--cyan),var(--violet));color:#fff;border-color:transparent;box-shadow:0 8px 20px rgba(2,132,199,.3)}
+/* Klook days: orange border (stays visible when selected), same as home places tabs */
+.mp-chip.klook{border:1.1px solid #ffab91}
+.mp-chip.klook.on{border-color:#ff5722;box-shadow:0 0 0 2px rgba(255,87,34,.35),0 6px 14px rgba(2,132,199,.3)}
 .mp-box{position:relative;z-index:0;margin-top:14px;isolation:isolate;height:clamp(240px,38vh,420px);border-radius:var(--radius-lg);overflow:hidden;border:1px solid var(--border-glass);box-shadow:0 10px 30px rgba(15,23,42,.12);background:#e2e8f0}
 #mpMap{position:absolute;inset:0}
 .mp-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:1rem;color:var(--text-muted);z-index:500;background:#e2e8f0}
@@ -4928,7 +4932,7 @@ html:has(body.lv-lock){background:#000}
     let ofInit = false;
     const ofEl = id => document.getElementById(id);
     function ofChipsInit() {
-      ofEl("ofDays").innerHTML = ITINERARY.map(d => `<button class="day-chip" data-day="${d.day}"><b>ថ្ងៃ ${d.day}</b><small>${d.shortDate}</small></button>`).join("");
+      ofEl("ofDays").innerHTML = ITINERARY.map(d => `<button class="day-chip${typeof KLOOK_IT !== "undefined" && KLOOK_IT[d.day] ? " klook" : ""}" data-day="${d.day}"><b>ថ្ងៃ ${d.day}</b><small>${d.shortDate}${typeof KLOOK_IT !== "undefined" && KLOOK_IT[d.day] ? " 🎟️" : ""}</small></button>`).join("");
     }
     function ofPickToday() {
       const start = new Date(2026, 11, 11), now = new Date(); now.setHours(0, 0, 0, 0);
@@ -5982,6 +5986,8 @@ psRender("all");
 #ofDays .day-chip small{font-size:.74rem;font-weight:500;opacity:.75;color:inherit}
 #ofDays .day-chip.on{background:linear-gradient(135deg,var(--cyan),var(--violet));color:#fff;border-color:transparent;box-shadow:0 8px 20px rgba(2,132,199,.3)}
 #ofDays .day-chip.on small{color:#fff;opacity:.85}
+#ofDays .day-chip.klook{border:1.1px solid #ffab91}
+#ofDays .day-chip.klook.on{border-color:#ff5722;box-shadow:0 0 0 2px rgba(255,87,34,.35),0 6px 14px rgba(2,132,199,.3)}
 #tab-exchange .chip-row,#tab-exchange .fx-manual-chips{gap:.5rem;padding:4px 2px}
 #tab-exchange .chip{padding:.45rem .85rem;border-radius:999px;border:1px solid var(--border-glass);background:#fff;color:var(--text-main);font-size:.84rem;font-weight:600;box-shadow:0 4px 14px rgba(15,23,42,.06);-webkit-tap-highlight-color:transparent;transition:background .25s,color .25s,box-shadow .25s}
 #tab-exchange .chip:hover{color:var(--cyan);border-color:var(--border-glass)}
@@ -6626,7 +6632,7 @@ psRender("all");
   }
   function chips() {
     var el = document.getElementById("mpChips"), h = '<button class="mp-chip' + (sel === 0 ? " on" : "") + '" data-d="0">🗺️ ទាំងអស់</button>';
-    ITINERARY.forEach(function (d) { h += '<button class="mp-chip' + (sel === d.day ? " on" : "") + '" data-d="' + d.day + '">ថ្ងៃទី ' + d.day + ' <small>' + esc(d.shortDate || "") + '</small>' + (KLOOK[d.day] ? " 🎟️" : "") + (d.day === todayDay() ? " <i>ថ្ងៃនេះ</i>" : "") + '</button>'; });
+    ITINERARY.forEach(function (d) { h += '<button class="mp-chip' + (KLOOK[d.day] ? " klook" : "") + (sel === d.day ? " on" : "") + '" data-d="' + d.day + '">ថ្ងៃទី ' + d.day + ' <small>' + esc(d.shortDate || "") + '</small>' + (KLOOK[d.day] ? " 🎟️" : "") + (d.day === todayDay() ? " <i>ថ្ងៃនេះ</i>" : "") + '</button>'; });
     var prev = el.scrollLeft;
     el.innerHTML = h;
     el.scrollLeft = prev;
