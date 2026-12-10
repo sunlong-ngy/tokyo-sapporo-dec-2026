@@ -3575,10 +3575,6 @@ html:has(body.lv-lock){background:#000}
       GT_RES[`${d.day}-${i}`] = { t: gtDef(f.code, f.num, "dep"), g: "-", s: "" };
       if (j >= 0) { GT_RES[`${d.day}-${j}`] = { t: gtDef(f.code, f.num, "arr"), g: "-", s: "" }; }
     }));
-    // Snapshot from Trip.com, checked 10 Dec 2026 (not live): CA746 on 11 Dec
-    GT_FLIGHTS.filter(f => f.code === "CA" && f.num === "746" && f.shortDate && f.depAt === Date.UTC(2026, 11, 10, 17, 25)).forEach(f => {
-      Object.assign(GT_RES[`${f.day}-${f.di}`], { t: "T1", g: "A33A", c: "F9-F12" });
-    });
     const ARW = d => `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">${d === "arr" ? '<path d="M7 7l10 10M17 8v9H8"/>' : '<path d="M7 17 17 7M8 7h9v9"/>'}</svg>`;
     const BAG = '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="4.5" y="7.5" width="15" height="11.5" rx="2.2"/><path d="M9.2 7.5V5.6c0-.6.5-1.1 1.1-1.1h3.4c.6 0 1.1.5 1.1 1.1v1.9" fill="none" stroke-linecap="round"/><path d="M8.5 20.5v.2M15.5 20.5v.2" stroke-linecap="round"/></svg>';
     const gtInner = (r, dir) => {
@@ -3631,10 +3627,162 @@ html:has(body.lv-lock){background:#000}
         ${gtLeg(f.arr, f.arrTime, f.arrTz, f.ai >= 0 ? R(f.day, f.ai) : { t: gtDef(f.code, f.num, "arr"), g: "-", s: "" }, "arr", f.arrAt)}
       </div>`; }).join("");
       const st = document.getElementById("gtStamp");
-      if (st) st.textContent = gtUpdated ? "រាប់ថយក្រោយបានធ្វើបច្ចុប្បន្នភាព: " + new Date(gtUpdated).toLocaleTimeString("en-GB") + " • ច្រកឡើងយន្តហោះ៖ ទិន្នន័យ Trip.com ថ្ងៃ 10 Dec (មិនផ្ទាល់)" : "";
+      if (st) st.textContent = window.gtOffNote || "";   // normally hidden; shows only when using saved offline data
     }
 
-    window.gtRefresh = () => { gtUpdated = Date.now(); gtPaint(); };
+    // =====================================================
+    //  LIVE FLIGHT DATA (pull-to-refresh) : AeroDataBox via RapidAPI  (terminal, gate, check-in, baggage belt, status, revised times)
+    //  Trip.com has no public API and blocks browser (CORS) requests, so a real flight-status API is used instead.
+    //  Optional: set localStorage gtProxy to your own proxy URL (e.g. a Cloudflare Worker that scrapes Trip.com).
+    //  It is called as  <proxy>?flight=CA746&date=2026-12-11  and must return the same JSON shape as AeroDataBox.
+    // =====================================================
+    const GT_LS = k => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } };
+    const GT_LSET = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
+    window.gtSetKey = () => { const k = prompt("RapidAPI key (AeroDataBox). Leave empty to remove:", GT_LS("gtKey")); if (k !== null) GT_LSET("gtKey", k.trim()); return !!GT_LS("gtKey"); };
+    let gtMsg = "", gtBusy = false;
+    const gtCache = {};   // "CA746|2026-12-11" -> { at, data }  (60 s cache to save API quota)
+    const gtHHMM = v => { const m = /(?:^|[ T])(\d{2}):(\d{2})/.exec((v && (v.local || v)) || ""); return m ? m[1] + ":" + m[2] : ""; };
+    // ---- Default live source: Trip.com status page, read through a public CORS proxy (best effort, may break if Trip.com changes) ----
+    // Your own Worker (best): localStorage gtRawProxy = "https://YOUR-WORKER.workers.dev/"  -> called as <worker>?url=<encoded trip.com url>, returns the raw HTML
+    window.gtSetRaw = () => { const v = prompt("Your Cloudflare Worker URL (leave empty to remove):", GT_LS("gtRawProxy")); if (v !== null) GT_LSET("gtRawProxy", v.trim()); };
+    // Each source returns Trip.com's page; tried in order until one contains the flight card for the date (gate/terminal/counters).
+    const GT_SRC = [
+      ...(GT_LS("gtRawProxy") ? [{ n: "own worker", u: u => GT_LS("gtRawProxy") + (GT_LS("gtRawProxy").includes("?") ? "&" : "?") + "url=" + encodeURIComponent(u), h: {}, ms: 15000 }] : []),
+      { n: "jina html", u: u => "https://r.jina.ai/" + u, h: { "X-Return-Format": "html", "X-Locale": "en-US", "X-No-Cache": "true" }, ms: 20000 },
+      { n: "corsproxy", u: u => "https://corsproxy.io/?" + encodeURIComponent(u), h: {}, ms: 12000 },
+      { n: "allorigins", u: u => "https://api.allorigins.win/raw?url=" + encodeURIComponent(u), h: {}, ms: 12000 },
+      { n: "jina browser html", u: u => "https://r.jina.ai/" + u, h: { "X-Return-Format": "html", "X-Engine": "browser", "X-Timeout": "25", "X-Locale": "en-US", "X-No-Cache": "true" }, ms: 35000 }
+    ];
+    const GT_MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const gtPlain = h => h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ");
+    const gtTo24 = (t, ap) => { if (!ap) return t; const [h, mi] = t.split(":").map(Number); return String((h % 12) + (/pm/i.test(ap) ? 12 : 0)).padStart(2, "0") + ":" + String(mi).padStart(2, "0"); };
+    function gtTripParse(raw, f, date) {
+      const txt = gtPlain(raw), mon = GT_MON[+date.slice(5, 7) - 1], day = +date.slice(8, 10);
+      const re = /(\d{1,2}:\d{2})\s*([AP]M)?\s*Scheduled\s*:?\s*(\d{1,2}:\d{2})\s*([AP]M)?\s*,?\s*(?:([A-Z][a-z]{2})\.?\s+(\d{1,2})|(\d{1,2})\s+([A-Z][a-z]{2}))/g, hits = []; let m;
+      while ((m = re.exec(txt))) hits.push({ i: m.index, end: re.lastIndex, act: gtTo24(m[1], m[2]), sch: gtTo24(m[3], m[4]), mon: m[5] || m[8], day: +(m[6] || m[7]) });
+      const k = hits.findIndex(h => h.mon === mon && h.day === day);
+      const term = x => { const t = /Airport\s*(T\d)\b/.exec(x) || /Airport\s+([A-Z])(?=\s|$)/.exec(x) || /\b(T\d)\b/.exec(x); return t ? t[1].replace(/^T/, "") : ""; };
+      const val = (x, label) => { const r = new RegExp(label + "\\s*([A-Z0-9][A-Z0-9\\-,]*)").exec(x); return r && r[1] !== "--" ? r[1] : ""; };
+      const hm = v => "x " + v.padStart(5, "0");
+      if (k >= 0 && hits[k + 1]) {
+        const d = hits[k], a = hits[k + 1], depSeg = txt.slice(d.end, a.i), arrSeg = txt.slice(a.end, hits[k + 2] ? hits[k + 2].i : a.end + 700);
+        const pre = txt.slice(Math.max(0, d.i - 220), d.i);
+        const st = (/(Arrived|En Route|Departed|Cancel+ed|Scheduled|Delayed|Boarding)(?!.*(Arrived|En Route|Departed|Cancel+ed|Scheduled|Delayed|Boarding))/i.exec(pre) || [])[1] || "";
+        return { cards: true, txt, dates: hits.map(h => h.mon + " " + h.day).join(", "), rec: [{ status: st, departure: { airport: { iata: f.dep }, terminal: term(depSeg), gate: val(arrSeg, "Boarding Gate"), checkInDesk: val(arrSeg, "Check-in Counter"),
+            scheduledTime: { local: hm(d.sch) }, revisedTime: { local: hm(d.act) } },
+          arrival: { terminal: term(arrSeg), gate: val(arrSeg, "Arrival Gate"), baggageBelt: val(arrSeg, "Baggage"), scheduledTime: { local: hm(a.sch) }, revisedTime: { local: hm(a.act) } } }] };
+      }
+      // fallback: the "Flight History" table row (status + times only, no gate)
+      const hr = new RegExp(mon + "\\s+" + day + "[\\s|]+[A-Za-z .'-]{1,40}?\\(([A-Z]{3})\\)[\\s|]+[A-Za-z .'-]{1,40}?\\(([A-Z]{3})\\)[\\s|]+\\S+[\\s|]+(\\d{1,2}:\\d{2}|--)[\\s|]+(\\d{1,2}:\\d{2}|--)[\\s|]+(Arrived|Scheduled|Cancel+ed|Delayed|En Route|Departed)").exec(txt);
+      if (hr) return { cards: false, txt, dates: "history row only", rec: [{ status: hr[5], departure: { airport: { iata: f.dep } }, arrival: {} }] };
+      return { cards: false, txt, dates: hits.map(h => h.mon + " " + h.day).join(", ") || "none", rec: null };
+    }
+    async function gtTripFlight(f, date) {
+      const id = f.code + f.num, url = `https://www.trip.com/flights/status-${(f.code + String(f.num).padStart(3, "0")).toLowerCase()}/`;
+      console.log("[gt] requesting", id, date); let best = null, err;
+      for (const sx of GT_SRC) {
+        const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), sx.ms);
+        try {
+          const r = await fetch(sx.u(url), { signal: ctl.signal, cache: "no-store", headers: sx.h });
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          const raw = await r.text();
+          if (raw.length < 2000) throw new Error("page too short (" + raw.length + ")");
+          if (/Target URL returned error 404|Page not found/i.test(raw.slice(0, 600))) { console.log("[gt]", id, "404 on Trip.com via", sx.n); return []; }
+          const p = gtTripParse(raw, f, date);
+          console.log("[gt]", id, date, "via", sx.n, "bytes:", raw.length, "| cards:", p.cards, "| dates:", p.dates);
+          if (p.cards) return p.rec;
+          if (p.rec && !best) best = p.rec;
+          if (!p.rec) { const z = /(Boarding Gate|Check-in Counter)/.exec(p.txt), q = raw.search(/boardingGate|boarding_gate|BoardingGate/); console.log("[gt] no card in", sx.n, "| text anchor:", z ? JSON.stringify(p.txt.slice(Math.max(0, z.index - 100), z.index + 250)) : "none", "| raw anchor:", q >= 0 ? JSON.stringify(raw.slice(Math.max(0, q - 150), q + 250)) : "none"); }
+        } catch (e) { err = e; console.log("[gt]", id, sx.n, "failed:", e && e.message); }
+        finally { clearTimeout(t); }
+      }
+      if (best) return best;
+      if (err) throw err;
+      return [];
+    }
+
+    async function gtFetchFlight(f) {
+      const date = new Date(f.depAt + GT_TZ[f.dep] * 3600e3).toISOString().slice(0, 10);   // local departure date
+      const ck = f.code + f.num + "|" + date, hit = gtCache[ck];
+      if (hit && Date.now() - hit.at < 60000) return hit.data;
+      const proxy = GT_LS("gtProxy"), key = GT_LS("gtKey");
+      if (!proxy && !key) { const d = await gtTripFlight(f, date); gtCache[ck] = { at: Date.now(), data: d }; return d; }
+      const url = proxy ? `${proxy}${proxy.includes("?") ? "&" : "?"}flight=${f.code}${f.num}&date=${date}`
+                        : `https://aerodatabox.p.rapidapi.com/flights/number/${f.code}${f.num}/${date}?dateLocalRole=Both&withAircraftImage=false&withLocation=false`;
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 12000);
+      try {
+        const r = await fetch(url, { signal: ctl.signal, cache: "no-store", headers: proxy ? {} : { "X-RapidAPI-Key": key, "X-RapidAPI-Host": "aerodatabox.p.rapidapi.com" } });
+        if (r.status === 204 || r.status === 404) return [];
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const data = await r.json(); gtCache[ck] = { at: Date.now(), data }; return data;
+      } finally { clearTimeout(t); }
+    }
+    function gtStatus(apiStatus, sch, act) {
+      let d = act && sch ? gtMin(act) - gtMin(sch) : 0; if (d > 720) d -= 1440; if (d < -720) d += 1440;
+      const st = String(apiStatus || "").replace(/([a-z])([A-Z])/g, "$1 $2");
+      if (/cancel/i.test(st)) return "Canceled";
+      if (/divert/i.test(st)) return "Diverted";
+      if (/delay/i.test(st) || d >= 5) return d >= 5 ? "Late" : "Delayed";
+      if (d <= -5) return "Early";
+      if (/^(departed|arrived|boarding|gate closed|check in|approaching|en route)$/i.test(st)) return st;
+      return "On Time";
+    }
+    function gtApply(f, list) {
+      const rec = (Array.isArray(list) ? list : []).find(x => x.departure && x.departure.airport && x.departure.airport.iata === f.dep) || (Array.isArray(list) ? list[0] : null);
+      if (!rec) return false;
+      const put = (key, leg, dir) => {
+        if (!leg) return; const r = GT_RES[key]; if (!r) return;
+        const tm = leg.terminal ? String(leg.terminal) : "", gate = leg.gate ? String(leg.gate) : "";
+        if (tm) r.t = /^\d+$/.test(tm) ? "T" + tm : tm;
+        if (gate) r.g = gate;
+        const sch = gtHHMM(leg.scheduledTime), act = gtHHMM(leg.revisedTime || leg.predictedTime || leg.runwayTime);
+        if (sch) r.sch = sch; if (act) r.act = act;
+        r.s = gtStatus(rec.status, sch, act);
+        if (dir === "dep" && leg.checkInDesk) r.c = String(leg.checkInDesk);
+        if (dir === "arr" && leg.baggageBelt) r.b = String(leg.baggageBelt);
+      };
+      put(`${f.day}-${f.di}`, rec.departure, "dep");
+      if (f.ai >= 0) put(`${f.day}-${f.ai}`, rec.arrival, "arr");
+      return true;
+    }
+    // ---- offline cache: live results are saved in localStorage and restored on open / when the network fails ----
+    const GT_SAVE_KEY = "gtSavedV1", GT_FIELDS = ["t", "g", "c", "b", "s", "sch", "act"];
+    let gtSavedAt = 0, gtLastAt = 0;
+    function gtSave() {
+      try {
+        const o = {}; Object.keys(GT_RES).forEach(k => { const r = GT_RES[k], x = {}; GT_FIELDS.forEach(f => { if (r[f] != null && r[f] !== "") x[f] = r[f]; }); o[k] = x; });
+        gtSavedAt = Date.now(); localStorage.setItem(GT_SAVE_KEY, JSON.stringify({ at: gtSavedAt, res: o }));
+      } catch (e) {}
+    }
+    function gtRestore() {
+      try {
+        const j = JSON.parse(localStorage.getItem(GT_SAVE_KEY) || "null"); if (!j || !j.res) return;
+        Object.keys(j.res).forEach(k => { if (GT_RES[k]) Object.assign(GT_RES[k], j.res[k]); });
+        gtSavedAt = j.at || 0; gtUpdated = gtSavedAt || gtUpdated;
+      } catch (e) {}
+    }
+    const gtOff = on => { window.gtOffNote = on && gtSavedAt ? "📴 Offline • ទិន្នន័យរក្សាទុកនៅ " + new Date(gtSavedAt).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : ""; };
+    window.gtRefresh = async (silent) => {
+      if (gtBusy) return;
+      if (silent === true && Date.now() - gtLastAt < 20000) return;   // auto refresh on tab enter: skip if just refreshed
+      gtBusy = true;
+      try {
+        if (navigator.onLine === false) { gtOff(true); gtMsg = "offline"; return; }
+        const now = Date.now();
+        // flights from 24 h ago to 7 days ahead
+        const list = GT_FLIGHTS.filter(f => f.depAt && (f.arrAt || f.depAt) > now - 24 * 3600e3 && f.depAt < now + 7 * 24 * 3600e3);
+        try { console.log("[gt] refresh", new Date(now).toISOString(), "flights in window:", list.map(f => f.code + f.num)); } catch (e) {}
+        if (!list.length) { gtMsg = "មិនមានជើងហោះហើរក្នុង 7 ថ្ងៃខាងមុខ"; return; }
+        const res = await Promise.allSettled(list.map(f => gtFetchFlight(f).then(d => gtApply(f, d))));
+        const ok = res.filter(x => x.status === "fulfilled" && x.value).length, bad = res.find(x => x.status === "rejected");
+        gtUpdated = Date.now(); gtLastAt = gtUpdated;
+        if (ok > 0) { gtSave(); gtOff(false); } else if (bad) gtOff(true); else gtOff(false);
+        gtMsg = `ទិន្នន័យផ្ទាល់៖ ${ok}/${list.length} ជើង` + (bad ? ` • កំហុស: ${bad.reason && bad.reason.message || bad.reason}` : "");
+      } catch (e) { gtMsg = "កំហុស: " + (e && e.message || e); gtOff(true); }
+      finally { gtBusy = false; if (!gtUpdated) gtUpdated = Date.now(); gtPaint(); }
+    };
+    window.addEventListener("offline", () => { gtOff(true); gtPaint(); });
+    window.addEventListener("online", () => { if (document.getElementById("tab-flights") && document.getElementById("tab-flights").classList.contains("active")) window.gtRefresh(); });
 
     // Klook tour ranges (0-based event index, inclusive): meeting point → return to city
     const KLOOK_IT = {
@@ -5235,7 +5383,14 @@ html:has(body.lv-lock){background:#000}
       } catch (e) {}
     })();
   
+    gtRestore();   // show last saved (offline) data immediately
     gtPaint();
+    (function () {   // fetch live data every time the Flight tab is opened (no pull needed)
+      const tf = document.getElementById("tab-flights"); if (!tf) return;
+      let was = tf.classList.contains("active");
+      if (was) window.gtRefresh(true);
+      new MutationObserver(() => { const now = tf.classList.contains("active"); if (now && !was) window.gtRefresh(true); was = now; }).observe(tf, { attributes: true, attributeFilter: ["class"] });
+    })();
 </script>
 
 <script>
@@ -6260,8 +6415,10 @@ psRender("all");
       el.classList.add("anim", "loading"); el.classList.remove("ready");
       el.style.transform = "translateY(16px)"; el.style.opacity = "1";
       if (flActive()){
-        window.gtRefresh();   // repaint status and countdowns in place
-        setTimeout(function(){ arrow.textContent = "↓"; el.classList.remove("loading"); loading = false; reset(); }, 600);
+        var t0f = Date.now();
+        Promise.resolve(window.gtRefresh()).finally(function(){   // live request, then repaint
+          setTimeout(function(){ arrow.textContent = "↓"; el.classList.remove("loading"); loading = false; reset(); }, Math.max(0, 600 - (Date.now() - t0f)));
+        });
       } else if (fxActive()){
         // exchange tab: same action as the 🔄 ទាញអត្រា button
         var b = fxBtn(); if (b && !b.disabled) b.click();
