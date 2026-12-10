@@ -1857,6 +1857,14 @@ html:has(body.lv-lock){background:#000}
       .ck-item.done .ck-txt { color: var(--text-muted); text-decoration: line-through; }
       .ck-imp { display: inline-block; margin-left: .4rem; font-size: .68rem; font-weight: 700; color: #be123c; background: #ffe4e6; border-radius: 999px; padding: .02rem .5rem; vertical-align: middle; }
       .ck-only .ck-item.done, .ck-only .ck-sec.all { display: none; }
+.ck-row { display: flex; align-items: center; gap: .3rem; }
+.ck-row .ck-item { flex: 1; min-width: 0; }
+.ck-ed { flex: none; width: 30px; height: 30px; padding: 0; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; color: #b45309; cursor: pointer; font-size: .9rem; }
+.ck-add { width: 100%; margin-top: .5rem; justify-content: center; }
+.ck-only .ck-row:has(.ck-item.done) { display: none; }
+#ckList .ck-row, #ckList summary { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#ckList .ck-drag { background: #e0f2fe; border-radius: 12px; box-shadow: 0 8px 22px rgba(2,132,199,.28); }
+#ckList.ck-sorting .ck-items { display: none; }
       .btn {
           border: 1px solid var(--border-glass); background: #fff; color: var(--text-main);
           border-radius: 12px; padding: .55rem .9rem; cursor: pointer;
@@ -4333,21 +4341,115 @@ html:has(body.lv-lock){background:#000}
     let ck = {};
     try { ck = JSON.parse(localStorage.getItem(CK_KEY) || "{}") || {}; } catch (e) { ck = {}; }
     function ckSave() { try { localStorage.setItem(CK_KEY, JSON.stringify(ck)); } catch (e) {} }
+    // CK_DATA is only the starting list. Once this device edits it, its own copy is used.
+    const CK_DATA_KEY = "tripChecklistDataV1";
+    const ckDefault = () => JSON.parse(JSON.stringify(CK_DATA));
+    let ckData = ckDefault(), ckEditing = true;
+    try { const v = JSON.parse(localStorage.getItem(CK_DATA_KEY)); if (Array.isArray(v) && v.every(c => c && Array.isArray(c.items))) ckData = v; } catch (e) {}
+    function ckStore() { try { localStorage.setItem(CK_DATA_KEY, JSON.stringify(ckData)); } catch (e) { alert("មិនអាចរក្សាទុកបានទេ"); } }
+    const ckEsc = x => String(x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    const ckBtn = (act, c, i, label, name) => `<button type="button" class="ck-ed" data-act="${act}" data-c="${c}" data-i="${i}" aria-label="${name}" title="${name}">${label}</button>`;
     function ckBuild() {
-      document.getElementById("ckList").innerHTML = CK_DATA.map(sec =>
-        `<details class="panel-card ck-sec" open><summary><span class="ck-h">${sec.icon} ${sec.title}</span><span class="ck-cnt"></span></summary><div class="ck-items">` +
-        sec.items.map(it => `<label class="ck-item" data-id="${it[0]}"><input type="checkbox" data-id="${it[0]}"><span class="ck-box"></span><span class="ck-txt">${it[1]}${it[2] ? '<b class="ck-imp">សំខាន់</b>' : ""}</span></label>`).join("") +
-        `</div></details>`).join("");
-      document.querySelectorAll("#ckList input").forEach(i => { i.checked = !!ck[i.dataset.id]; });
+      const list = document.getElementById("ckList");
+      const shut = [...list.querySelectorAll(".ck-sec")].map(x => !x.open);
+      list.classList.toggle("ck-editing", ckEditing);
+      list.innerHTML = ckData.map((sec, c) =>
+        `<details data-c="${c}" class="panel-card ck-sec"${shut[c] ? "" : " open"}><summary><span class="ck-h">${ckEsc(sec.icon)} ${ckEsc(sec.title)}</span>${ckEditing ? ckBtn("catEdit", c, -1, "✏️", "កែប្រភេទ") + ckBtn("catDel", c, -1, "🗑", "លុបប្រភេទ") : ""}<span class="ck-cnt"></span></summary><div class="ck-items">` +
+        sec.items.map((it, i) => `<div class="ck-row"><label class="ck-item" data-id="${ckEsc(it[0])}"><input type="checkbox" data-id="${ckEsc(it[0])}"><span class="ck-box"></span><span class="ck-txt">${ckEsc(it[1])}${it[2] ? '<b class="ck-imp">សំខាន់</b>' : ""}</span></label>${ckEditing ? ckBtn("imp", c, i, it[2] ? "★" : "☆", "សំខាន់") + ckBtn("itemEdit", c, i, "✏️", "កែ") + ckBtn("itemDel", c, i, "🗑", "លុប") : ""}</div>`).join("") +
+        `<button type="button" class="btn ck-add" data-act="itemAdd" data-c="${c}">＋ បន្ថែមរបស់</button></div></details>`).join("") +
+        `<button type="button" class="btn ck-add" data-act="catAdd">＋ បន្ថែមប្រភេទ</button>`;
+      list.querySelectorAll("input").forEach(i => { i.checked = !!ck[i.dataset.id]; });
       ckUpdate();
     }
+    document.getElementById("ckList").addEventListener("click", e => {
+      const b = e.target.closest("[data-act]"); if (!b) return;
+      e.preventDefault();
+      const act = b.dataset.act, c = +b.dataset.c, i = +b.dataset.i, sec = ckData[c];
+      const ask = (msg, old) => (prompt(msg, old || "") || "").trim();
+      const uid = () => "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      if (act === "itemAdd") { const t = ask("ឈ្មោះរបស់ថ្មី"); if (!t) return; sec.items.push([uid(), t, 0]); }
+      else if (act === "itemEdit") { const t = ask("កែឈ្មោះ", sec.items[i][1]); if (!t) return; sec.items[i][1] = t; }
+      else if (act === "imp") sec.items[i][2] = sec.items[i][2] ? 0 : 1;
+      else if (act === "itemDel") { if (!confirm("លុប «" + sec.items[i][1] + "»?")) return; delete ck[sec.items[i][0]]; sec.items.splice(i, 1); ckSave(); }
+      else if (act === "catAdd") { const t = ask("ឈ្មោះប្រភេទថ្មី"); if (!t) return; ckData.push({ icon: "📌", title: t, items: [] }); }
+      else if (act === "catEdit") { const t = ask("កែឈ្មោះប្រភេទ", sec.title); if (!t) return; sec.title = t; }
+      else if (act === "catDel") { if (!confirm("លុបប្រភេទ «" + sec.title + "» និងរបស់ទាំងអស់ក្នុងនោះ?")) return; sec.items.forEach(it => delete ck[it[0]]); ckData.splice(c, 1); ckSave(); }
+      ckStore(); ckBuild();
+    });
+    // ----- Hold, then drag: reorder items (also across categories) and categories -----
+    (function () {
+      const list = document.getElementById("ckList");
+      let el = null, isCat = false, timer = 0, on = false, x = 0, y = 0, x0 = 0, y0 = 0, raf = 0, endedAt = 0;
+      function place() {
+        const hit = document.elementFromPoint(x, y); if (!hit || !list.contains(hit)) return;
+        const over = hit.closest(isCat ? ".ck-sec" : ".ck-row");
+        if (over) {
+          if (over === el) return;
+          const r = over.getBoundingClientRect();
+          over.parentNode.insertBefore(el, y > r.top + r.height / 2 ? over.nextSibling : over);
+        } else if (!isCat) {   // empty category, its header or its add button
+          const sec = hit.closest(".ck-sec"); if (!sec || !sec.open || sec.contains(el)) return;
+          const box = sec.querySelector(".ck-items");
+          box.insertBefore(el, hit.closest("summary") ? box.firstChild : box.querySelector(".ck-add"));
+        }
+      }
+      function scroll() {   // keep scrolling while held near the top or bottom edge
+        const d = y < 110 ? -9 : y > innerHeight - 90 ? 9 : 0;
+        if (d) { window.scrollBy({ top: d, behavior: "instant" }); place(); }
+        raf = requestAnimationFrame(scroll);
+      }
+      function lift() {
+        on = true; el.classList.add("ck-drag");
+        if (isCat) {   // fold every category while moving one, and keep it under the finger
+          list.classList.add("ck-sorting");
+          window.scrollBy({ top: el.getBoundingClientRect().top - (y - 28), behavior: "instant" });
+        }
+        if (navigator.vibrate) navigator.vibrate(15);
+        raf = requestAnimationFrame(scroll);
+      }
+      function down(target, px, py) {
+        clearTimeout(timer);
+        if (on || target.closest("button")) return;
+        const sum = target.closest("summary");
+        el = sum ? sum.parentNode : target.closest(".ck-row"); if (!el) return;
+        isCat = !!sum; x = x0 = px; y = y0 = py;
+        timer = setTimeout(lift, 350);
+      }
+      function move(px, py, e) {
+        x = px; y = py;
+        if (on) { if (e.cancelable) e.preventDefault(); place(); }
+        else if (Math.hypot(px - x0, py - y0) > 8) clearTimeout(timer);   // a normal scroll
+      }
+      function up(e) {
+        clearTimeout(timer);
+        if (!on) return;
+        on = false; endedAt = Date.now(); cancelAnimationFrame(raf);
+        if (e && e.cancelable) e.preventDefault();
+        el.classList.remove("ck-drag"); list.classList.remove("ck-sorting");
+        const byId = {}; ckData.forEach(c => c.items.forEach(it => { byId[it[0]] = it; }));
+        ckData = [...list.querySelectorAll(".ck-sec")].map(sec => Object.assign({}, ckData[+sec.dataset.c], {
+          items: [...sec.querySelectorAll(".ck-item")].map(l => byId[l.dataset.id])
+        }));
+        ckStore(); ckBuild();
+      }
+      list.addEventListener("touchstart", e => { if (e.touches.length === 1) down(e.target, e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      list.addEventListener("touchmove", e => move(e.touches[0].clientX, e.touches[0].clientY, e), { passive: false });
+      list.addEventListener("touchend", up);
+      list.addEventListener("touchcancel", up);
+      list.addEventListener("mousedown", e => { if (e.button === 0) down(e.target, e.clientX, e.clientY); });
+      document.addEventListener("mousemove", e => { if (el) move(e.clientX, e.clientY, e); });
+      document.addEventListener("mouseup", () => up());
+      list.addEventListener("contextmenu", e => e.preventDefault());
+      // a drop must not also tick the box or fold the category
+      list.addEventListener("click", e => { if (Date.now() - endedAt < 350) { e.preventDefault(); e.stopPropagation(); } }, true);
+    })();
     function ckUpdate() {
       let done = 0, total = 0;
       document.querySelectorAll("#ckList .ck-item").forEach(l => l.classList.toggle("done", !!ck[l.dataset.id]));
       document.querySelectorAll("#ckList .ck-sec").forEach(sec => {
         const n = sec.querySelectorAll(".ck-item").length, d = sec.querySelectorAll(".ck-item.done").length;
         sec.querySelector(".ck-cnt").textContent = d + "/" + n;
-        sec.classList.toggle("all", d === n); done += d; total += n;
+        sec.classList.toggle("all", n > 0 && d === n); done += d; total += n;
       });
       const pct = total ? Math.round(done / total * 100) : 0;
       document.getElementById("ckSumNum").textContent = done + "/" + total;
