@@ -3582,6 +3582,12 @@ html:has(body.lv-lock){background:#000}
     const gtHM = ms => { const m = Math.round(Math.abs(ms) / 60000), h = Math.floor(m / 60); return h ? `${h}h ${m % 60}m` : `${m}m`; };
     const gtCap = s => s.replace(/^on time$/i, "On Time");
     const DOT = d => `<span class="fl-ic"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${d === "arr" ? '<path d="M7 7l10 10M17 8v9H8"/>' : '<path d="M7 17 17 7M8 7h9v9"/>'}</svg></span>`;
+    const GT_LL = { KTI: [11.36, 104.92], PEK: [40.08, 116.58], HND: [35.55, 139.78], CTS: [42.78, 141.69] };
+    const gtKm = (a, b) => {   // great-circle distance between the two airports, rounded to 10 km
+      const A = GT_LL[a], B = GT_LL[b]; if (!A || !B) return "";
+      const r = Math.PI / 180, h = Math.sin((B[0] - A[0]) * r / 2) ** 2 + Math.cos(A[0] * r) * Math.cos(B[0] * r) * Math.sin((B[1] - A[1]) * r / 2) ** 2;
+      return " • ≈ " + (Math.round(1274.2 * Math.asin(Math.sqrt(h))) * 10).toLocaleString("en-US") + " km";
+    };
     function gtLeg(iata, time, tz, r, dir, at) {
       const st = gtCap(r.s || "Scheduled");
       const moved = r.act && r.sch && r.act !== r.sch && /late|early|delay/i.test(st);
@@ -3593,7 +3599,7 @@ html:has(body.lv-lock){background:#000}
         if (ms < 48 * 3600e3 && ms > -6 * 3600e3) rel = ms >= 0 ? (dir === "arr" ? "Arrives in " : "Departs in ") + gtHM(ms) : gtHM(ms) + " ago";
       }
       return `<div class="fl-leg"><div class="fl-ap">${DOT(dir)}<b>${iata}</b><span>• ${GT_AP[iata] || ""}</span></div>
-        <div class="fl-row"><div><div class="fl-time ${gtTone(st)}">${shown}${moved ? `<s>${gt24(time)}</s>` : ""}</div><div class="fl-stat"><span class="${gtTone(st)}">${st}</span>${rel ? " • " + rel : (tz ? " • " + tz : "")}</div>${r.c ? `<div class="fl-stat">Check-in <b>${r.c}</b></div>` : ""}</div>${gtInner(r, dir)}</div></div>`;
+        <div class="fl-row"><div><div class="fl-time ${gtTone(st)}">${shown}${moved ? `<s>${gt24(time)}</s>` : ""}</div><div class="fl-stat"><span class="${gtTone(st)}">${st}</span>${rel ? " • " + rel : (tz ? " • " + tz : "")}</div>${r.c ? `<div style="display:inline-flex;align-items:center;gap:8px;margin-top:4px;padding:1px 10px;line-height:1.5;border-radius:999px;background:linear-gradient(90deg,#e0f2fe,#ede9fe);border:1px solid #d6e4fb;font-size:.74rem;color:#475569">🧳 Check-in Counter <b style="font-size:.84rem;color:#0369a1;font-weight:800">${r.c}</b></div>` : ""}</div>${gtInner(r, dir)}</div></div>`;
     }
     function gtPaint() {
       const home = document.getElementById("gtHome"); if (!home) return;
@@ -3607,7 +3613,7 @@ html:has(body.lv-lock){background:#000}
         return tr + dt + `<div class="fl-card">
         <div class="fl-head"><b>${f.code} ${f.num}</b><span>${f.airline}</span></div>
         ${gtLeg(f.dep, f.depTime, f.depTz, R(f.day, f.di), "dep", f.depAt)}
-        <div class="fl-mid"><i></i><span>${gtDur(f.depAt, f.arrAt)}</span></div>
+        <div class="fl-mid"><i></i><span>${gtDur(f.depAt, f.arrAt)}${gtKm(f.dep, f.arr)}</span></div>
         ${gtLeg(f.arr, f.arrTime, f.arrTz, f.ai >= 0 ? R(f.day, f.ai) : { t: gtDef(f.code, f.num, "arr"), g: "-", s: "" }, "arr", f.arrAt)}
       </div>`; }).join("");
       const st = document.getElementById("gtStamp");
