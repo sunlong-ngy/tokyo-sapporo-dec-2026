@@ -3579,9 +3579,13 @@ html:has(body.lv-lock){background:#000}
     const BAG = '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="4.5" y="7.5" width="15" height="11.5" rx="2.2"/><path d="M9.2 7.5V5.6c0-.6.5-1.1 1.1-1.1h3.4c.6 0 1.1.5 1.1 1.1v1.9" fill="none" stroke-linecap="round"/><path d="M8.5 20.5v.2M15.5 20.5v.2" stroke-linecap="round"/></svg>';
     const gtInner = (r, dir) => {
       const g = r.g === "-" ? "--" : r.g, t = r.t === "-" ? "--" : (/^T\d+$/i.test(r.t) ? r.t.slice(1) : r.t);
-      const gate = `<span class="gt-grp">${g === "--" ? "" : `<span class="gt-badge">${ARW(dir)}<b>${g}</b></span>`}<span class="gt-term">Terminal <b>${t}</b></span></span>`;
-      if (dir !== "arr" || !r.b) return gate;  // baggage badge only when a belt number exists
-      return `<span class="gt-pair"><span class="gt-grp"><span class="gt-badge" title="Baggage claim">${BAG}<b>${r.b}</b></span><span class="gt-term">&nbsp;</span></span>${gate}</span>`;
+      const term = `<span class="gt-term">Terminal <b>${t}</b></span>`;
+      const bag = `<span class="gt-badge" title="Baggage claim">${BAG}<b>${r.b}</b></span>`;
+      const hasBag = dir === "arr" && r.b;   // baggage badge only when a belt number exists
+      if (g === "--") return `<span class="gt-grp">${hasBag ? bag : ""}${term}</span>`;   // no gate: baggage (if any) takes the right-hand slot
+      const gate = `<span class="gt-grp"><span class="gt-badge">${ARW(dir)}<b>${g}</b></span>${term}</span>`;
+      if (!hasBag) return gate;
+      return `<span class="gt-pair"><span class="gt-grp">${bag}<span class="gt-term">&nbsp;</span></span>${gate}</span>`;   // gate stays right, baggage left
     };
     let gtUpdated = null;
     const GT_AP = { KTI: "Techo Intl.", PEK: "Beijing Capital Intl.", HND: "Tokyo Haneda", CTS: "New Chitose" };
