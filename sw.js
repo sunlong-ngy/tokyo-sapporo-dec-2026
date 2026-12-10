@@ -45,7 +45,7 @@ self.addEventListener("fetch", function (e) {
   /* the page itself: network first (so updates arrive), saved copy when offline */
   if (req.mode === "navigate") {
     e.respondWith(fetch(req).then(function (res) {
-      var copy = res.clone(); caches.open(PAGES).then(function (c) { c.put(self.registration.scope, copy); });
+      if (res.ok) { var copy = res.clone(); caches.open(PAGES).then(function (c) { c.put(self.registration.scope, copy); }); }
       return res;
     }).catch(function () {
       return caches.match(self.registration.scope).then(function (r) { return r || caches.match(req); });
