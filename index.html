@@ -1931,7 +1931,7 @@ html:has(body.lv-lock){background:#000}
 
       /* Flighty-style gate badges (light) */
       .gt-grp { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-      .gt-badge { display: inline-flex; align-items: center; gap: 3px; padding: .1rem .5rem; border-radius: 9px; background: #f9c823; color: #111; font-weight: 800; font-size: 1.1rem; line-height: 1.25; letter-spacing: 0; }
+      .gt-badge { display: inline-flex; align-items: center; gap: 3px; padding: .1rem .6rem; min-height: 2.1rem; border-radius: 9px; background: #f9c823; color: #111; font-weight: 800; font-size: 1.1rem; line-height: 1.25; letter-spacing: 0; }
       .gt-term { font-size: .78rem; color: #8a8f98; }
       .gt-term b { color: #3b3f46; font-weight: 700; }
       .fl-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 18px; padding: .9rem 1rem; margin-bottom: .8rem; box-shadow: 0 4px 16px rgba(15,23,42,.05); }
@@ -3561,6 +3561,10 @@ html:has(body.lv-lock){background:#000}
       GT_RES[`${d.day}-${i}`] = { t: gtDef(f.code, f.num, "dep"), g: "-", s: "" };
       if (j >= 0) { GT_RES[`${d.day}-${j}`] = { t: gtDef(f.code, f.num, "arr"), g: "-", s: "" }; }
     }));
+    // Snapshot from Trip.com, checked 10 Dec 2026 (not live): CA746 on 11 Dec
+    GT_FLIGHTS.filter(f => f.code === "CA" && f.num === "746" && f.shortDate && f.depAt === Date.UTC(2026, 11, 10, 17, 25)).forEach(f => {
+      Object.assign(GT_RES[`${f.day}-${f.di}`], { t: "T1", g: "A33A", c: "F9-F12" });
+    });
     const ARW = d => `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">${d === "arr" ? '<path d="M7 7l10 10M17 8v9H8"/>' : '<path d="M7 17 17 7M8 7h9v9"/>'}</svg>`;
     const BAG = '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="4.5" y="7.5" width="15" height="11.5" rx="2.2"/><path d="M9.2 7.5V5.6c0-.6.5-1.1 1.1-1.1h3.4c.6 0 1.1.5 1.1 1.1v1.9" fill="none" stroke-linecap="round"/><path d="M8.5 20.5v.2M15.5 20.5v.2" stroke-linecap="round"/></svg>';
     const gtInner = (r, dir) => {
@@ -3589,7 +3593,7 @@ html:has(body.lv-lock){background:#000}
         if (ms < 48 * 3600e3 && ms > -6 * 3600e3) rel = ms >= 0 ? (dir === "arr" ? "Arrives in " : "Departs in ") + gtHM(ms) : gtHM(ms) + " ago";
       }
       return `<div class="fl-leg"><div class="fl-ap">${DOT(dir)}<b>${iata}</b><span>• ${GT_AP[iata] || ""}</span></div>
-        <div class="fl-row"><div><div class="fl-time ${gtTone(st)}">${shown}${moved ? `<s>${gt24(time)}</s>` : ""}</div><div class="fl-stat"><span class="${gtTone(st)}">${st}</span>${rel ? " • " + rel : (tz ? " • " + tz : "")}</div></div>${gtInner(r, dir)}</div></div>`;
+        <div class="fl-row"><div><div class="fl-time ${gtTone(st)}">${shown}${moved ? `<s>${gt24(time)}</s>` : ""}</div><div class="fl-stat"><span class="${gtTone(st)}">${st}</span>${rel ? " • " + rel : (tz ? " • " + tz : "")}</div>${r.c ? `<div class="fl-stat">Check-in <b>${r.c}</b></div>` : ""}</div>${gtInner(r, dir)}</div></div>`;
     }
     function gtPaint() {
       const home = document.getElementById("gtHome"); if (!home) return;
@@ -3607,8 +3611,10 @@ html:has(body.lv-lock){background:#000}
         ${gtLeg(f.arr, f.arrTime, f.arrTz, f.ai >= 0 ? R(f.day, f.ai) : { t: gtDef(f.code, f.num, "arr"), g: "-", s: "" }, "arr", f.arrAt)}
       </div>`; }).join("");
       const st = document.getElementById("gtStamp");
-      if (st) st.textContent = gtUpdated ? "ធ្វើបច្ចុប្បន្នភាព: " + new Date(gtUpdated).toLocaleTimeString("en-GB") : "";
+      if (st) st.textContent = gtUpdated ? "រាប់ថយក្រោយបានធ្វើបច្ចុប្បន្នភាព: " + new Date(gtUpdated).toLocaleTimeString("en-GB") + " • ច្រកឡើងយន្តហោះ៖ ទិន្នន័យ Trip.com ថ្ងៃ 10 Dec (មិនផ្ទាល់)" : "";
     }
+
+    window.gtRefresh = () => { gtUpdated = Date.now(); gtPaint(); };
 
     // Klook tour ranges (0-based event index, inclusive): meeting point → return to city
     const KLOOK_IT = {
@@ -6078,7 +6084,8 @@ psRender("all");
     var t = document.getElementById("tab-exchange"), b = fxBtn();
     return !!(t && t.classList.contains("active") && b && b.style.display !== "none");   // button hidden in manual mode
   }
-  function ptrActive(){ return homeActive() || fxActive(); }
+  function flActive(){ var f = document.getElementById("tab-flights"); return !!(f && f.classList.contains("active")); }
+  function ptrActive(){ return homeActive() || fxActive() || flActive(); }
   function chatOpen(){ var p = document.getElementById("aicPanel"); return !!(p && p.classList.contains("open")); }
   function scrolledInside(t){
     // ignore gestures that start inside something that scrolls on its own, or in form fields
@@ -6124,7 +6131,10 @@ psRender("all");
       loading = true; arrow.textContent = "⟳";
       el.classList.add("anim", "loading"); el.classList.remove("ready");
       el.style.transform = "translateY(16px)"; el.style.opacity = "1";
-      if (fxActive()){
+      if (flActive()){
+        window.gtRefresh();   // repaint status and countdowns in place
+        setTimeout(function(){ arrow.textContent = "↓"; el.classList.remove("loading"); loading = false; reset(); }, 600);
+      } else if (fxActive()){
         // exchange tab: same action as the 🔄 ទាញអត្រា button
         var b = fxBtn(); if (b && !b.disabled) b.click();
         var t0 = Date.now();
